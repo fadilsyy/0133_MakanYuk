@@ -7,4 +7,13 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Palet dark MakanYuk -->
+    <color name="background">#121212</color>
+    <color name="surface">#1E1E1E</color>
+    <color name="primary">#FFA726</color>
+    <color name="on_primary">#1A1A1A</color>
+    <color name="text_primary">#EDEDED</color>
+    <color name="text_secondary">#B0B0B0</color>
+    <color name="error">#CF6679</color>
 </resources>
