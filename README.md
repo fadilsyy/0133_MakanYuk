@@ -26,6 +26,7 @@ QR Code harian.
 | UI | Jetpack Compose |
 | Navigasi | Navigation Compose |
 | Arsitektur | MVVM |
+| Warna | Palet dark di res/values/colors.xml |
 | Autentikasi | JWT (access token + refresh token) |
 | Backend | Express (Node.js), REST API, JSON |
 | Database | MySQL |
@@ -38,7 +39,7 @@ QR Code harian.
 | --- | --- |
 | apiservice | Endpoint REST API dan data class request/response |
 | repositori | Perantara ViewModel dan API |
-| ui/theme | Warna, tipografi, dan tema (dark) |
+| ui/theme | Tema bawaan template (warna dipanggil dari res/values/colors.xml) |
 | uicontroller | Daftar rute dan NavHost |
 | view | Layar-layar Compose |
 | viewmodel | ViewModel dan state |
@@ -62,9 +63,9 @@ Legenda: ⬜ belum | 🔄 dikerjakan | ✅ selesai
 
 ### Minggu 1 (23 November 2026 - 29 November 2026)
 
-- **Inisialisasi Proyek** (`[hash]`): [diisi setelah commit]
-- **Dependency dan Struktur Folder** (`[hash]`): [diisi setelah commit]
-- **Tema Dark** (`[hash]`): [diisi setelah commit]
+- **Inisialisasi Proyek** (`[hash]`): Initial commit project Compose dengan Min SDK 24 dan README awal.
+- **Dependency dan Struktur Folder** (`[hash]`): Penambahan Navigation Compose dan ViewModel Compose, serta pembuatan folder apiservice, repositori, uicontroller, view, dan viewmodel.
+- **Palet Warna Dark** (`[hash]`): Penambahan palet warna dark di res/values/colors.xml yang dipanggil langsung dari layar.
 - **Layar Kosong** (`[hash]`): [diisi setelah commit]
 - **Navigasi Antar Layar** (`[hash]`): [diisi setelah commit]
 - **Update Dokumentasi** (`[hash]`): [diisi setelah commit]
