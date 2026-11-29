@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Jarak -->
+    <dimen name="padding_small">8dp</dimen>
+    <dimen name="padding_medium">16dp</dimen>
+    <dimen name="padding_large">24dp</dimen>
+
+    <!-- Sudut -->
+    <dimen name="corner_medium">12dp</dimen>
+
+    <!-- Ukuran teks -->
+    <dimen name="text_title">24sp</dimen>
+    <dimen name="text_body">16sp</dimen>
+</resources>

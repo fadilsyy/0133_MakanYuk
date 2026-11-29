@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">MakanYuk</string>
+    <!-- Judul layar -->
+    <string name="title_login">Login</string>
+    <string name="title_register">Register</string>
+    <string name="title_home_admin">Beranda Admin</string>
+    <string name="title_home_pendamping">Beranda Pendamping</string>
+
+    <!-- Label tombol navigasi sementara -->
+    <string name="nav_to_login">Ke Login</string>
+    <string name="nav_to_register">Ke Register</string>
+    <string name="nav_to_home_admin">Ke Beranda Admin</string>
+    <string name="nav_to_home_pendamping">Ke Beranda Pendamping</string>
 </resources>
