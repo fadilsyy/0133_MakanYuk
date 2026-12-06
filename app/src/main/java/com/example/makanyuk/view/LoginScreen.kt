@@ -21,7 +21,7 @@ import com.example.makanyuk.R
 
 @Composable
 fun LoginScreen(
-    onNavigateRegister: () -> Unit,
+    onNavigateSuperAdmin: () -> Unit,
     onNavigateAdmin: () -> Unit,
     onNavigateAsisten: () -> Unit
 ) {
@@ -40,12 +40,12 @@ fun LoginScreen(
         )
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
         Button(
-            onClick = onNavigateRegister,
+            onClick = onNavigateSuperAdmin,
             colors = ButtonDefaults.buttonColors(
                 containerColor = colorResource(R.color.primary),
                 contentColor = colorResource(R.color.on_primary)
             )
-        ) { Text(stringResource(R.string.nav_to_register)) }
+        ) { Text(stringResource(R.string.nav_to_home_super_admin)) }
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
         Button(
             onClick = onNavigateAdmin,

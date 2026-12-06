@@ -9,7 +9,7 @@ import com.example.makanyuk.uicontroller.route.DestinasiNavigasi
 import com.example.makanyuk.view.AdminHomeScreen
 import com.example.makanyuk.view.AsistenHomeScreen
 import com.example.makanyuk.view.LoginScreen
-import com.example.makanyuk.view.RegisterScreen
+import com.example.makanyuk.view.SuperAdminHomeScreen
 
 @Composable
 fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
@@ -19,13 +19,13 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
     ) {
         composable(DestinasiNavigasi.LOGIN) {
             LoginScreen(
-                onNavigateRegister = { navController.navigate(DestinasiNavigasi.REGISTER) },
+                onNavigateSuperAdmin = { navController.navigate(DestinasiNavigasi.HOME_SUPER_ADMIN) },
                 onNavigateAdmin = { navController.navigate(DestinasiNavigasi.HOME_ADMIN) },
                 onNavigateAsisten = { navController.navigate(DestinasiNavigasi.HOME_ASISTEN) }
             )
         }
-        composable(DestinasiNavigasi.REGISTER) {
-            RegisterScreen(
+        composable(DestinasiNavigasi.HOME_SUPER_ADMIN) {
+            SuperAdminHomeScreen(
                 onNavigateLogin = { navController.navigate(DestinasiNavigasi.LOGIN) }
             )
         }
