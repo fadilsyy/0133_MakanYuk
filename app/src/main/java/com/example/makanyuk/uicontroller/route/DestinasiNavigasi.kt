@@ -4,5 +4,5 @@ object DestinasiNavigasi {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val HOME_ADMIN = "home_admin"
-    const val HOME_PENDAMPING = "home_pendamping"
+    const val HOME_ASISTEN = "home_asisten"
 }

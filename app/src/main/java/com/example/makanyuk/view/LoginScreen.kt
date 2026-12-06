@@ -23,7 +23,7 @@ import com.example.makanyuk.R
 fun LoginScreen(
     onNavigateRegister: () -> Unit,
     onNavigateAdmin: () -> Unit,
-    onNavigatePendamping: () -> Unit
+    onNavigateAsisten: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -56,11 +56,11 @@ fun LoginScreen(
         ) { Text(stringResource(R.string.nav_to_home_admin)) }
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
         Button(
-            onClick = onNavigatePendamping,
+            onClick = onNavigateAsisten,
             colors = ButtonDefaults.buttonColors(
                 containerColor = colorResource(R.color.primary),
                 contentColor = colorResource(R.color.on_primary)
             )
-        ) { Text(stringResource(R.string.nav_to_home_pendamping)) }
+        ) { Text(stringResource(R.string.nav_to_home_asisten)) }
     }
 }

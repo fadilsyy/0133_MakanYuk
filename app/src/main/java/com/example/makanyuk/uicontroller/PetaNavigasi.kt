@@ -7,8 +7,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.makanyuk.uicontroller.route.DestinasiNavigasi
 import com.example.makanyuk.view.AdminHomeScreen
+import com.example.makanyuk.view.AsistenHomeScreen
 import com.example.makanyuk.view.LoginScreen
-import com.example.makanyuk.view.PendampingHomeScreen
 import com.example.makanyuk.view.RegisterScreen
 
 @Composable
@@ -21,7 +21,7 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
             LoginScreen(
                 onNavigateRegister = { navController.navigate(DestinasiNavigasi.REGISTER) },
                 onNavigateAdmin = { navController.navigate(DestinasiNavigasi.HOME_ADMIN) },
-                onNavigatePendamping = { navController.navigate(DestinasiNavigasi.HOME_PENDAMPING) }
+                onNavigateAsisten = { navController.navigate(DestinasiNavigasi.HOME_ASISTEN) }
             )
         }
         composable(DestinasiNavigasi.REGISTER) {
@@ -34,8 +34,8 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                 onNavigateLogin = { navController.navigate(DestinasiNavigasi.LOGIN) }
             )
         }
-        composable(DestinasiNavigasi.HOME_PENDAMPING) {
-            PendampingHomeScreen(
+        composable(DestinasiNavigasi.HOME_ASISTEN) {
+            AsistenHomeScreen(
                 onNavigateLogin = { navController.navigate(DestinasiNavigasi.LOGIN) }
             )
         }

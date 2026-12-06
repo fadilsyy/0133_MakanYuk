@@ -20,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.makanyuk.R
 
 @Composable
-fun PendampingHomeScreen(onNavigateLogin: () -> Unit) {
+fun AsistenHomeScreen(onNavigateLogin: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -31,7 +31,7 @@ fun PendampingHomeScreen(onNavigateLogin: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = stringResource(R.string.title_home_pendamping),
+            text = stringResource(R.string.title_home_asisten),
             color = colorResource(R.color.text_primary)
         )
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
