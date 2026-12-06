@@ -36,6 +36,9 @@ Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mencatat pengambilan jata
 | **UI** | Jetpack Compose |
 | **Navigasi** | Navigation Compose |
 | **Arsitektur** | MVVM |
+| **Jaringan** | Retrofit dan OkHttp |
+| **Serialisasi JSON** | kotlinx serialization |
+| **Penyimpanan Token Lokal** | DataStore Preferences |
 | **Autentikasi** | JWT (access token + refresh token) |
 | **Backend** | Express (Node.js), REST API, JSON |
 | **Database** | MySQL (Room tidak digunakan) |
@@ -55,9 +58,10 @@ Folder di dalam `app/src/main/java/com/example/makanyuk`:
 
 | Folder | Keterangan |
 | :--- | :--- |
-| `apiservice` | Endpoint REST API dan data class request/response |
-| `repositori` | Perantara ViewModel dan API |
-| `ui/theme` | Tema bawaan template; warna aplikasi dipanggil dari `res/values/colors.xml` |
+| `AplikasiMakanYuk.kt` *(package root)* | Kelas `Application` yang membuat container |
+| `apiservice` | `ApiService` (belum ada endpoint) dan `RetrofitClient` |
+| `repositori` | `TokenStorage` (DataStore) dan `ContainerApp` / `DefaultContainerApp` (dependency injection manual) |
+| `ui/theme` | Warna aplikasi dipasang ke tema Material dari `res/values/colors.xml` |
 | `uicontroller` | NavHost |
 | `uicontroller/route` | Daftar rute |
 | `view` | Layar Compose |
@@ -69,7 +73,7 @@ Legenda status: ⬜ belum | 🔄 dikerjakan | ✅ selesai
 
 | No | Fitur | Status |
 | :---: | :--- | :---: |
-| 1 | Setup proyek, struktur MVVM, Navigation Compose | 🔄 |
+| 1 | Setup proyek, struktur MVVM, Navigation Compose, tema, dan fondasi jaringan (Retrofit, DataStore) | ✅ |
 | 2 | Autentikasi (login satu pintu, logout, JWT access token + refresh token) | ⬜ |
 | 3 | Kelola Akun Admin (CRUDS, khusus Super Admin) | ⬜ |
 | 4 | Kelola Akun Asisten (CRUDS, termasuk impor CSV, unduh template CSV, reset password) | ⬜ |
@@ -88,6 +92,14 @@ Legenda status: ⬜ belum | 🔄 dikerjakan | ✅ selesai
 - **Pengaturan resource warna, string, dan dimensi** (`1f5474a`, `f2d52aa`, `1ec6079`): Menambahkan palet warna dark di `colors.xml`, menyesuaikan dokumentasi dengan palet warna, serta mengatur `strings.xml` dan `dimens.xml`.
 - **Pembuatan layar awal dan navigasi** (`92700c9`, `2739c18`): Menambahkan layar kosong untuk autentikasi dan beranda serta memasang navigasi antarlayar di `uicontroller`.
 
+### Minggu 2 (30 November 2026 - 6 Desember 2026)
+- **Penyesuaian peran Asisten, beranda Super Admin, dan penghapusan Register** (`6df3acd`, `21fcccc`): Mengganti istilah Pendamping menjadi Asisten, menambahkan beranda Super Admin, serta menghapus layar Register.
+- **Perbaikan navigasi dan pengelolaan back stack** (`2b1303a`): Membersihkan back stack saat berpindah antara layar login dan beranda.
+- **Penerapan tema gelap dan perapian MainActivity** (`06d2acf`, `b67caad`, `ae98357`): Memasang palet warna dark MakanYuk ke tema Material, mengubah tema XML menjadi gelap agar tidak berkilat saat mulai, serta merapikan `MainActivity`.
+- **Konfigurasi dependensi jaringan, serialisasi, DataStore, dan manifest** (`4ac47a6`, `0af046e`, `4ed8a68`, `561507f`): Menambahkan dependensi Retrofit, kotlinx serialization, dan DataStore Preferences, menyeragamkan versi lifecycle, serta memperbarui `AndroidManifest.xml`.
+- **Pembuatan fondasi penyimpanan token dan klien HTTP** (`15906ae`, `bff2644`, `6116aaf`): Membuat `TokenStorage` berbasis DataStore Preferences, interface `ApiService` kosong, serta `RetrofitClient` dengan serialisasi JSON dan auth interceptor.
+- **Penerapan dependency injection manual** (`5944342`, `d521d4e`): Membuat `ContainerApp` dan `DefaultContainerApp` beserta kelas `AplikasiMakanYuk` untuk inisialisasi container secara lazy.
+
 ## 9. Cara Menjalankan
 
-Gunakan Android Studio versi terbaru yang mendukung AGP 9.5.3, buka folder project, tunggu Gradle sync, jalankan pada emulator/perangkat API 24 atau lebih tinggi. Konfigurasi base URL backend dan langkah menjalankan backend akan ditambahkan saat integrasi API dimulai.
+Gunakan Android Studio versi terbaru yang mendukung AGP 9.5.3, buka folder project, tunggu Gradle sync, jalankan pada emulator/perangkat API 24 atau lebih tinggi. Konfigurasi base URL backend dan langkah menjalankan backend akan ditambahkan saat integrasi API dimulai. Alamat backend diatur pada konstanta `BASE_URL` di file `RetrofitClient.kt` (nilai awal adalah placeholder untuk emulator dan harus disesuaikan dengan alamat API), dan aplikasi baru menampilkan kerangka layar; login dan koneksi ke API belum diimplementasikan.
