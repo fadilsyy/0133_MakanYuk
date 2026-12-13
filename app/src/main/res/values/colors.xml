@@ -1,10 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Latar dan permukaan -->
+    <color name="background">#1C2B26</color>
+    <color name="background_end">#284038</color>
+    <color name="surface_solid">#2F4B42</color>
+    <color name="glass_surface">#8C35544A</color>
+    <color name="glass_surface_strong">#B335544A</color>
+    <color name="glass_border">#40A8D5BA</color>
+    <color name="glass_border_highlight">#736FBF98</color>
+    <color name="glass_field">#4D1C2B26</color>
+    <color name="flute_line">#0DE8F1EC</color>
+    <color name="flute_shade">#140E1512</color>
+    <color name="glow_primary">#266FBF98</color>
+    <color name="glow_secondary">#1F55ADA8</color>
+    <color name="divider">#33A9C1B5</color>
+    <color name="scrim">#0E1512</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Teks -->
+    <color name="text_primary">#E8F1EC</color>
+    <color name="text_secondary">#A9C1B5</color>
+
+    <!-- Hijau (primary) -->
+    <color name="primary">#6FBF98</color>
+    <color name="on_primary">#10261C</color>
+    <color name="primary_text">#7FCBA6</color>
+    <color name="primary_container">#2F6350</color>
+    <color name="on_primary_container">#D4EFDF</color>
+
+    <!-- Teal (secondary) -->
+    <color name="secondary">#55ADA8</color>
+    <color name="on_secondary">#0E2624</color>
+    <color name="secondary_text">#7BCBC6</color>
+    <color name="secondary_container">#245552</color>
+    <color name="on_secondary_container">#CDEFEC</color>
+
+    <!-- Aksi (amber) -->
+    <color name="action">#F0A860</color>
+    <color name="on_action">#2A1A05</color>
+    <color name="action_container">#5A3F1A</color>
+    <color name="on_action_container">#FFE0BD</color>
+
+    <!-- Bahaya (koral) -->
+    <color name="error">#E58A8F</color>
+    <color name="on_error">#2E1012</color>
+    <color name="error_text">#F2A7AB</color>
+    <color name="error_container">#5A2A2E</color>
+    <color name="on_error_container">#FFD9DB</color>
+
+    <!-- Garis dan status -->
+    <color name="outline">#4F7165</color>
+    <color name="outline_strong">#86A99C</color>
+    <color name="status_success">@color/primary_text</color>
+    <color name="status_pending">#CDBB8F</color>
+    <color name="status_error">@color/error_text</color>
+    <color name="state_disabled_content">#61E8F1EC</color>
+    <color name="state_disabled_container">#1FE8F1EC</color>
+    <color name="state_readonly_container">#1AE8F1EC</color>
 </resources>

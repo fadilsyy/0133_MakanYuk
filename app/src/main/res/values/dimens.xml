@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spasi -->
+    <dimen name="padding_extra_small">4dp</dimen>
+    <dimen name="padding_small">8dp</dimen>
+    <dimen name="padding_medium">16dp</dimen>
+    <dimen name="padding_large">24dp</dimen>
+    <dimen name="padding_extra_large">32dp</dimen>
+    <dimen name="padding_screen">16dp</dimen>
+    <dimen name="padding_list_bottom">96dp</dimen>
+
+    <!-- Bentuk dan garis -->
+    <dimen name="radius_small">8dp</dimen>
+    <dimen name="radius_medium">12dp</dimen>
+    <dimen name="radius_card">16dp</dimen>
+    <dimen name="radius_extra_large">24dp</dimen>
+    <dimen name="radius_pill">100dp</dimen>
+    <dimen name="border_width">1dp</dimen>
+    <dimen name="border_width_focus">2dp</dimen>
+
+    <!-- Elevasi -->
+    <dimen name="elevation_card">0dp</dimen>
+    <dimen name="elevation_fab">6dp</dimen>
+    <dimen name="elevation_dialog">6dp</dimen>
+
+    <!-- Ukuran komponen -->
+    <dimen name="size_touch_min">48dp</dimen>
+    <dimen name="height_button">52dp</dimen>
+    <dimen name="height_button_compact">48dp</dimen>
+    <dimen name="height_field">56dp</dimen>
+    <dimen name="height_search">52dp</dimen>
+    <dimen name="height_chip">36dp</dimen>
+    <dimen name="height_chip_status">28dp</dimen>
+    <dimen name="height_app_bar">64dp</dimen>
+    <dimen name="height_bottom_nav">80dp</dimen>
+    <dimen name="size_fab">56dp</dimen>
+    <dimen name="height_menu_card">120dp</dimen>
+    <dimen name="size_icon">24dp</dimen>
+    <dimen name="size_icon_small">20dp</dimen>
+    <dimen name="size_icon_chip">16dp</dimen>
+    <dimen name="size_icon_large">32dp</dimen>
+    <dimen name="size_icon_empty">48dp</dimen>
+    <dimen name="size_icon_container">48dp</dimen>
+    <dimen name="size_logo">72dp</dimen>
+    <dimen name="size_flute">14dp</dimen>
+    <dimen name="size_glow">280dp</dimen>
+    <dimen name="offset_glow">96dp</dimen>
+    <dimen name="width_content_max">480dp</dimen>
+    <dimen name="size_progress">40dp</dimen>
+    <dimen name="size_progress_small">20dp</dimen>
+    <dimen name="stroke_progress">4dp</dimen>
+    <dimen name="width_dialog_max">560dp</dimen>
+
+    <!-- Ukuran teks dan tinggi baris -->
+    <dimen name="text_display_small">36sp</dimen>
+    <dimen name="line_display_small">44sp</dimen>
+    <dimen name="text_headline_medium">28sp</dimen>
+    <dimen name="line_headline_medium">36sp</dimen>
+    <dimen name="text_headline_small">24sp</dimen>
+    <dimen name="line_headline_small">32sp</dimen>
+    <dimen name="text_title_large">22sp</dimen>
+    <dimen name="line_title_large">28sp</dimen>
+    <dimen name="text_title_medium">16sp</dimen>
+    <dimen name="line_title_medium">24sp</dimen>
+    <dimen name="text_title_small">14sp</dimen>
+    <dimen name="line_title_small">20sp</dimen>
+    <dimen name="text_body_large">16sp</dimen>
+    <dimen name="line_body_large">24sp</dimen>
+    <dimen name="text_body_medium">14sp</dimen>
+    <dimen name="line_body_medium">20sp</dimen>
+    <dimen name="text_body_small">12sp</dimen>
+    <dimen name="line_body_small">16sp</dimen>
+    <dimen name="text_label_large">14sp</dimen>
+    <dimen name="line_label_large">20sp</dimen>
+    <dimen name="text_label_medium">12sp</dimen>
+    <dimen name="line_label_medium">16sp</dimen>
+    <dimen name="text_label_small">11sp</dimen>
+    <dimen name="line_label_small">16sp</dimen>
+</resources>
