@@ -9,7 +9,7 @@ data class AdminModel(
 )
 
 val contohSuperAdmin = AdminModel(
-    nama_admin = "Budi Santoso",
+    nama_admin = "Super Admin",
     uname = "superadmin",
     no_tlpn = "081234567890",
     alamat = "Yogyakarta",

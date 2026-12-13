@@ -9,17 +9,22 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -60,6 +65,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -676,6 +682,7 @@ fun KolomTeks(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     singleLine: Boolean = true,
+    minLines: Int = 1,
     keyboardType: KeyboardType = KeyboardType.Text
 ) {
     OutlinedTextField(
@@ -692,6 +699,7 @@ fun KolomTeks(
             )
         },
         singleLine = singleLine,
+        minLines = minLines,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         textStyle = MaterialTheme.typography.bodyLarge,
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
@@ -1072,6 +1080,70 @@ fun StatusKosong(
                 teks = teksTombol,
                 onClick = onTombolClick
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KerangkaForm(
+    judul: String,
+    onKembali: () -> Unit,
+    modifier: Modifier = Modifier,
+    isian: @Composable ColumnScope.() -> Unit
+) {
+    val scrollState = rememberScrollState()
+    val paddingMedium = dimensionResource(R.dimen.padding_medium)
+
+    LatarKaca(modifier = modifier) {
+        Scaffold(
+            containerColor = WarnaMakanYuk.transparent,
+            topBar = {
+                AppBarKelola(
+                    judul = judul,
+                    onKembali = onKembali,
+                    isScrolled = scrollState.canScrollBackward
+                )
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding)
+                    .imePadding(),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                        .fillMaxWidth()
+                        .verticalScroll(scrollState)
+                        .padding(
+                            horizontal = dimensionResource(R.dimen.padding_screen),
+                            vertical = paddingMedium
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                ) {
+                    KartuKaca {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(paddingMedium),
+                            content = isian
+                        )
+                    }
+                    TombolUtama(
+                        teks = stringResource(R.string.aksi_simpan),
+                        onClick = {},
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    TombolSekunder(
+                        teks = stringResource(R.string.aksi_batal),
+                        onClick = onKembali,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
         }
     }
 }

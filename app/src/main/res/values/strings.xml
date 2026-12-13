@@ -89,6 +89,18 @@
     <string name="label_status">Status</string>
     <string name="label_status_hari_ini">Status hari ini</string>
 
+    <!-- Form -->
+    <string name="aksi_simpan">Simpan</string>
+    <string name="aksi_batal">Batal</string>
+    <string name="label_no_tlpn">No. telepon</string>
+    <string name="label_alamat">Alamat</string>
+    <string name="label_id_tele">ID Telegram</string>
+    <string name="label_asisten_atau_instruktur">Asisten atau Instruktur</string>
+    <string name="label_penerima">Penerima</string>
+    <string name="label_waktu_kirim">Waktu kirim</string>
+    <string name="label_keterangan">Keterangan</string>
+    <string name="info_peran_otomatis_admin">Peran akun otomatis Admin</string>
+
     <!-- Status -->
     <string name="status_ya">Ya</string>
     <string name="status_belum_mengambil">Belum mengambil makan siang</string>
