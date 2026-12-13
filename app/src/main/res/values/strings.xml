@@ -1,3 +1,27 @@
 <resources>
     <string name="app_name">MakanYuk</string>
+
+    <!-- Aksi umum -->
+    <string name="aksi_tambah">Tambah</string>
+
+    <!-- Label umum -->
+    <string name="label_hari">Hari</string>
+
+    <!-- Hari -->
+    <string name="hari_senin">Senin</string>
+    <string name="hari_selasa">Selasa</string>
+    <string name="hari_rabu">Rabu</string>
+    <string name="hari_kamis">Kamis</string>
+    <string name="hari_jumat">Jumat</string>
+    <string name="hari_sabtu">Sabtu</string>
+
+    <!-- Navigasi bawah -->
+    <string name="judul_beranda">Beranda</string>
+    <string name="judul_informasi">Informasi</string>
+
+    <!-- Deskripsi konten ikon -->
+    <string name="cd_kembali">Kembali</string>
+    <string name="cd_logout">Logout</string>
+    <string name="cd_tampilkan_password">Tampilkan password</string>
+    <string name="cd_sembunyikan_password">Sembunyikan password</string>
 </resources>
