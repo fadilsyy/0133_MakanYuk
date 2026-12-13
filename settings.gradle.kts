@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "MakanYuk"
 include(":app")
+ 
