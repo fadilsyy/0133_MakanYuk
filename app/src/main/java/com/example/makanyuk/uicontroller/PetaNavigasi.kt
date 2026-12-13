@@ -19,11 +19,25 @@ import com.example.makanyuk.uicontroller.route.DestinasiBerandaAdmin
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaAsisten
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaInstruktur
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaSuperAdmin
+import com.example.makanyuk.uicontroller.route.DestinasiBroadcast
+import com.example.makanyuk.uicontroller.route.DestinasiImporCsv
 import com.example.makanyuk.uicontroller.route.DestinasiInformasi
+import com.example.makanyuk.uicontroller.route.DestinasiKelolaAdmin
+import com.example.makanyuk.uicontroller.route.DestinasiKelolaAsisten
+import com.example.makanyuk.uicontroller.route.DestinasiKelolaInstruktur
+import com.example.makanyuk.uicontroller.route.DestinasiKelolaJadwal
+import com.example.makanyuk.uicontroller.route.DestinasiLogBroadcast
 import com.example.makanyuk.uicontroller.route.DestinasiLogin
 import com.example.makanyuk.view.BerandaAdminScreen
 import com.example.makanyuk.view.BerandaPenggunaScreen
+import com.example.makanyuk.view.BroadcastScreen
+import com.example.makanyuk.view.ImporCsvScreen
 import com.example.makanyuk.view.InformasiScreen
+import com.example.makanyuk.view.KelolaAdminScreen
+import com.example.makanyuk.view.KelolaAsistenScreen
+import com.example.makanyuk.view.KelolaInstrukturScreen
+import com.example.makanyuk.view.KelolaJadwalScreen
+import com.example.makanyuk.view.LogBroadcastScreen
 import com.example.makanyuk.view.LoginScreen
 
 @Composable
@@ -40,6 +54,10 @@ fun PetaNavigasi(
             popUpTo(0) { inclusive = true }
             launchSingleTop = true
         }
+    }
+
+    val kembali: () -> Unit = {
+        navController.popBackStack()
     }
 
     val pilihTabPengguna: (Int) -> Unit = { tab ->
@@ -74,12 +92,12 @@ fun PetaNavigasi(
                 namaAdmin = contohSuperAdmin.nama_admin,
                 isSuperAdmin = true,
                 onLogout = keLogin,
-                onKelolaAdmin = {},
-                onKelolaAsisten = {},
-                onKelolaInstruktur = {},
-                onKelolaJadwal = {},
-                onBroadcast = {},
-                onLogBroadcast = {}
+                onKelolaAdmin = { navController.navigate(DestinasiKelolaAdmin.route) },
+                onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
+                onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
+                onKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) },
+                onBroadcast = { navController.navigate(DestinasiBroadcast.route) },
+                onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) }
             )
         }
 
@@ -90,11 +108,11 @@ fun PetaNavigasi(
                 isSuperAdmin = false,
                 onLogout = keLogin,
                 onKelolaAdmin = {},
-                onKelolaAsisten = {},
-                onKelolaInstruktur = {},
-                onKelolaJadwal = {},
-                onBroadcast = {},
-                onLogBroadcast = {}
+                onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
+                onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
+                onKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) },
+                onBroadcast = { navController.navigate(DestinasiBroadcast.route) },
+                onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) }
             )
         }
 
@@ -123,6 +141,56 @@ fun PetaNavigasi(
                 isInstruktur = isInstruktur,
                 onLogout = keLogin,
                 onPilihTab = pilihTabPengguna
+            )
+        }
+
+        composable(DestinasiKelolaAdmin.route) {
+            KelolaAdminScreen(
+                onKembali = kembali,
+                onTambah = {},
+                onUbah = {}
+            )
+        }
+
+        composable(DestinasiKelolaAsisten.route) {
+            KelolaAsistenScreen(
+                onKembali = kembali,
+                onImporCsv = { navController.navigate(DestinasiImporCsv.route) },
+                onTambah = {},
+                onUbah = {}
+            )
+        }
+
+        composable(DestinasiKelolaInstruktur.route) {
+            KelolaInstrukturScreen(
+                onKembali = kembali,
+                onImporCsv = { navController.navigate(DestinasiImporCsv.route) },
+                onTambah = {},
+                onUbah = {}
+            )
+        }
+
+        composable(DestinasiImporCsv.route) {
+            ImporCsvScreen(onKembali = kembali)
+        }
+
+        composable(DestinasiKelolaJadwal.route) {
+            KelolaJadwalScreen(
+                onKembali = kembali,
+                onTambah = {},
+                onUbah = {}
+            )
+        }
+
+        composable(DestinasiBroadcast.route) {
+            BroadcastScreen(onKembali = kembali)
+        }
+
+        composable(DestinasiLogBroadcast.route) {
+            LogBroadcastScreen(
+                onKembali = kembali,
+                onTambah = {},
+                onUbah = {}
             )
         }
     }

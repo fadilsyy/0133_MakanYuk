@@ -52,6 +52,32 @@
 
     <!-- Aksi umum -->
     <string name="aksi_tambah">Tambah</string>
+    <string name="aksi_ubah">Ubah</string>
+    <string name="aksi_hapus">Hapus</string>
+    <string name="aksi_reset_password">Reset Password</string>
+
+    <!-- Pencarian dan filter -->
+    <string name="pencarian_admin">Cari Admin</string>
+    <string name="pencarian_asisten">Cari Asisten</string>
+    <string name="pencarian_instruktur">Cari Instruktur</string>
+    <string name="pencarian_jadwal">Cari nama atau hari</string>
+    <string name="pencarian_log">Cari nama atau hari</string>
+    <string name="filter_1_bulan">1 bulan</string>
+    <string name="filter_2_bulan">2 bulan</string>
+    <string name="filter_3_bulan">3 bulan</string>
+
+    <!-- Impor CSV -->
+    <string name="impor_format_berkas">Format berkas</string>
+    <string name="impor_penjelasan_format">Satu berkas untuk Asisten dan Instruktur dengan kolom uname, password, nama, id_tele, jenis (Asisten atau Instruktur).</string>
+    <string name="impor_catatan_batal">Jika satu baris gagal, seluruh impor dibatalkan</string>
+    <string name="aksi_unduh_template_csv">Unduh Template CSV</string>
+    <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
+    <string name="impor_belum_ada_berkas">Belum ada berkas dipilih</string>
+    <string name="aksi_impor">Impor</string>
+
+    <!-- Broadcast -->
+    <string name="broadcast_penjelasan">Kirim pengumuman bahwa makan siang sudah tersedia. Sistem lalu mengirim notifikasi setiap 1 jam kepada Asisten dan Instruktur yang berjadwal hari ini dan belum mengambil.</string>
+    <string name="aksi_kirim_broadcast">Kirim Broadcast Makan Siang</string>
 
     <!-- Label umum -->
     <string name="label_uname">Uname</string>
@@ -80,4 +106,5 @@
     <string name="cd_logout">Logout</string>
     <string name="cd_tampilkan_password">Tampilkan password</string>
     <string name="cd_sembunyikan_password">Sembunyikan password</string>
+    <string name="cd_impor_csv">Impor CSV</string>
 </resources>
