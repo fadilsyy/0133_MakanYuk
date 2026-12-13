@@ -1,11 +1,71 @@
 <resources>
     <string name="app_name">MakanYuk</string>
 
+    <!-- Judul layar -->
+    <string name="judul_beranda_super_admin">Beranda Super Admin</string>
+    <string name="judul_beranda_admin">Beranda Admin</string>
+    <string name="judul_beranda">Beranda</string>
+    <string name="judul_informasi">Informasi</string>
+    <string name="judul_kelola_admin">Kelola Admin</string>
+    <string name="judul_tambah_admin">Tambah Admin</string>
+    <string name="judul_ubah_admin">Ubah Admin</string>
+    <string name="judul_kelola_asisten">Kelola Asisten</string>
+    <string name="judul_tambah_asisten">Tambah Asisten</string>
+    <string name="judul_ubah_asisten">Ubah Asisten</string>
+    <string name="judul_kelola_instruktur">Kelola Instruktur</string>
+    <string name="judul_tambah_instruktur">Tambah Instruktur</string>
+    <string name="judul_ubah_instruktur">Ubah Instruktur</string>
+    <string name="judul_impor_csv">Impor CSV</string>
+    <string name="judul_kelola_jadwal">Kelola Jadwal Mengajar</string>
+    <string name="judul_tambah_jadwal">Tambah Jadwal</string>
+    <string name="judul_ubah_jadwal">Ubah Jadwal</string>
+    <string name="judul_broadcast">Broadcast Makan Siang</string>
+    <string name="judul_log_broadcast">Log Broadcast</string>
+    <string name="judul_tambah_log">Tambah Log</string>
+    <string name="judul_ubah_log">Ubah Log</string>
+
+    <!-- Login -->
+    <string name="login_subjudul">Sistem Pengambilan MBG Asisten dan Instruktur</string>
+    <string name="login_masuk_sebagai">Masuk sebagai</string>
+    <string name="info_pengujian_tampilan">Hanya untuk pengujian tampilan</string>
+    <string name="aksi_login">Login</string>
+
+    <!-- Peran dan jenis -->
+    <string name="peran_super_admin">Super Admin</string>
+    <string name="peran_admin">Admin</string>
+    <string name="peran_asisten">Asisten</string>
+    <string name="peran_instruktur">Instruktur</string>
+
+    <!-- Beranda -->
+    <string name="format_sapaan">Halo, %1$s</string>
+    <string name="beranda_makan_siang_judul">Makan siang hari ini</string>
+    <string name="beranda_porsi">porsi</string>
+    <string name="beranda_ringkasan_keterangan">sesuai jumlah Asisten dan Instruktur yang berjadwal hari ini</string>
+    <string name="beranda_status_hari_ini">Status hari ini</string>
+    <string name="label_jadwal_hari_ini">Jadwal mengajar hari ini</string>
+
+    <!-- Informasi dan Ganti Password -->
+    <string name="informasi_ganti_password">Ganti Password</string>
+    <string name="label_password_lama">Password lama</string>
+    <string name="label_password_baru">Password baru</string>
+    <string name="aksi_simpan_password">Simpan Password</string>
+
     <!-- Aksi umum -->
     <string name="aksi_tambah">Tambah</string>
 
     <!-- Label umum -->
+    <string name="label_uname">Uname</string>
+    <string name="label_password">Password</string>
+    <string name="label_nama">Nama</string>
+    <string name="label_jenis">Jenis</string>
     <string name="label_hari">Hari</string>
+    <string name="label_hari_mengajar">Hari mengajar</string>
+    <string name="label_status">Status</string>
+    <string name="label_status_hari_ini">Status hari ini</string>
+
+    <!-- Status -->
+    <string name="status_ya">Ya</string>
+    <string name="status_belum_mengambil">Belum mengambil makan siang</string>
 
     <!-- Hari -->
     <string name="hari_senin">Senin</string>
@@ -14,10 +74,6 @@
     <string name="hari_kamis">Kamis</string>
     <string name="hari_jumat">Jumat</string>
     <string name="hari_sabtu">Sabtu</string>
-
-    <!-- Navigasi bawah -->
-    <string name="judul_beranda">Beranda</string>
-    <string name="judul_informasi">Informasi</string>
 
     <!-- Deskripsi konten ikon -->
     <string name="cd_kembali">Kembali</string>
