@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Notes
 import androidx.compose.material.icons.outlined.Person
@@ -27,13 +28,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -58,15 +59,36 @@ fun LogBroadcastScreen(
     onPesanSuksesDikonsumsi: () -> Unit = {},
     viewModel: LogBroadcastViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    val daftarLog by viewModel.daftarLog.collectAsState()
-    var kueri by rememberSaveable { mutableStateOf("") }
-    var filterTerpilih by rememberSaveable { mutableStateOf("") }
+    val uiState by viewModel.uiState.collectAsState()
+    val pesan by viewModel.pesan.collectAsState()
     val listState = rememberLazyListState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.muatDaftar()
+    }
+
+    LaunchedEffect(pesanSukses) {
+        if (!pesanSukses.isNullOrBlank()) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(pesanSukses)
+            onPesanSuksesDikonsumsi()
+        }
+    }
+
+    LaunchedEffect(pesan) {
+        val teks = pesan
+        if (!teks.isNullOrBlank()) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(teks)
+            viewModel.hapusPesan()
+        }
+    }
 
     val daftarFilter = listOf(
-        stringResource(R.string.filter_1_bulan),
-        stringResource(R.string.filter_2_bulan),
-        stringResource(R.string.filter_3_bulan)
+        1 to stringResource(R.string.filter_1_bulan),
+        2 to stringResource(R.string.filter_2_bulan),
+        3 to stringResource(R.string.filter_3_bulan)
     )
 
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
@@ -81,6 +103,9 @@ fun LogBroadcastScreen(
                     onKembali = onKembali,
                     isScrolled = listState.canScrollBackward
                 )
+            },
+            snackbarHost = {
+                PesanHost(hostState = snackbarHostState)
             },
             floatingActionButton = {
                 TombolTambah(onClick = onTambah)
@@ -99,8 +124,8 @@ fun LogBroadcastScreen(
                         .padding(horizontal = dimensionResource(R.dimen.padding_screen))
                 ) {
                     KolomPencarian(
-                        nilai = kueri,
-                        onNilaiBerubah = { kueri = it },
+                        nilai = uiState.kueri,
+                        onNilaiBerubah = viewModel::ubahKueri,
                         placeholder = stringResource(R.string.pencarian_log),
                         modifier = Modifier.padding(top = paddingSmall)
                     )
@@ -111,47 +136,89 @@ fun LogBroadcastScreen(
                             .padding(top = paddingSmall),
                         horizontalArrangement = Arrangement.spacedBy(paddingSmall)
                     ) {
-                        daftarFilter.forEach { label ->
+                        daftarFilter.forEach { (bulan, label) ->
                             ChipFilter(
                                 teks = label,
-                                terpilih = filterTerpilih == label,
-                                onClick = {
-                                    filterTerpilih = if (filterTerpilih == label) "" else label
-                                }
+                                terpilih = uiState.bulanTerpilih == bulan,
+                                onClick = { viewModel.pilihBulan(bulan) }
                             )
                         }
                     }
 
-                    if (daftarLog.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            StatusKosong(
-                                ikon = Icons.Outlined.History,
-                                judul = stringResource(R.string.pesan_kosong_log_judul),
-                                keterangan = stringResource(R.string.pesan_kosong_log_keterangan)
+                    when {
+                        uiState.sedangMemuat -> {
+                            IndikatorMuat(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
                             )
                         }
-                    } else {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            contentPadding = PaddingValues(
-                                top = paddingMedium,
-                                bottom = dimensionResource(R.dimen.padding_list_bottom)
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(paddingMedium)
-                        ) {
-                            items(daftarLog) { log ->
-                                KartuLogBroadcast(
-                                    log = log,
-                                    onUbah = { onUbah(log.id_log) }
+
+                        uiState.pesanGagalMuat != null -> {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                StatusKosong(
+                                    ikon = Icons.Outlined.ErrorOutline,
+                                    judul = stringResource(R.string.pesan_gagal_memuat_judul),
+                                    keterangan = uiState.pesanGagalMuat.orEmpty(),
+                                    teksTombol = stringResource(R.string.aksi_coba_lagi),
+                                    onTombolClick = viewModel::muatDaftar
                                 )
+                            }
+                        }
+
+                        uiState.daftarLog.isEmpty() -> {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val adaFilter = uiState.kueri.isNotBlank() ||
+                                    uiState.bulanTerpilih != null
+                                StatusKosong(
+                                    ikon = Icons.Outlined.History,
+                                    judul = stringResource(
+                                        if (adaFilter) {
+                                            R.string.pesan_kosong_pencarian_judul
+                                        } else {
+                                            R.string.pesan_kosong_log_judul
+                                        }
+                                    ),
+                                    keterangan = stringResource(
+                                        if (adaFilter) {
+                                            R.string.pesan_kosong_pencarian_keterangan
+                                        } else {
+                                            R.string.pesan_kosong_log_keterangan
+                                        }
+                                    )
+                                )
+                            }
+                        }
+
+                        else -> {
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentPadding = PaddingValues(
+                                    top = paddingMedium,
+                                    bottom = dimensionResource(R.dimen.padding_list_bottom)
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                            ) {
+                                items(uiState.daftarLog, key = { it.id_log }) { log ->
+                                    KartuLogBroadcast(
+                                        log = log,
+                                        onUbah = { onUbah(log.id_log) },
+                                        onHapus = { viewModel.mintaHapus(log) }
+                                    )
+                                }
                             }
                         }
                     }
@@ -159,14 +226,33 @@ fun LogBroadcastScreen(
             }
         }
     }
+
+    uiState.targetHapus?.let { target ->
+        val penerima = target.nama?.takeIf { it.isNotBlank() } ?: target.uname
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_hapus_judul),
+            pesan = stringResource(
+                R.string.dialog_hapus_log_pesan,
+                penerima,
+                target.waktu_kirim
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_hapus),
+            onKonfirmasi = viewModel::konfirmasiHapus,
+            onBatal = viewModel::batalHapus,
+            destruktif = true,
+            sedangMemuat = uiState.sedangMenghapus
+        )
+    }
 }
 
 @Composable
 private fun KartuLogBroadcast(
     log: LogBroadcastModel,
-    onUbah: () -> Unit
+    onUbah: () -> Unit,
+    onHapus: () -> Unit
 ) {
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val penerima = log.nama?.takeIf { it.isNotBlank() } ?: log.uname
 
     KartuKaca {
         Column(
@@ -199,7 +285,7 @@ private fun KartuLogBroadcast(
                     )
                 }
                 Text(
-                    text = log.nama?.ifBlank { log.uname } ?: log.uname,
+                    text = penerima,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
@@ -208,7 +294,13 @@ private fun KartuLogBroadcast(
             }
 
             BarisDataLog(ikon = Icons.Outlined.Schedule, nilai = log.waktu_kirim, maksBaris = 1)
-            BarisDataLog(ikon = Icons.Outlined.Notes, nilai = log.keterangan.orEmpty(), maksBaris = 3)
+            if (!log.keterangan.isNullOrBlank()) {
+                BarisDataLog(
+                    ikon = Icons.Outlined.Notes,
+                    nilai = log.keterangan,
+                    maksBaris = 3
+                )
+            }
 
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = paddingSmall),
@@ -229,7 +321,7 @@ private fun KartuLogBroadcast(
                 )
                 TombolDestruktif(
                     teks = stringResource(R.string.aksi_hapus),
-                    onClick = {},
+                    onClick = onHapus,
                     modifier = Modifier.weight(1f),
                     compact = true,
                     ikon = Icons.Outlined.Delete

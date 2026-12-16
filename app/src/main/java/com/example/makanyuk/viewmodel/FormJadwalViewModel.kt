@@ -3,12 +3,291 @@ package com.example.makanyuk.viewmodel
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.makanyuk.R
 import com.example.makanyuk.repositori.AnggotaRepository
+import com.example.makanyuk.repositori.HasilApi
 import com.example.makanyuk.repositori.JadwalRepository
+import com.example.makanyuk.uicontroller.route.DestinasiFormUbahJadwal
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class OpsiAnggota(
+    val uname: String,
+    val label: String
+)
+
+data class FormJadwalUiState(
+    val daftarOpsi: List<OpsiAnggota> = emptyList(),
+    val unameTerpilih: String = "",
+    val labelTerpilih: String = "",
+    val namaBacaSaja: String = "",
+    val jenisBacaSaja: String = "",
+    val hariLama: String = "",
+    val hari: String = "",
+    val kesalahanField: Map<String, String> = emptyMap(),
+    val sedangMemuatAwal: Boolean = true,
+    val pesanGagalMuat: String? = null,
+    val sedangMenyimpan: Boolean = false,
+    val pesanBerhasil: String? = null
+)
 
 class FormJadwalViewModel(
-    private val savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     private val jadwalRepository: JadwalRepository,
     private val anggotaRepository: AnggotaRepository,
     private val konteks: Context
-) : ViewModel()
+) : ViewModel() {
+    private val unameArg: String? = savedStateHandle[DestinasiFormUbahJadwal.ARG_UNAME]
+    private val hariArg: String? = savedStateHandle[DestinasiFormUbahJadwal.ARG_HARI]
+    val isUbah: Boolean = !unameArg.isNullOrBlank() && !hariArg.isNullOrBlank()
+
+    private val _uiState = MutableStateFlow(FormJadwalUiState())
+    val uiState: StateFlow<FormJadwalUiState> = _uiState.asStateFlow()
+
+    private val _pesan = MutableStateFlow<String?>(null)
+    val pesan: StateFlow<String?> = _pesan.asStateFlow()
+
+    init {
+        muatDataAwal()
+    }
+
+    fun hapusPesan() {
+        _pesan.value = null
+    }
+
+    fun resetBerhasil() {
+        _uiState.update { it.copy(pesanBerhasil = null) }
+    }
+
+    fun muatDataAwal() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemuatAwal = true, pesanGagalMuat = null) }
+            if (isUbah) {
+                muatDataUbah()
+            } else {
+                muatPilihanAnggota()
+            }
+        }
+    }
+
+    private suspend fun muatPilihanAnggota() {
+        val hasilAsisten = anggotaRepository.ambilDaftarAsisten()
+        val hasilInstruktur = anggotaRepository.ambilDaftarInstruktur()
+
+        when {
+            hasilAsisten is HasilApi.Sukses && hasilInstruktur is HasilApi.Sukses -> {
+                val opsi = buildList {
+                    hasilAsisten.data.forEach { item ->
+                        add(
+                            OpsiAnggota(
+                                uname = item.uname,
+                                label = konteks.getString(
+                                    R.string.label_format_opsi_anggota,
+                                    item.nama,
+                                    item.uname
+                                )
+                            )
+                        )
+                    }
+                    hasilInstruktur.data.forEach { item ->
+                        add(
+                            OpsiAnggota(
+                                uname = item.uname,
+                                label = konteks.getString(
+                                    R.string.label_format_opsi_anggota,
+                                    item.nama,
+                                    item.uname
+                                )
+                            )
+                        )
+                    }
+                }
+                _uiState.update {
+                    it.copy(
+                        daftarOpsi = opsi,
+                        sedangMemuatAwal = false,
+                        pesanGagalMuat = null
+                    )
+                }
+            }
+
+            hasilAsisten is HasilApi.TidakTerhubung || hasilInstruktur is HasilApi.TidakTerhubung -> {
+                _uiState.update {
+                    it.copy(
+                        sedangMemuatAwal = false,
+                        pesanGagalMuat = konteks.getString(R.string.pesan_tidak_terhubung)
+                    )
+                }
+            }
+
+            else -> {
+                val gagal = (hasilAsisten as? HasilApi.Gagal) ?: (hasilInstruktur as? HasilApi.Gagal)
+                val pesanError = if (gagal?.kode == 401) {
+                    null
+                } else {
+                    gagal?.pesan?.ifBlank { konteks.getString(R.string.pesan_kesalahan_umum) }
+                        ?: konteks.getString(R.string.pesan_kesalahan_umum)
+                }
+                _uiState.update {
+                    it.copy(sedangMemuatAwal = false, pesanGagalMuat = pesanError)
+                }
+            }
+        }
+    }
+
+    private suspend fun muatDataUbah() {
+        val targetUname = unameArg ?: return
+        val targetHari = hariArg ?: return
+        when (val hasil = jadwalRepository.ambilDaftar()) {
+            is HasilApi.Sukses -> {
+                val jadwal = hasil.data.find {
+                    it.uname.equals(targetUname, ignoreCase = true) &&
+                        it.hari.equals(targetHari, ignoreCase = true)
+                }
+                if (jadwal != null) {
+                    _uiState.update {
+                        it.copy(
+                            unameTerpilih = jadwal.uname,
+                            namaBacaSaja = jadwal.nama,
+                            jenisBacaSaja = jadwal.jenis,
+                            hariLama = jadwal.hari,
+                            hari = jadwal.hari,
+                            sedangMemuatAwal = false,
+                            pesanGagalMuat = null
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            sedangMemuatAwal = false,
+                            pesanBerhasil = konteks.getString(R.string.pesan_data_tidak_ditemukan)
+                        )
+                    }
+                }
+            }
+
+            is HasilApi.Gagal -> {
+                val pesanError = if (hasil.kode == 401) {
+                    null
+                } else {
+                    hasil.pesan.ifBlank { konteks.getString(R.string.pesan_kesalahan_umum) }
+                }
+                _uiState.update {
+                    it.copy(sedangMemuatAwal = false, pesanGagalMuat = pesanError)
+                }
+            }
+
+            HasilApi.TidakTerhubung -> {
+                _uiState.update {
+                    it.copy(
+                        sedangMemuatAwal = false,
+                        pesanGagalMuat = konteks.getString(R.string.pesan_tidak_terhubung)
+                    )
+                }
+            }
+        }
+    }
+
+    fun pilihAnggota(label: String) {
+        val opsi = _uiState.value.daftarOpsi.find { it.label == label } ?: return
+        _uiState.update {
+            it.copy(
+                unameTerpilih = opsi.uname,
+                labelTerpilih = opsi.label,
+                kesalahanField = it.kesalahanField - "uname"
+            )
+        }
+    }
+
+    fun ubahHari(nilai: String) {
+        _uiState.update {
+            it.copy(hari = nilai, kesalahanField = it.kesalahanField - "hari")
+        }
+    }
+
+    fun simpan() {
+        val state = _uiState.value
+        if (state.sedangMenyimpan || state.sedangMemuatAwal) return
+        if (!isUbah && state.daftarOpsi.isEmpty()) return
+
+        val errorLokal = buildMap {
+            if (!isUbah) {
+                Validasi.pilihanAnggota(state.unameTerpilih, konteks)?.let { put("uname", it) }
+            }
+            Validasi.hari(state.hari, konteks)?.let { put("hari", it) }
+        }
+        if (errorLokal.isNotEmpty()) {
+            _uiState.update { it.copy(kesalahanField = errorLokal) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenyimpan = true, kesalahanField = emptyMap()) }
+            val hasil = if (isUbah) {
+                jadwalRepository.ubah(
+                    uname = state.unameTerpilih,
+                    hariLama = state.hariLama,
+                    hariBaru = state.hari.trim()
+                )
+            } else {
+                jadwalRepository.tambah(
+                    uname = state.unameTerpilih.trim(),
+                    hari = state.hari.trim()
+                )
+            }
+
+            when (hasil) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(sedangMenyimpan = false, pesanBerhasil = hasil.pesan)
+                    }
+                }
+
+                is HasilApi.Gagal -> tanganiGagal(hasil)
+
+                HasilApi.TidakTerhubung -> {
+                    _uiState.update { it.copy(sedangMenyimpan = false) }
+                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                }
+            }
+        }
+    }
+
+    private fun tanganiGagal(hasil: HasilApi.Gagal) {
+        if (hasil.kode == 404) {
+            _uiState.update {
+                it.copy(
+                    sedangMenyimpan = false,
+                    pesanBerhasil = hasil.pesan.ifBlank {
+                        konteks.getString(R.string.pesan_data_tidak_ditemukan)
+                    }
+                )
+            }
+            return
+        }
+
+        if ((hasil.kode == 400 || hasil.kode == 409) && hasil.kesalahan.isNotEmpty()) {
+            val fieldSah = if (isUbah) setOf("hari") else setOf("uname", "hari")
+            val errorKolom = hasil.kesalahan.filterKeys { it in fieldSah }
+            val errorLain = hasil.kesalahan.filterKeys { it !in fieldSah }.values
+            _uiState.update {
+                it.copy(sedangMenyimpan = false, kesalahanField = errorKolom)
+            }
+            if (errorLain.isNotEmpty()) {
+                _pesan.value = errorLain.joinToString("\n")
+            } else if (errorKolom.isEmpty() && hasil.pesan.isNotBlank()) {
+                _pesan.value = hasil.pesan
+            }
+            return
+        }
+
+        _uiState.update { it.copy(sedangMenyimpan = false) }
+        if (hasil.kode != 401) {
+            _pesan.value = hasil.pesan.ifBlank { konteks.getString(R.string.pesan_kesalahan_umum) }
+        }
+    }
+}
