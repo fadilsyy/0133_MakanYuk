@@ -46,15 +46,18 @@ import com.example.makanyuk.R
 import com.example.makanyuk.modeldata.AdminModel
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.KelolaAdminViewModel
+import com.example.makanyuk.viewmodel.PenyediaViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KelolaAdminScreen(
     onKembali: () -> Unit,
     onTambah: () -> Unit,
-    onUbah: () -> Unit,
+    onUbah: (String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: KelolaAdminViewModel = viewModel()
+    pesanSukses: String? = null,
+    onPesanSuksesDikonsumsi: () -> Unit = {},
+    viewModel: KelolaAdminViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val daftarAdmin by viewModel.daftarAdmin.collectAsState()
     var kueri by rememberSaveable { mutableStateOf("") }
@@ -96,22 +99,37 @@ fun KelolaAdminScreen(
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentPadding = PaddingValues(
-                            top = paddingMedium,
-                            bottom = dimensionResource(R.dimen.padding_list_bottom)
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(paddingMedium)
-                    ) {
-                        items(daftarAdmin) { admin ->
-                            KartuAdmin(
-                                admin = admin,
-                                onUbah = onUbah
+                    if (daftarAdmin.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            StatusKosong(
+                                ikon = Icons.Outlined.AdminPanelSettings,
+                                judul = stringResource(R.string.pesan_kosong_admin_judul),
+                                keterangan = stringResource(R.string.pesan_kosong_admin_keterangan)
                             )
+                        }
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentPadding = PaddingValues(
+                                top = paddingMedium,
+                                bottom = dimensionResource(R.dimen.padding_list_bottom)
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                        ) {
+                            items(daftarAdmin) { admin ->
+                                KartuAdmin(
+                                    admin = admin,
+                                    onUbah = { onUbah(admin.uname) }
+                                )
+                            }
                         }
                     }
                 }

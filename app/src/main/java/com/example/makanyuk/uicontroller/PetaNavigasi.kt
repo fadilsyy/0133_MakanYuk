@@ -1,6 +1,7 @@
 package com.example.makanyuk.uicontroller
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -8,9 +9,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaAdmin
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaAsisten
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaInstruktur
@@ -51,6 +54,8 @@ import com.example.makanyuk.view.KelolaJadwalScreen
 import com.example.makanyuk.view.LogBroadcastScreen
 import com.example.makanyuk.view.LoginScreen
 
+private const val KUNCI_PESAN_SUKSES = "pesan_sukses"
+
 @Composable
 fun PetaNavigasi(
     modifier: Modifier = Modifier,
@@ -68,6 +73,11 @@ fun PetaNavigasi(
     }
 
     val kembali: () -> Unit = {
+        navController.popBackStack()
+    }
+
+    val kembaliDenganPesan: (String) -> Unit = { pesan ->
+        navController.previousBackStackEntry?.savedStateHandle?.set(KUNCI_PESAN_SUKSES, pesan)
         navController.popBackStack()
     }
 
@@ -155,29 +165,52 @@ fun PetaNavigasi(
             )
         }
 
-        composable(DestinasiKelolaAdmin.route) {
+        composable(DestinasiKelolaAdmin.route) { entry ->
+            val pesanSukses by entry.savedStateHandle
+                .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
+                .collectAsState()
             KelolaAdminScreen(
                 onKembali = kembali,
                 onTambah = { navController.navigate(DestinasiFormTambahAdmin.route) },
-                onUbah = { navController.navigate(DestinasiFormUbahAdmin.route) }
+                onUbah = { uname -> navController.navigate(DestinasiFormUbahAdmin.buatRoute(uname)) },
+                pesanSukses = pesanSukses,
+                onPesanSuksesDikonsumsi = {
+                    entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
+                }
             )
         }
 
-        composable(DestinasiKelolaAsisten.route) {
+        composable(DestinasiKelolaAsisten.route) { entry ->
+            val pesanSukses by entry.savedStateHandle
+                .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
+                .collectAsState()
             KelolaAsistenScreen(
                 onKembali = kembali,
                 onImporCsv = { navController.navigate(DestinasiImporCsv.route) },
                 onTambah = { navController.navigate(DestinasiFormTambahAsisten.route) },
-                onUbah = { navController.navigate(DestinasiFormUbahAsisten.route) }
+                onUbah = { uname -> navController.navigate(DestinasiFormUbahAsisten.buatRoute(uname)) },
+                pesanSukses = pesanSukses,
+                onPesanSuksesDikonsumsi = {
+                    entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
+                }
             )
         }
 
-        composable(DestinasiKelolaInstruktur.route) {
+        composable(DestinasiKelolaInstruktur.route) { entry ->
+            val pesanSukses by entry.savedStateHandle
+                .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
+                .collectAsState()
             KelolaInstrukturScreen(
                 onKembali = kembali,
                 onImporCsv = { navController.navigate(DestinasiImporCsv.route) },
                 onTambah = { navController.navigate(DestinasiFormTambahInstruktur.route) },
-                onUbah = { navController.navigate(DestinasiFormUbahInstruktur.route) }
+                onUbah = { uname ->
+                    navController.navigate(DestinasiFormUbahInstruktur.buatRoute(uname))
+                },
+                pesanSukses = pesanSukses,
+                onPesanSuksesDikonsumsi = {
+                    entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
+                }
             )
         }
 
@@ -185,11 +218,20 @@ fun PetaNavigasi(
             ImporCsvScreen(onKembali = kembali)
         }
 
-        composable(DestinasiKelolaJadwal.route) {
+        composable(DestinasiKelolaJadwal.route) { entry ->
+            val pesanSukses by entry.savedStateHandle
+                .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
+                .collectAsState()
             KelolaJadwalScreen(
                 onKembali = kembali,
                 onTambah = { navController.navigate(DestinasiFormTambahJadwal.route) },
-                onUbah = { navController.navigate(DestinasiFormUbahJadwal.route) }
+                onUbah = { uname, hari ->
+                    navController.navigate(DestinasiFormUbahJadwal.buatRoute(uname, hari))
+                },
+                pesanSukses = pesanSukses,
+                onPesanSuksesDikonsumsi = {
+                    entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
+                }
             )
         }
 
@@ -197,11 +239,18 @@ fun PetaNavigasi(
             BroadcastScreen(onKembali = kembali)
         }
 
-        composable(DestinasiLogBroadcast.route) {
+        composable(DestinasiLogBroadcast.route) { entry ->
+            val pesanSukses by entry.savedStateHandle
+                .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
+                .collectAsState()
             LogBroadcastScreen(
                 onKembali = kembali,
                 onTambah = { navController.navigate(DestinasiFormTambahLog.route) },
-                onUbah = { navController.navigate(DestinasiFormUbahLog.route) }
+                onUbah = { idLog -> navController.navigate(DestinasiFormUbahLog.buatRoute(idLog)) },
+                pesanSukses = pesanSukses,
+                onPesanSuksesDikonsumsi = {
+                    entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
+                }
             )
         }
 
@@ -209,15 +258,22 @@ fun PetaNavigasi(
             FormAdminScreen(
                 judul = stringResource(DestinasiFormTambahAdmin.titleRes),
                 isUbah = false,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
 
-        composable(DestinasiFormUbahAdmin.route) {
+        composable(
+            route = DestinasiFormUbahAdmin.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiFormUbahAdmin.ARG_UNAME) { type = NavType.StringType }
+            )
+        ) {
             FormAdminScreen(
                 judul = stringResource(DestinasiFormUbahAdmin.titleRes),
                 isUbah = true,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
 
@@ -225,15 +281,22 @@ fun PetaNavigasi(
             FormAsistenScreen(
                 judul = stringResource(DestinasiFormTambahAsisten.titleRes),
                 isUbah = false,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
 
-        composable(DestinasiFormUbahAsisten.route) {
+        composable(
+            route = DestinasiFormUbahAsisten.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiFormUbahAsisten.ARG_UNAME) { type = NavType.StringType }
+            )
+        ) {
             FormAsistenScreen(
                 judul = stringResource(DestinasiFormUbahAsisten.titleRes),
                 isUbah = true,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
 
@@ -241,15 +304,22 @@ fun PetaNavigasi(
             FormInstrukturScreen(
                 judul = stringResource(DestinasiFormTambahInstruktur.titleRes),
                 isUbah = false,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
 
-        composable(DestinasiFormUbahInstruktur.route) {
+        composable(
+            route = DestinasiFormUbahInstruktur.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiFormUbahInstruktur.ARG_UNAME) { type = NavType.StringType }
+            )
+        ) {
             FormInstrukturScreen(
                 judul = stringResource(DestinasiFormUbahInstruktur.titleRes),
                 isUbah = true,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
 
@@ -257,15 +327,23 @@ fun PetaNavigasi(
             FormJadwalScreen(
                 judul = stringResource(DestinasiFormTambahJadwal.titleRes),
                 isUbah = false,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
 
-        composable(DestinasiFormUbahJadwal.route) {
+        composable(
+            route = DestinasiFormUbahJadwal.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiFormUbahJadwal.ARG_UNAME) { type = NavType.StringType },
+                navArgument(DestinasiFormUbahJadwal.ARG_HARI) { type = NavType.StringType }
+            )
+        ) {
             FormJadwalScreen(
                 judul = stringResource(DestinasiFormUbahJadwal.titleRes),
                 isUbah = true,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
 
@@ -273,15 +351,22 @@ fun PetaNavigasi(
             FormLogScreen(
                 judul = stringResource(DestinasiFormTambahLog.titleRes),
                 isUbah = false,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
 
-        composable(DestinasiFormUbahLog.route) {
+        composable(
+            route = DestinasiFormUbahLog.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiFormUbahLog.ARG_ID_LOG) { type = NavType.IntType }
+            )
+        ) {
             FormLogScreen(
                 judul = stringResource(DestinasiFormUbahLog.titleRes),
                 isUbah = true,
-                onKembali = kembali
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
             )
         }
     }

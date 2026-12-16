@@ -12,7 +12,8 @@ import com.example.makanyuk.R
 fun FormInstrukturScreen(
     judul: String,
     isUbah: Boolean,
-    onKembali: () -> Unit
+    onKembali: () -> Unit,
+    onBerhasil: (String) -> Unit = { onKembali() }
 ) {
     var uname by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }

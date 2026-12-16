@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LockReset
@@ -48,6 +49,7 @@ import com.example.makanyuk.R
 import com.example.makanyuk.modeldata.InstrukturModel
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.KelolaInstrukturViewModel
+import com.example.makanyuk.viewmodel.PenyediaViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,9 +57,11 @@ fun KelolaInstrukturScreen(
     onKembali: () -> Unit,
     onImporCsv: () -> Unit,
     onTambah: () -> Unit,
-    onUbah: () -> Unit,
+    onUbah: (String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: KelolaInstrukturViewModel = viewModel()
+    pesanSukses: String? = null,
+    onPesanSuksesDikonsumsi: () -> Unit = {},
+    viewModel: KelolaInstrukturViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val daftarInstruktur by viewModel.daftarInstruktur.collectAsState()
     var kueri by rememberSaveable { mutableStateOf("") }
@@ -111,22 +115,37 @@ fun KelolaInstrukturScreen(
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentPadding = PaddingValues(
-                            top = paddingMedium,
-                            bottom = dimensionResource(R.dimen.padding_list_bottom)
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(paddingMedium)
-                    ) {
-                        items(daftarInstruktur) { instruktur ->
-                            KartuInstruktur(
-                                instruktur = instruktur,
-                                onUbah = onUbah
+                    if (daftarInstruktur.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            StatusKosong(
+                                ikon = Icons.Outlined.CoPresent,
+                                judul = stringResource(R.string.pesan_kosong_instruktur_judul),
+                                keterangan = stringResource(R.string.pesan_kosong_instruktur_keterangan)
                             )
+                        }
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentPadding = PaddingValues(
+                                top = paddingMedium,
+                                bottom = dimensionResource(R.dimen.padding_list_bottom)
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                        ) {
+                            items(daftarInstruktur) { instruktur ->
+                                KartuInstruktur(
+                                    instruktur = instruktur,
+                                    onUbah = { onUbah(instruktur.uname) }
+                                )
+                            }
                         }
                     }
                 }

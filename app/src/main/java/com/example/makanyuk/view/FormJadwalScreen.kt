@@ -12,7 +12,8 @@ import com.example.makanyuk.R
 fun FormJadwalScreen(
     judul: String,
     isUbah: Boolean,
-    onKembali: () -> Unit
+    onKembali: () -> Unit,
+    onBerhasil: (String) -> Unit = { onKembali() }
 ) {
     var nama by rememberSaveable { mutableStateOf("") }
     var hari by rememberSaveable { mutableStateOf("") }

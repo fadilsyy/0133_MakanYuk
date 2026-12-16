@@ -103,7 +103,12 @@
 
     <!-- Status -->
     <string name="status_ya">Ya</string>
+    <string name="status_tidak">Tidak</string>
     <string name="status_belum_mengambil">Belum mengambil makan siang</string>
+    <string name="status_sudah_mengambil">Sudah mengambil makan siang</string>
+    <string name="status_tidak_ada_jadwal">Tidak ada jadwal hari ini</string>
+    <string name="label_belum_ada_jadwal">Belum ada jadwal</string>
+    <string name="label_format_opsi_anggota">%1$s (%2$s)</string>
 
     <!-- Hari -->
     <string name="hari_senin">Senin</string>
@@ -119,4 +124,65 @@
     <string name="cd_tampilkan_password">Tampilkan password</string>
     <string name="cd_sembunyikan_password">Sembunyikan password</string>
     <string name="cd_impor_csv">Impor CSV</string>
+
+    <!-- Validasi -->
+    <string name="validasi_uname_wajib">Uname wajib diisi</string>
+    <string name="validasi_uname_maks">Uname maksimal 15 karakter</string>
+    <string name="validasi_password_wajib">Password wajib diisi</string>
+    <string name="validasi_password_min">Password minimal 8 karakter</string>
+    <string name="validasi_password_maks">Password maksimal 72 karakter</string>
+    <string name="validasi_password_lama_wajib">Password lama wajib diisi</string>
+    <string name="validasi_password_baru_wajib">Password baru wajib diisi</string>
+    <string name="validasi_password_baru_min">Password baru minimal 8 karakter</string>
+    <string name="validasi_password_baru_maks">Password baru maksimal 72 karakter</string>
+    <string name="validasi_nama_wajib">Nama wajib diisi</string>
+    <string name="validasi_nama_maks">Nama maksimal 50 karakter</string>
+    <string name="validasi_no_tlpn_wajib">No. telepon wajib diisi</string>
+    <string name="validasi_no_tlpn_maks">No. telepon maksimal 15 karakter</string>
+    <string name="validasi_alamat_wajib">Alamat wajib diisi</string>
+    <string name="validasi_alamat_maks">Alamat maksimal 255 karakter</string>
+    <string name="validasi_id_tele_wajib">ID Telegram wajib diisi</string>
+    <string name="validasi_id_tele_maks">ID Telegram maksimal 20 karakter</string>
+    <string name="validasi_hari_wajib">Hari wajib diisi</string>
+    <string name="validasi_waktu_kirim_wajib">Waktu kirim wajib diisi</string>
+    <string name="validasi_waktu_kirim_format">Waktu kirim harus berformat YYYY-MM-DD HH:mm:ss dengan tanggal valid</string>
+    <string name="validasi_keterangan_maks">Keterangan maksimal 255 karakter</string>
+
+    <!-- Dialog dan aksi tambahan -->
+    <string name="dialog_hapus_judul">Hapus Data</string>
+    <string name="dialog_hapus_admin_pesan">Hapus admin %1$s (%2$s)?</string>
+    <string name="dialog_hapus_asisten_pesan">Hapus asisten %1$s (%2$s)?</string>
+    <string name="dialog_hapus_instruktur_pesan">Hapus instruktur %1$s (%2$s)?</string>
+    <string name="dialog_hapus_jadwal_pesan">Hapus jadwal %1$s pada hari %2$s?</string>
+    <string name="dialog_hapus_log_pesan">Hapus log untuk %1$s (%2$s)?</string>
+    <string name="dialog_reset_password_judul">Reset Password</string>
+    <string name="dialog_reset_password_pesan">Masukkan password baru untuk %1$s (%2$s).</string>
+    <string name="dialog_ganti_password_judul">Ganti Password</string>
+    <string name="dialog_ganti_password_pesan">Simpan perubahan password akun Anda?</string>
+    <string name="dialog_logout_judul">Keluar</string>
+    <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
+    <string name="aksi_keluar">Keluar</string>
+    <string name="aksi_coba_lagi">Coba lagi</string>
+
+    <!-- Pesan dan status kosong -->
+    <string name="pesan_belum_tersedia">Belum tersedia</string>
+    <string name="pesan_alamat_server_belum_diisi">Alamat server belum diisi</string>
+    <string name="pesan_tidak_terhubung">Tidak dapat terhubung ke server</string>
+    <string name="pesan_sesi_berakhir">Sesi berakhir, silakan masuk lagi</string>
+    <string name="pesan_kesalahan_umum">Terjadi kesalahan, silakan coba lagi</string>
+    <string name="pesan_data_tidak_ditemukan">Data tidak ditemukan</string>
+    <string name="pesan_belum_ada_anggota">Belum ada data Asisten atau Instruktur</string>
+    <string name="pesan_gagal_memuat_judul">Gagal memuat data</string>
+    <string name="pesan_kosong_admin_judul">Belum ada data Admin</string>
+    <string name="pesan_kosong_admin_keterangan">Tambahkan Admin baru dengan tombol Tambah.</string>
+    <string name="pesan_kosong_asisten_judul">Belum ada data Asisten</string>
+    <string name="pesan_kosong_asisten_keterangan">Tambahkan Asisten baru dengan tombol Tambah.</string>
+    <string name="pesan_kosong_instruktur_judul">Belum ada data Instruktur</string>
+    <string name="pesan_kosong_instruktur_keterangan">Tambahkan Instruktur baru dengan tombol Tambah.</string>
+    <string name="pesan_kosong_jadwal_judul">Belum ada jadwal mengajar</string>
+    <string name="pesan_kosong_jadwal_keterangan">Tambahkan jadwal mengajar dengan tombol Tambah.</string>
+    <string name="pesan_kosong_log_judul">Belum ada log broadcast</string>
+    <string name="pesan_kosong_log_keterangan">Tambahkan log broadcast dengan tombol Tambah.</string>
+    <string name="pesan_kosong_pencarian_judul">Data tidak ditemukan</string>
+    <string name="pesan_kosong_pencarian_keterangan">Coba ubah kata kunci pencarian atau filter.</string>
 </resources>

@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Notes
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
@@ -44,15 +45,18 @@ import com.example.makanyuk.R
 import com.example.makanyuk.modeldata.LogBroadcastModel
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.LogBroadcastViewModel
+import com.example.makanyuk.viewmodel.PenyediaViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogBroadcastScreen(
     onKembali: () -> Unit,
     onTambah: () -> Unit,
-    onUbah: () -> Unit,
+    onUbah: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: LogBroadcastViewModel = viewModel()
+    pesanSukses: String? = null,
+    onPesanSuksesDikonsumsi: () -> Unit = {},
+    viewModel: LogBroadcastViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val daftarLog by viewModel.daftarLog.collectAsState()
     var kueri by rememberSaveable { mutableStateOf("") }
@@ -118,22 +122,37 @@ fun LogBroadcastScreen(
                         }
                     }
 
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentPadding = PaddingValues(
-                            top = paddingMedium,
-                            bottom = dimensionResource(R.dimen.padding_list_bottom)
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(paddingMedium)
-                    ) {
-                        items(daftarLog) { log ->
-                            KartuLogBroadcast(
-                                log = log,
-                                onUbah = onUbah
+                    if (daftarLog.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            StatusKosong(
+                                ikon = Icons.Outlined.History,
+                                judul = stringResource(R.string.pesan_kosong_log_judul),
+                                keterangan = stringResource(R.string.pesan_kosong_log_keterangan)
                             )
+                        }
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentPadding = PaddingValues(
+                                top = paddingMedium,
+                                bottom = dimensionResource(R.dimen.padding_list_bottom)
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                        ) {
+                            items(daftarLog) { log ->
+                                KartuLogBroadcast(
+                                    log = log,
+                                    onUbah = { onUbah(log.id_log) }
+                                )
+                            }
                         }
                     }
                 }

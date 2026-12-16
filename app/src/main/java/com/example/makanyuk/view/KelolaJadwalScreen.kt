@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Event
@@ -42,15 +43,18 @@ import com.example.makanyuk.R
 import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.KelolaJadwalViewModel
+import com.example.makanyuk.viewmodel.PenyediaViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KelolaJadwalScreen(
     onKembali: () -> Unit,
     onTambah: () -> Unit,
-    onUbah: () -> Unit,
+    onUbah: (String, String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: KelolaJadwalViewModel = viewModel()
+    pesanSukses: String? = null,
+    onPesanSuksesDikonsumsi: () -> Unit = {},
+    viewModel: KelolaJadwalViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val daftarJadwal by viewModel.daftarJadwal.collectAsState()
     var kueri by rememberSaveable { mutableStateOf("") }
@@ -92,22 +96,37 @@ fun KelolaJadwalScreen(
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentPadding = PaddingValues(
-                            top = paddingMedium,
-                            bottom = dimensionResource(R.dimen.padding_list_bottom)
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(paddingMedium)
-                    ) {
-                        items(daftarJadwal) { jadwal ->
-                            KartuJadwal(
-                                jadwal = jadwal,
-                                onUbah = onUbah
+                    if (daftarJadwal.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            StatusKosong(
+                                ikon = Icons.Outlined.CalendarMonth,
+                                judul = stringResource(R.string.pesan_kosong_jadwal_judul),
+                                keterangan = stringResource(R.string.pesan_kosong_jadwal_keterangan)
                             )
+                        }
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentPadding = PaddingValues(
+                                top = paddingMedium,
+                                bottom = dimensionResource(R.dimen.padding_list_bottom)
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                        ) {
+                            items(daftarJadwal) { jadwal ->
+                                KartuJadwal(
+                                    jadwal = jadwal,
+                                    onUbah = { onUbah(jadwal.uname, jadwal.hari) }
+                                )
+                            }
                         }
                     }
                 }

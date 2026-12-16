@@ -2,6 +2,7 @@ package com.example.makanyuk.view
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,10 +44,12 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -66,6 +69,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -509,6 +515,7 @@ fun TombolUtama(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    sedangMemuat: Boolean = false,
     compact: Boolean = false,
     ikon: ImageVector? = null
 ) {
@@ -518,16 +525,32 @@ fun TombolUtama(
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = minHeight),
-        enabled = enabled,
+        enabled = enabled && !sedangMemuat,
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.tertiary,
             contentColor = MaterialTheme.colorScheme.onTertiary,
-            disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
-            disabledContentColor = WarnaMakanYuk.stateDisabledContent
+            disabledContainerColor = if (sedangMemuat) {
+                MaterialTheme.colorScheme.tertiary
+            } else {
+                WarnaMakanYuk.stateDisabledContainer
+            },
+            disabledContentColor = if (sedangMemuat) {
+                MaterialTheme.colorScheme.onTertiary
+            } else {
+                WarnaMakanYuk.stateDisabledContent
+            }
         )
     ) {
-        IsiTombol(teks = teks, ikon = ikon)
+        if (sedangMemuat) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(dimensionResource(R.dimen.size_progress_small)),
+                color = MaterialTheme.colorScheme.onTertiary,
+                strokeWidth = dimensionResource(R.dimen.stroke_progress)
+            )
+        } else {
+            IsiTombol(teks = teks, ikon = ikon)
+        }
     }
 }
 
@@ -675,6 +698,30 @@ fun TombolTambah(
 }
 
 @Composable
+private fun TeksErrorKolom(
+    pesan: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.ErrorOutline,
+            contentDescription = null,
+            tint = WarnaMakanYuk.errorText,
+            modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
+        )
+        Text(
+            text = pesan,
+            style = MaterialTheme.typography.bodySmall,
+            color = WarnaMakanYuk.errorText
+        )
+    }
+}
+
+@Composable
 fun KolomTeks(
     nilai: String,
     onNilaiBerubah: (String) -> Unit,
@@ -683,8 +730,10 @@ fun KolomTeks(
     enabled: Boolean = true,
     singleLine: Boolean = true,
     minLines: Int = 1,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    pesanError: String? = null
 ) {
+    val adaError = !pesanError.isNullOrBlank()
     OutlinedTextField(
         value = nilai,
         onValueChange = onNilaiBerubah,
@@ -698,6 +747,12 @@ fun KolomTeks(
                 style = MaterialTheme.typography.bodySmall
             )
         },
+        isError = adaError,
+        supportingText = if (adaError) {
+            { TeksErrorKolom(pesan = pesanError.orEmpty()) }
+        } else {
+            null
+        },
         singleLine = singleLine,
         minLines = minLines,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
@@ -707,16 +762,22 @@ fun KolomTeks(
             focusedContainerColor = WarnaMakanYuk.glassField,
             unfocusedContainerColor = WarnaMakanYuk.glassField,
             disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
+            errorContainerColor = WarnaMakanYuk.glassField,
             focusedBorderColor = WarnaMakanYuk.primaryText,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline,
             disabledBorderColor = WarnaMakanYuk.transparent,
+            errorBorderColor = WarnaMakanYuk.errorText,
             focusedLabelColor = WarnaMakanYuk.primaryText,
             unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
+            errorLabelColor = WarnaMakanYuk.errorText,
             focusedTextColor = MaterialTheme.colorScheme.onSurface,
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             disabledTextColor = WarnaMakanYuk.stateDisabledContent,
-            cursorColor = WarnaMakanYuk.primaryText
+            errorTextColor = MaterialTheme.colorScheme.onSurface,
+            cursorColor = WarnaMakanYuk.primaryText,
+            errorCursorColor = WarnaMakanYuk.errorText,
+            errorSupportingTextColor = WarnaMakanYuk.errorText
         )
     )
 }
@@ -727,10 +788,12 @@ fun KolomPassword(
     onNilaiBerubah: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    pesanError: String? = null
 ) {
     var terlihat by rememberSaveable { mutableStateOf(false) }
     val touchMin = dimensionResource(R.dimen.size_touch_min)
+    val adaError = !pesanError.isNullOrBlank()
 
     OutlinedTextField(
         value = nilai,
@@ -744,6 +807,12 @@ fun KolomPassword(
                 text = label,
                 style = MaterialTheme.typography.bodySmall
             )
+        },
+        isError = adaError,
+        supportingText = if (adaError) {
+            { TeksErrorKolom(pesan = pesanError.orEmpty()) }
+        } else {
+            null
         },
         singleLine = true,
         visualTransformation = if (terlihat) VisualTransformation.None else PasswordVisualTransformation(),
@@ -768,16 +837,22 @@ fun KolomPassword(
             focusedContainerColor = WarnaMakanYuk.glassField,
             unfocusedContainerColor = WarnaMakanYuk.glassField,
             disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
+            errorContainerColor = WarnaMakanYuk.glassField,
             focusedBorderColor = WarnaMakanYuk.primaryText,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline,
             disabledBorderColor = WarnaMakanYuk.transparent,
+            errorBorderColor = WarnaMakanYuk.errorText,
             focusedLabelColor = WarnaMakanYuk.primaryText,
             unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
+            errorLabelColor = WarnaMakanYuk.errorText,
             focusedTextColor = MaterialTheme.colorScheme.onSurface,
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             disabledTextColor = WarnaMakanYuk.stateDisabledContent,
-            cursorColor = WarnaMakanYuk.primaryText
+            errorTextColor = MaterialTheme.colorScheme.onSurface,
+            cursorColor = WarnaMakanYuk.primaryText,
+            errorCursorColor = WarnaMakanYuk.errorText,
+            errorSupportingTextColor = WarnaMakanYuk.errorText
         )
     )
 }
@@ -831,13 +906,16 @@ fun DropdownPilihan(
     pilihan: List<String>,
     terpilih: String,
     onPilih: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    pesanError: String? = null
 ) {
     var terbuka by remember { mutableStateOf(false) }
+    val adaError = !pesanError.isNullOrBlank()
 
     ExposedDropdownMenuBox(
-        expanded = terbuka,
-        onExpandedChange = { terbuka = !terbuka },
+        expanded = terbuka && enabled,
+        onExpandedChange = { if (enabled) terbuka = !terbuka },
         modifier = modifier
     ) {
         OutlinedTextField(
@@ -847,6 +925,7 @@ fun DropdownPilihan(
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
                 .heightIn(min = dimensionResource(R.dimen.height_field)),
+            enabled = enabled,
             readOnly = true,
             label = {
                 Text(
@@ -854,11 +933,21 @@ fun DropdownPilihan(
                     style = MaterialTheme.typography.bodySmall
                 )
             },
+            isError = adaError,
+            supportingText = if (adaError) {
+                { TeksErrorKolom(pesan = pesanError.orEmpty()) }
+            } else {
+                null
+            },
             trailingIcon = {
                 Icon(
                     imageVector = Icons.Filled.ArrowDropDown,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (enabled) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        WarnaMakanYuk.stateDisabledContent
+                    }
                 )
             },
             textStyle = MaterialTheme.typography.bodyLarge,
@@ -866,17 +955,26 @@ fun DropdownPilihan(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = WarnaMakanYuk.glassField,
                 unfocusedContainerColor = WarnaMakanYuk.glassField,
+                disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
+                errorContainerColor = WarnaMakanYuk.glassField,
                 focusedBorderColor = WarnaMakanYuk.primaryText,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                disabledBorderColor = WarnaMakanYuk.transparent,
+                errorBorderColor = WarnaMakanYuk.errorText,
                 focusedLabelColor = WarnaMakanYuk.primaryText,
                 unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
+                errorLabelColor = WarnaMakanYuk.errorText,
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                disabledTextColor = WarnaMakanYuk.stateDisabledContent,
+                errorTextColor = MaterialTheme.colorScheme.onSurface,
+                errorSupportingTextColor = WarnaMakanYuk.errorText
             )
         )
 
         ExposedDropdownMenu(
-            expanded = terbuka,
+            expanded = terbuka && enabled,
             onDismissRequest = { terbuka = false },
             containerColor = WarnaMakanYuk.surfaceSolid,
             shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
@@ -924,7 +1022,8 @@ fun DropdownPilihan(
 fun PilihanHari(
     hariTerpilih: String,
     onPilihHari: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    pesanError: String? = null
 ) {
     val daftarHari = listOf(
         stringResource(R.string.hari_senin),
@@ -935,6 +1034,7 @@ fun PilihanHari(
         stringResource(R.string.hari_sabtu)
     )
     val jarak = dimensionResource(R.dimen.padding_small)
+    val adaError = !pesanError.isNullOrBlank()
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -943,7 +1043,11 @@ fun PilihanHari(
         Text(
             text = stringResource(R.string.label_hari),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = if (adaError) {
+                WarnaMakanYuk.errorText
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
         )
         daftarHari.chunked(3).forEach { baris ->
             Row(
@@ -959,6 +1063,9 @@ fun PilihanHari(
                     )
                 }
             }
+        }
+        if (adaError) {
+            TeksErrorKolom(pesan = pesanError.orEmpty())
         }
     }
 }
@@ -1090,6 +1197,10 @@ fun KerangkaForm(
     judul: String,
     onKembali: () -> Unit,
     modifier: Modifier = Modifier,
+    onSimpan: () -> Unit = {},
+    simpanAktif: Boolean = true,
+    sedangMemuat: Boolean = false,
+    snackbarHostState: SnackbarHostState? = null,
     isian: @Composable ColumnScope.() -> Unit
 ) {
     val scrollState = rememberScrollState()
@@ -1104,6 +1215,11 @@ fun KerangkaForm(
                     onKembali = onKembali,
                     isScrolled = scrollState.canScrollBackward
                 )
+            },
+            snackbarHost = {
+                if (snackbarHostState != null) {
+                    PesanHost(hostState = snackbarHostState)
+                }
             }
         ) { innerPadding ->
             Box(
@@ -1134,16 +1250,179 @@ fun KerangkaForm(
                     }
                     TombolUtama(
                         teks = stringResource(R.string.aksi_simpan),
-                        onClick = {},
-                        modifier = Modifier.fillMaxWidth()
+                        onClick = onSimpan,
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = simpanAktif,
+                        sedangMemuat = sedangMemuat
                     )
                     TombolSekunder(
                         teks = stringResource(R.string.aksi_batal),
                         onClick = onKembali,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !sedangMemuat
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+fun IndikatorMuat(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(dimensionResource(R.dimen.size_progress)),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.outlineVariant,
+            strokeWidth = dimensionResource(R.dimen.stroke_progress)
+        )
+    }
+}
+
+@Composable
+fun PesanHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium))
+    SnackbarHost(
+        hostState = hostState,
+        modifier = modifier
+    ) { data ->
+        Snackbar(
+            modifier = Modifier
+                .padding(dimensionResource(R.dimen.padding_medium))
+                .border(
+                    width = dimensionResource(R.dimen.border_width),
+                    color = WarnaMakanYuk.glassBorder,
+                    shape = shape
+                ),
+            shape = shape,
+            containerColor = WarnaMakanYuk.surfaceSolid,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            action = data.visuals.actionLabel?.let { labelAksi ->
+                {
+                    TextButton(onClick = { data.performAction() }) {
+                        Text(
+                            text = labelAksi,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
+                }
+            }
+        ) {
+            Text(
+                text = data.visuals.message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+@Composable
+fun DialogKonfirmasi(
+    judul: String,
+    pesan: String,
+    teksKonfirmasi: String,
+    onKonfirmasi: () -> Unit,
+    onBatal: () -> Unit,
+    modifier: Modifier = Modifier,
+    teksBatal: String = stringResource(R.string.aksi_batal),
+    destruktif: Boolean = false,
+    sedangMemuat: Boolean = false,
+    kontenTambahan: (@Composable ColumnScope.() -> Unit)? = null
+) {
+    val shape = RoundedCornerShape(dimensionResource(R.dimen.radius_extra_large))
+    AlertDialog(
+        onDismissRequest = { if (!sedangMemuat) onBatal() },
+        modifier = modifier
+            .widthIn(max = dimensionResource(R.dimen.width_dialog_max))
+            .border(
+                width = dimensionResource(R.dimen.border_width),
+                color = WarnaMakanYuk.glassBorder,
+                shape = shape
+            ),
+        shape = shape,
+        containerColor = WarnaMakanYuk.surfaceSolid,
+        tonalElevation = dimensionResource(R.dimen.elevation_dialog),
+        title = {
+            Text(
+                text = judul,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+            ) {
+                if (pesan.isNotBlank()) {
+                    Text(
+                        text = pesan,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (kontenTambahan != null) {
+                    kontenTambahan()
+                }
+            }
+        },
+        dismissButton = {
+            TombolTeks(
+                teks = teksBatal,
+                onClick = onBatal,
+                enabled = !sedangMemuat
+            )
+        },
+        confirmButton = {
+            if (destruktif) {
+                Button(
+                    onClick = onKonfirmasi,
+                    modifier = Modifier.heightIn(
+                        min = dimensionResource(R.dimen.height_button_compact)
+                    ),
+                    enabled = !sedangMemuat,
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                        disabledContainerColor = if (sedangMemuat) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            WarnaMakanYuk.stateDisabledContainer
+                        },
+                        disabledContentColor = if (sedangMemuat) {
+                            MaterialTheme.colorScheme.onError
+                        } else {
+                            WarnaMakanYuk.stateDisabledContent
+                        }
+                    )
+                ) {
+                    if (sedangMemuat) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(dimensionResource(R.dimen.size_progress_small)),
+                            color = MaterialTheme.colorScheme.onError,
+                            strokeWidth = dimensionResource(R.dimen.stroke_progress)
+                        )
+                    } else {
+                        IsiTombol(teks = teksKonfirmasi, ikon = null)
+                    }
+                }
+            } else {
+                TombolUtama(
+                    teks = teksKonfirmasi,
+                    onClick = onKonfirmasi,
+                    compact = true,
+                    sedangMemuat = sedangMemuat
+                )
+            }
+        }
+    )
 }

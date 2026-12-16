@@ -20,14 +20,18 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.makanyuk.R
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,7 +40,17 @@ fun BroadcastScreen(
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val pesanBelumTersedia = stringResource(R.string.pesan_belum_tersedia)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
+
+    val tampilkanBelumTersedia: () -> Unit = {
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(pesanBelumTersedia)
+        }
+    }
 
     LatarKaca(modifier = modifier) {
         Scaffold(
@@ -47,6 +61,9 @@ fun BroadcastScreen(
                     onKembali = onKembali,
                     isScrolled = scrollState.canScrollBackward
                 )
+            },
+            snackbarHost = {
+                PesanHost(hostState = snackbarHostState)
             }
         ) { innerPadding ->
             Box(
@@ -99,7 +116,7 @@ fun BroadcastScreen(
 
                     TombolUtama(
                         teks = stringResource(R.string.aksi_kirim_broadcast),
-                        onClick = {},
+                        onClick = tampilkanBelumTersedia,
                         modifier = Modifier.fillMaxWidth(),
                         ikon = Icons.AutoMirrored.Outlined.Send
                     )

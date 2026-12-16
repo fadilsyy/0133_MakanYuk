@@ -12,7 +12,8 @@ import com.example.makanyuk.R
 fun FormLogScreen(
     judul: String,
     isUbah: Boolean,
-    onKembali: () -> Unit
+    onKembali: () -> Unit,
+    onBerhasil: (String) -> Unit = { onKembali() }
 ) {
     var penerima by rememberSaveable { mutableStateOf("") }
     var waktuKirim by rememberSaveable { mutableStateOf("") }

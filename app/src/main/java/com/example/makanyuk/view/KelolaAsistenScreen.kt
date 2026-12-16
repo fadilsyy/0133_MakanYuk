@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.LockReset
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.UploadFile
@@ -48,6 +49,7 @@ import com.example.makanyuk.R
 import com.example.makanyuk.modeldata.AsistenModel
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.KelolaAsistenViewModel
+import com.example.makanyuk.viewmodel.PenyediaViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,9 +57,11 @@ fun KelolaAsistenScreen(
     onKembali: () -> Unit,
     onImporCsv: () -> Unit,
     onTambah: () -> Unit,
-    onUbah: () -> Unit,
+    onUbah: (String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: KelolaAsistenViewModel = viewModel()
+    pesanSukses: String? = null,
+    onPesanSuksesDikonsumsi: () -> Unit = {},
+    viewModel: KelolaAsistenViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val daftarAsisten by viewModel.daftarAsisten.collectAsState()
     var kueri by rememberSaveable { mutableStateOf("") }
@@ -111,22 +115,37 @@ fun KelolaAsistenScreen(
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentPadding = PaddingValues(
-                            top = paddingMedium,
-                            bottom = dimensionResource(R.dimen.padding_list_bottom)
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(paddingMedium)
-                    ) {
-                        items(daftarAsisten) { asisten ->
-                            KartuAsisten(
-                                asisten = asisten,
-                                onUbah = onUbah
+                    if (daftarAsisten.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            StatusKosong(
+                                ikon = Icons.Outlined.Groups,
+                                judul = stringResource(R.string.pesan_kosong_asisten_judul),
+                                keterangan = stringResource(R.string.pesan_kosong_asisten_keterangan)
                             )
+                        }
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentPadding = PaddingValues(
+                                top = paddingMedium,
+                                bottom = dimensionResource(R.dimen.padding_list_bottom)
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                        ) {
+                            items(daftarAsisten) { asisten ->
+                                KartuAsisten(
+                                    asisten = asisten,
+                                    onUbah = { onUbah(asisten.uname) }
+                                )
+                            }
                         }
                     }
                 }
