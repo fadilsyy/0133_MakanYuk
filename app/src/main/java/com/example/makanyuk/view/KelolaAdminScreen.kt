@@ -16,12 +16,16 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
@@ -210,6 +215,30 @@ fun KelolaAdminScreen(
                                                 onKlikBaris = { onUbah(admin.uname) },
                                                 onUbah = { onUbah(admin.uname) },
                                                 onHapus = { viewModel.mintaHapus(admin) },
+                                                chipSamping = {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(
+                                                            dimensionResource(R.dimen.radius_small)
+                                                        ),
+                                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                                    ) {
+                                                        Text(
+                                                            text = admin.peran,
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis,
+                                                            modifier = Modifier.padding(
+                                                                horizontal = dimensionResource(
+                                                                    R.dimen.padding_small
+                                                                ),
+                                                                vertical = dimensionResource(
+                                                                    R.dimen.padding_extra_small
+                                                                )
+                                                            )
+                                                        )
+                                                    }
+                                                },
                                                 index = index,
                                                 total = uiState.daftarAdmin.size
                                             )
