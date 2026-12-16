@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.LockReset
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.UploadFile
@@ -31,13 +32,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -63,9 +64,31 @@ fun KelolaInstrukturScreen(
     onPesanSuksesDikonsumsi: () -> Unit = {},
     viewModel: KelolaInstrukturViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    val daftarInstruktur by viewModel.daftarInstruktur.collectAsState()
-    var kueri by rememberSaveable { mutableStateOf("") }
+    val uiState by viewModel.uiState.collectAsState()
+    val pesan by viewModel.pesan.collectAsState()
     val listState = rememberLazyListState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.muatDaftar()
+    }
+
+    LaunchedEffect(pesanSukses) {
+        if (!pesanSukses.isNullOrBlank()) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(pesanSukses)
+            onPesanSuksesDikonsumsi()
+        }
+    }
+
+    LaunchedEffect(pesan) {
+        val teks = pesan
+        if (!teks.isNullOrBlank()) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(teks)
+            viewModel.hapusPesan()
+        }
+    }
 
     val touchMin = dimensionResource(R.dimen.size_touch_min)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
@@ -92,6 +115,9 @@ fun KelolaInstrukturScreen(
                     }
                 )
             },
+            snackbarHost = {
+                PesanHost(hostState = snackbarHostState)
+            },
             floatingActionButton = {
                 TombolTambah(onClick = onTambah)
             }
@@ -109,46 +135,136 @@ fun KelolaInstrukturScreen(
                         .padding(horizontal = dimensionResource(R.dimen.padding_screen))
                 ) {
                     KolomPencarian(
-                        nilai = kueri,
-                        onNilaiBerubah = { kueri = it },
+                        nilai = uiState.kueri,
+                        onNilaiBerubah = viewModel::ubahKueri,
                         placeholder = stringResource(R.string.pencarian_instruktur),
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
-                    if (daftarInstruktur.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            StatusKosong(
-                                ikon = Icons.Outlined.CoPresent,
-                                judul = stringResource(R.string.pesan_kosong_instruktur_judul),
-                                keterangan = stringResource(R.string.pesan_kosong_instruktur_keterangan)
+                    when {
+                        uiState.sedangMemuat -> {
+                            IndikatorMuat(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
                             )
                         }
-                    } else {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            contentPadding = PaddingValues(
-                                top = paddingMedium,
-                                bottom = dimensionResource(R.dimen.padding_list_bottom)
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(paddingMedium)
-                        ) {
-                            items(daftarInstruktur) { instruktur ->
-                                KartuInstruktur(
-                                    instruktur = instruktur,
-                                    onUbah = { onUbah(instruktur.uname) }
+
+                        uiState.pesanGagalMuat != null -> {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                StatusKosong(
+                                    ikon = Icons.Outlined.ErrorOutline,
+                                    judul = stringResource(R.string.pesan_gagal_memuat_judul),
+                                    keterangan = uiState.pesanGagalMuat.orEmpty(),
+                                    teksTombol = stringResource(R.string.aksi_coba_lagi),
+                                    onTombolClick = viewModel::muatDaftar
                                 )
+                            }
+                        }
+
+                        uiState.daftarInstruktur.isEmpty() -> {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val adaKueri = uiState.kueri.isNotBlank()
+                                StatusKosong(
+                                    ikon = Icons.Outlined.CoPresent,
+                                    judul = stringResource(
+                                        if (adaKueri) {
+                                            R.string.pesan_kosong_pencarian_judul
+                                        } else {
+                                            R.string.pesan_kosong_instruktur_judul
+                                        }
+                                    ),
+                                    keterangan = stringResource(
+                                        if (adaKueri) {
+                                            R.string.pesan_kosong_pencarian_keterangan
+                                        } else {
+                                            R.string.pesan_kosong_instruktur_keterangan
+                                        }
+                                    )
+                                )
+                            }
+                        }
+
+                        else -> {
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentPadding = PaddingValues(
+                                    top = paddingMedium,
+                                    bottom = dimensionResource(R.dimen.padding_list_bottom)
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                            ) {
+                                items(uiState.daftarInstruktur, key = { it.uname }) { instruktur ->
+                                    KartuInstruktur(
+                                        instruktur = instruktur,
+                                        onUbah = { onUbah(instruktur.uname) },
+                                        onHapus = { viewModel.mintaHapus(instruktur) },
+                                        onResetPassword = { viewModel.mintaResetPassword(instruktur) }
+                                    )
+                                }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    uiState.targetHapus?.let { target ->
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_hapus_judul),
+            pesan = stringResource(
+                R.string.dialog_hapus_instruktur_pesan,
+                target.nama,
+                target.uname
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_hapus),
+            onKonfirmasi = viewModel::konfirmasiHapus,
+            onBatal = viewModel::batalHapus,
+            destruktif = true,
+            sedangMemuat = uiState.sedangMenghapus
+        )
+    }
+
+    uiState.targetReset?.let { target ->
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_reset_password_judul),
+            pesan = stringResource(
+                R.string.dialog_reset_password_pesan,
+                target.nama,
+                target.uname
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_simpan),
+            onKonfirmasi = viewModel::konfirmasiResetPassword,
+            onBatal = viewModel::batalResetPassword,
+            sedangMemuat = uiState.sedangReset
+        ) {
+            KolomPassword(
+                nilai = uiState.passwordBaru,
+                onNilaiBerubah = viewModel::ubahPasswordBaru,
+                label = stringResource(R.string.label_password_baru),
+                enabled = !uiState.sedangReset,
+                pesanError = uiState.errorPasswordBaru
+            )
+            if (!uiState.errorDialogReset.isNullOrBlank()) {
+                Text(
+                    text = uiState.errorDialogReset.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WarnaMakanYuk.errorText
+                )
             }
         }
     }
@@ -157,7 +273,9 @@ fun KelolaInstrukturScreen(
 @Composable
 private fun KartuInstruktur(
     instruktur: InstrukturModel,
-    onUbah: () -> Unit
+    onUbah: () -> Unit,
+    onHapus: () -> Unit,
+    onResetPassword: () -> Unit
 ) {
     val paddingSmall = dimensionResource(R.dimen.padding_small)
 
@@ -222,7 +340,7 @@ private fun KartuInstruktur(
                 )
                 TombolDestruktif(
                     teks = stringResource(R.string.aksi_hapus),
-                    onClick = {},
+                    onClick = onHapus,
                     modifier = Modifier.weight(1f),
                     compact = true,
                     ikon = Icons.Outlined.Delete
@@ -231,7 +349,7 @@ private fun KartuInstruktur(
 
             TombolTeks(
                 teks = stringResource(R.string.aksi_reset_password),
-                onClick = {},
+                onClick = onResetPassword,
                 modifier = Modifier.fillMaxWidth(),
                 ikon = Icons.Outlined.LockReset
             )

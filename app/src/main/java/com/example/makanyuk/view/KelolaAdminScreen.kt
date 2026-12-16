@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Phone
@@ -28,13 +29,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -59,9 +60,31 @@ fun KelolaAdminScreen(
     onPesanSuksesDikonsumsi: () -> Unit = {},
     viewModel: KelolaAdminViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    val daftarAdmin by viewModel.daftarAdmin.collectAsState()
-    var kueri by rememberSaveable { mutableStateOf("") }
+    val uiState by viewModel.uiState.collectAsState()
+    val pesan by viewModel.pesan.collectAsState()
     val listState = rememberLazyListState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.muatDaftar()
+    }
+
+    LaunchedEffect(pesanSukses) {
+        if (!pesanSukses.isNullOrBlank()) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(pesanSukses)
+            onPesanSuksesDikonsumsi()
+        }
+    }
+
+    LaunchedEffect(pesan) {
+        val teks = pesan
+        if (!teks.isNullOrBlank()) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(teks)
+            viewModel.hapusPesan()
+        }
+    }
 
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
@@ -75,6 +98,9 @@ fun KelolaAdminScreen(
                     onKembali = onKembali,
                     isScrolled = listState.canScrollBackward
                 )
+            },
+            snackbarHost = {
+                PesanHost(hostState = snackbarHostState)
             },
             floatingActionButton = {
                 TombolTambah(onClick = onTambah)
@@ -93,42 +119,85 @@ fun KelolaAdminScreen(
                         .padding(horizontal = dimensionResource(R.dimen.padding_screen))
                 ) {
                     KolomPencarian(
-                        nilai = kueri,
-                        onNilaiBerubah = { kueri = it },
+                        nilai = uiState.kueri,
+                        onNilaiBerubah = viewModel::ubahKueri,
                         placeholder = stringResource(R.string.pencarian_admin),
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
-                    if (daftarAdmin.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            StatusKosong(
-                                ikon = Icons.Outlined.AdminPanelSettings,
-                                judul = stringResource(R.string.pesan_kosong_admin_judul),
-                                keterangan = stringResource(R.string.pesan_kosong_admin_keterangan)
+                    when {
+                        uiState.sedangMemuat -> {
+                            IndikatorMuat(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
                             )
                         }
-                    } else {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            contentPadding = PaddingValues(
-                                top = paddingMedium,
-                                bottom = dimensionResource(R.dimen.padding_list_bottom)
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(paddingMedium)
-                        ) {
-                            items(daftarAdmin) { admin ->
-                                KartuAdmin(
-                                    admin = admin,
-                                    onUbah = { onUbah(admin.uname) }
+
+                        uiState.pesanGagalMuat != null -> {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                StatusKosong(
+                                    ikon = Icons.Outlined.ErrorOutline,
+                                    judul = stringResource(R.string.pesan_gagal_memuat_judul),
+                                    keterangan = uiState.pesanGagalMuat.orEmpty(),
+                                    teksTombol = stringResource(R.string.aksi_coba_lagi),
+                                    onTombolClick = viewModel::muatDaftar
                                 )
+                            }
+                        }
+
+                        uiState.daftarAdmin.isEmpty() -> {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val adaKueri = uiState.kueri.isNotBlank()
+                                StatusKosong(
+                                    ikon = Icons.Outlined.AdminPanelSettings,
+                                    judul = stringResource(
+                                        if (adaKueri) {
+                                            R.string.pesan_kosong_pencarian_judul
+                                        } else {
+                                            R.string.pesan_kosong_admin_judul
+                                        }
+                                    ),
+                                    keterangan = stringResource(
+                                        if (adaKueri) {
+                                            R.string.pesan_kosong_pencarian_keterangan
+                                        } else {
+                                            R.string.pesan_kosong_admin_keterangan
+                                        }
+                                    )
+                                )
+                            }
+                        }
+
+                        else -> {
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentPadding = PaddingValues(
+                                    top = paddingMedium,
+                                    bottom = dimensionResource(R.dimen.padding_list_bottom)
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                            ) {
+                                items(uiState.daftarAdmin, key = { it.uname }) { admin ->
+                                    KartuAdmin(
+                                        admin = admin,
+                                        onUbah = { onUbah(admin.uname) },
+                                        onHapus = { viewModel.mintaHapus(admin) }
+                                    )
+                                }
                             }
                         }
                     }
@@ -136,12 +205,29 @@ fun KelolaAdminScreen(
             }
         }
     }
+
+    uiState.targetHapus?.let { target ->
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_hapus_judul),
+            pesan = stringResource(
+                R.string.dialog_hapus_admin_pesan,
+                target.nama_admin,
+                target.uname
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_hapus),
+            onKonfirmasi = viewModel::konfirmasiHapus,
+            onBatal = viewModel::batalHapus,
+            destruktif = true,
+            sedangMemuat = uiState.sedangMenghapus
+        )
+    }
 }
 
 @Composable
 private fun KartuAdmin(
     admin: AdminModel,
-    onUbah: () -> Unit
+    onUbah: () -> Unit,
+    onHapus: () -> Unit
 ) {
     val paddingSmall = dimensionResource(R.dimen.padding_small)
 
@@ -208,7 +294,7 @@ private fun KartuAdmin(
                 )
                 TombolDestruktif(
                     teks = stringResource(R.string.aksi_hapus),
-                    onClick = {},
+                    onClick = onHapus,
                     modifier = Modifier.weight(1f),
                     compact = true,
                     ikon = Icons.Outlined.Delete
