@@ -1,5 +1,10 @@
 package com.example.makanyuk.view
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,11 +41,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.InformasiViewModel
 import com.example.makanyuk.viewmodel.PenyediaViewModel
+
+private enum class StatusTampilanInformasi {
+    MEMUAT,
+    GAGAL,
+    SIAP
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,6 +85,12 @@ fun InformasiScreen(
             snackbarHostState.showSnackbar(teks)
             viewModel.hapusPesan()
         }
+    }
+
+    val statusTampilan = when {
+        uiState.sedangMemuat -> StatusTampilanInformasi.MEMUAT
+        uiState.pesanGagalMuat != null -> StatusTampilanInformasi.GAGAL
+        else -> StatusTampilanInformasi.SIAP
     }
 
     LatarKaca(modifier = modifier) {
@@ -112,147 +130,194 @@ fun InformasiScreen(
                     .imePadding(),
                 contentAlignment = Alignment.TopCenter
             ) {
-                when {
-                    uiState.sedangMemuat -> {
-                        IndikatorMuat()
-                    }
-
-                    uiState.pesanGagalMuat != null -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            StatusKosong(
-                                ikon = Icons.Outlined.ErrorOutline,
-                                judul = stringResource(R.string.pesan_gagal_memuat_judul),
-                                keterangan = uiState.pesanGagalMuat.orEmpty(),
-                                teksTombol = stringResource(R.string.aksi_coba_lagi),
-                                onTombolClick = viewModel::muatData
+                AnimatedContent(
+                    targetState = statusTampilan,
+                    transitionSpec = {
+                        fadeIn(tween(200)) togetherWith fadeOut(tween(150))
+                    },
+                    label = "informasi_state"
+                ) { status ->
+                    when (status) {
+                        StatusTampilanInformasi.MEMUAT -> {
+                            SkeletonForm(
+                                modifier = Modifier
+                                    .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                                    .fillMaxWidth()
+                                    .padding(
+                                        horizontal = dimensionResource(R.dimen.padding_screen),
+                                        vertical = paddingMedium
+                                    )
                             )
                         }
-                    }
 
-                    else -> {
-                        val saya = uiState.saya
-                        val namaTampil = saya?.nama?.ifBlank { nama } ?: nama
-                        val jenisTampil = saya?.jenis ?: stringResource(
-                            if (isInstruktur) R.string.peran_instruktur else R.string.peran_asisten
-                        )
-                        val instrukturAktif = jenisTampil == stringResource(R.string.peran_instruktur)
-                        val berjadwal = saya?.berjadwal_hari_ini == true
-                        val sudahMengambil = saya?.sudah_mengambil == true
-                        val teksStatus = when {
-                            sudahMengambil -> stringResource(R.string.status_sudah_mengambil)
-                            berjadwal -> stringResource(R.string.status_belum_mengambil)
-                            else -> stringResource(R.string.status_tidak_ada_jadwal)
-                        }
-                        val varianStatus = if (sudahMengambil) {
-                            VarianStatusChip.SUKSES
-                        } else {
-                            VarianStatusChip.MENUNGGU
-                        }
-                        val daftarHariTampil = saya?.hari?.takeIf { it.isNotEmpty() }
-                            ?.joinToString(", ")
-                            ?: stringResource(R.string.label_belum_ada_jadwal)
-
-                        Column(
-                            modifier = Modifier
-                                .widthIn(max = dimensionResource(R.dimen.width_content_max))
-                                .fillMaxWidth()
-                                .verticalScroll(scrollState)
-                                .padding(
-                                    horizontal = dimensionResource(R.dimen.padding_screen),
-                                    vertical = paddingMedium
-                                ),
-                            verticalArrangement = Arrangement.spacedBy(
-                                dimensionResource(R.dimen.padding_large)
-                            )
-                        ) {
-                            KartuKaca {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(paddingSmall)
-                                ) {
-                                    BarisInformasi(label = stringResource(R.string.label_nama)) {
-                                        Text(
-                                            text = namaTampil,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                    HorizontalDivider(
-                                        thickness = dimensionResource(R.dimen.border_width),
-                                        color = WarnaMakanYuk.divider
-                                    )
-                                    BarisInformasi(label = stringResource(R.string.label_jenis)) {
-                                        ChipStatus(
-                                            teks = jenisTampil,
-                                            varian = if (instrukturAktif) {
-                                                VarianStatusChip.INSTRUKTUR
-                                            } else {
-                                                VarianStatusChip.ASISTEN
-                                            }
-                                        )
-                                    }
-                                    HorizontalDivider(
-                                        thickness = dimensionResource(R.dimen.border_width),
-                                        color = WarnaMakanYuk.divider
-                                    )
-                                    BarisInformasi(
-                                        label = stringResource(R.string.label_hari_mengajar)
-                                    ) {
-                                        Text(
-                                            text = daftarHariTampil,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            textAlign = TextAlign.End
-                                        )
-                                    }
-                                    HorizontalDivider(
-                                        thickness = dimensionResource(R.dimen.border_width),
-                                        color = WarnaMakanYuk.divider
-                                    )
-                                    BarisInformasi(
-                                        label = stringResource(R.string.label_status_hari_ini)
-                                    ) {
-                                        ChipStatus(
-                                            teks = teksStatus,
-                                            varian = varianStatus
-                                        )
-                                    }
-                                }
+                        StatusTampilanInformasi.GAGAL -> {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                StatusKosong(
+                                    ikon = Icons.Outlined.ErrorOutline,
+                                    judul = stringResource(R.string.pesan_gagal_memuat_judul),
+                                    keterangan = uiState.pesanGagalMuat.orEmpty(),
+                                    teksTombol = stringResource(R.string.aksi_coba_lagi),
+                                    onTombolClick = viewModel::muatData
+                                )
                             }
+                        }
 
-                            KartuKaca {
+                        StatusTampilanInformasi.SIAP -> {
+                            val saya = uiState.saya
+                            val namaTampil = saya?.nama?.ifBlank { nama } ?: nama
+                            val jenisTampil = saya?.jenis ?: stringResource(
+                                if (isInstruktur) {
+                                    R.string.peran_instruktur
+                                } else {
+                                    R.string.peran_asisten
+                                }
+                            )
+                            val instrukturAktif = jenisTampil == stringResource(R.string.peran_instruktur)
+                            val berjadwal = saya?.berjadwal_hari_ini == true
+                            val sudahMengambil = saya?.sudah_mengambil == true
+                            val teksStatus = when {
+                                sudahMengambil -> stringResource(R.string.status_sudah_mengambil)
+                                berjadwal -> stringResource(R.string.status_belum_mengambil)
+                                else -> stringResource(R.string.status_tidak_ada_jadwal)
+                            }
+                            val varianStatus = if (sudahMengambil) {
+                                VarianStatusChip.SUKSES
+                            } else {
+                                VarianStatusChip.MENUNGGU
+                            }
+                            val daftarHariTampil = saya?.hari?.takeIf { it.isNotEmpty() }
+                                ?.joinToString(", ")
+                                ?: stringResource(R.string.label_belum_ada_jadwal)
+
+                            Column(
+                                modifier = Modifier
+                                    .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                                    .fillMaxWidth()
+                                    .verticalScroll(scrollState)
+                                    .padding(
+                                        horizontal = dimensionResource(R.dimen.padding_screen),
+                                        vertical = paddingMedium
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(
+                                    dimensionResource(R.dimen.padding_large)
+                                )
+                            ) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalArrangement = Arrangement.spacedBy(paddingMedium)
                                 ) {
-                                    Text(
-                                        text = stringResource(R.string.informasi_ganti_password),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    KolomPassword(
-                                        nilai = uiState.passwordLama,
-                                        onNilaiBerubah = viewModel::ubahPasswordLama,
-                                        label = stringResource(R.string.label_password_lama),
-                                        enabled = !uiState.sedangMenyimpan,
-                                        pesanError = uiState.kesalahanField["password_lama"]
-                                    )
-                                    KolomPassword(
-                                        nilai = uiState.passwordBaru,
-                                        onNilaiBerubah = viewModel::ubahPasswordBaru,
-                                        label = stringResource(R.string.label_password_baru),
-                                        enabled = !uiState.sedangMenyimpan,
-                                        pesanError = uiState.kesalahanField["password_baru"]
-                                    )
-                                    TombolUtama(
-                                        teks = stringResource(R.string.aksi_simpan_password),
-                                        onClick = viewModel::mintaGantiPassword,
+                                    Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        sedangMemuat = uiState.sedangMenyimpan
-                                    )
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(paddingMedium)
+                                    ) {
+                                        AvatarInisial(
+                                            nama = namaTampil,
+                                            ukuran = dimensionResource(R.dimen.size_avatar_profile),
+                                            containerColor = if (instrukturAktif) {
+                                                MaterialTheme.colorScheme.secondaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            },
+                                            contentColor = if (instrukturAktif) {
+                                                MaterialTheme.colorScheme.onSecondaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            }
+                                        )
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(
+                                                dimensionResource(R.dimen.padding_extra_small)
+                                            )
+                                        ) {
+                                            Text(
+                                                text = namaTampil,
+                                                style = MaterialTheme.typography.titleLarge,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            ChipStatus(
+                                                teks = jenisTampil,
+                                                varian = if (instrukturAktif) {
+                                                    VarianStatusChip.INSTRUKTUR
+                                                } else {
+                                                    VarianStatusChip.ASISTEN
+                                                }
+                                            )
+                                        }
+                                    }
+
+                                    WadahDaftarGrup {
+                                        BarisInformasi(
+                                            label = stringResource(R.string.label_hari_mengajar),
+                                            modifier = Modifier.padding(
+                                                horizontal = paddingMedium,
+                                                vertical = dimensionResource(R.dimen.padding_row_vertical)
+                                            )
+                                        ) {
+                                            Text(
+                                                text = daftarHariTampil,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                textAlign = TextAlign.End
+                                            )
+                                        }
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = paddingMedium),
+                                            thickness = dimensionResource(R.dimen.border_width),
+                                            color = WarnaMakanYuk.divider
+                                        )
+                                        BarisInformasi(
+                                            label = stringResource(R.string.label_status_hari_ini),
+                                            modifier = Modifier.padding(
+                                                horizontal = paddingMedium,
+                                                vertical = dimensionResource(R.dimen.padding_row_vertical)
+                                            )
+                                        ) {
+                                            ChipStatus(
+                                                teks = teksStatus,
+                                                varian = varianStatus
+                                            )
+                                        }
+                                    }
+                                }
+
+                                KartuKaca {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.informasi_ganti_password),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        KolomPassword(
+                                            nilai = uiState.passwordLama,
+                                            onNilaiBerubah = viewModel::ubahPasswordLama,
+                                            label = stringResource(R.string.label_password_lama),
+                                            enabled = !uiState.sedangMenyimpan,
+                                            pesanError = uiState.kesalahanField["password_lama"]
+                                        )
+                                        KolomPassword(
+                                            nilai = uiState.passwordBaru,
+                                            onNilaiBerubah = viewModel::ubahPasswordBaru,
+                                            label = stringResource(R.string.label_password_baru),
+                                            enabled = !uiState.sedangMenyimpan,
+                                            pesanError = uiState.kesalahanField["password_baru"]
+                                        )
+                                        TombolUtama(
+                                            teks = stringResource(R.string.aksi_simpan_password),
+                                            onClick = viewModel::mintaGantiPassword,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            sedangMemuat = uiState.sedangMenyimpan
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -289,12 +354,11 @@ fun InformasiScreen(
 @Composable
 private fun BarisInformasi(
     label: String,
+    modifier: Modifier = Modifier,
     konten: @Composable () -> Unit
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = dimensionResource(R.dimen.padding_extra_small)),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {

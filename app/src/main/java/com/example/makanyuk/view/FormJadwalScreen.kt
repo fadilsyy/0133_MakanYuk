@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Info
@@ -72,10 +74,22 @@ fun FormJadwalScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = if (uiState.sedangMemuatAwal) {
+                        Alignment.TopCenter
+                    } else {
+                        Alignment.Center
+                    }
                 ) {
                     if (uiState.sedangMemuatAwal) {
-                        IndikatorMuat()
+                        SkeletonForm(
+                            modifier = Modifier
+                                .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                                .fillMaxWidth()
+                                .padding(
+                                    horizontal = dimensionResource(R.dimen.padding_screen),
+                                    vertical = dimensionResource(R.dimen.padding_medium)
+                                )
+                        )
                     } else {
                         StatusKosong(
                             ikon = Icons.Outlined.ErrorOutline,

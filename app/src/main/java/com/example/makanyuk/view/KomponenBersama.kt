@@ -1,5 +1,11 @@
 package com.example.makanyuk.view
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -28,18 +35,23 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CoPresent
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockReset
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Visibility
@@ -50,6 +62,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -86,6 +99,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -97,6 +115,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import com.example.makanyuk.R
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 
@@ -197,9 +216,7 @@ fun KartuKaca(
     }
     val border = BorderStroke(dimensionResource(R.dimen.border_width), borderColor)
     val elevation = CardDefaults.cardElevation(
-        defaultElevation = dimensionResource(
-            if (penonjolan) R.dimen.elevation_card_flat else R.dimen.elevation_card
-        )
+        defaultElevation = dimensionResource(R.dimen.elevation_card)
     )
     val colors = CardDefaults.cardColors(
         containerColor = containerColor,
@@ -285,6 +302,543 @@ fun KartuRingkasan(
         penonjolan = true,
         content = content
     )
+}
+
+@Composable
+fun AvatarInisial(
+    nama: String,
+    modifier: Modifier = Modifier,
+    ukuran: Dp? = null,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer
+) {
+    val ukuranKotak = ukuran ?: dimensionResource(R.dimen.size_avatar_list)
+    val inisial = remember(nama) {
+        val bagian = nama.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        when {
+            bagian.size >= 2 -> "${bagian[0].first()}${bagian[1].first()}".uppercase()
+            bagian.size == 1 && bagian[0].length >= 2 -> bagian[0].take(2).uppercase()
+            bagian.size == 1 -> bagian[0].uppercase()
+            else -> "?"
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .size(ukuranKotak)
+            .background(
+                color = containerColor,
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = inisial,
+            style = MaterialTheme.typography.labelLarge,
+            color = contentColor,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+fun WadahDaftarGrup(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card)),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(
+            dimensionResource(R.dimen.border_width),
+            MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), content = content)
+    }
+}
+
+@Composable
+fun BarisMenuGrup(
+    judul: String,
+    ikon: ImageVector,
+    onClick: () -> Unit,
+    containerIkon: Color,
+    tintIkon: Color,
+    tampilPemisah: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val paddingMedium = dimensionResource(R.dimen.padding_medium)
+    val paddingRow = dimensionResource(R.dimen.padding_row_vertical)
+    val sizeAvatar = dimensionResource(R.dimen.size_avatar_list)
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = dimensionResource(R.dimen.height_list_row_min))
+                .semantics { role = Role.Button },
+            color = WarnaMakanYuk.transparent
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = paddingMedium, vertical = paddingRow),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(paddingMedium)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(sizeAvatar)
+                        .background(
+                            color = containerIkon,
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = ikon,
+                        contentDescription = null,
+                        tint = tintIkon,
+                        modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
+                    )
+                }
+                Text(
+                    text = judul,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(dimensionResource(R.dimen.size_icon))
+                )
+            }
+        }
+        if (tampilPemisah) {
+            HorizontalDivider(
+                modifier = Modifier.padding(
+                    start = paddingMedium + sizeAvatar + paddingMedium,
+                    end = paddingMedium
+                ),
+                thickness = dimensionResource(R.dimen.border_width),
+                color = WarnaMakanYuk.divider
+            )
+        }
+    }
+}
+
+@Composable
+fun bentukItemGrup(
+    index: Int,
+    total: Int
+): Shape {
+    val luar = dimensionResource(R.dimen.radius_card)
+    val dalam = dimensionResource(R.dimen.padding_extra_small)
+    return when {
+        total <= 1 -> RoundedCornerShape(luar)
+        index == 0 -> RoundedCornerShape(
+            topStart = luar,
+            topEnd = luar,
+            bottomStart = dalam,
+            bottomEnd = dalam
+        )
+        index == total - 1 -> RoundedCornerShape(
+            topStart = dalam,
+            topEnd = dalam,
+            bottomStart = luar,
+            bottomEnd = luar
+        )
+        else -> RoundedCornerShape(dalam)
+    }
+}
+
+@Composable
+fun BarisDaftarKelola(
+    nama: String,
+    barisPendukung: String,
+    onKlikBaris: () -> Unit,
+    onUbah: () -> Unit,
+    onHapus: () -> Unit,
+    index: Int,
+    total: Int,
+    modifier: Modifier = Modifier,
+    barisTambahan: String? = null,
+    barisPendukungTabular: Boolean = false,
+    onResetPassword: (() -> Unit)? = null,
+    chipSamping: (@Composable () -> Unit)? = null,
+    containerAvatar: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentAvatar: Color = MaterialTheme.colorScheme.onPrimaryContainer
+) {
+    val shape = bentukItemGrup(index = index, total = total)
+    val borderWidth = dimensionResource(R.dimen.border_width)
+    val paddingMedium = dimensionResource(R.dimen.padding_medium)
+    val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val touchMin = dimensionResource(R.dimen.size_touch_min)
+    var menuTerbuka by remember { mutableStateOf(false) }
+
+    Surface(
+        onClick = onKlikBaris,
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = dimensionResource(R.dimen.height_list_row_min))
+                .padding(
+                    start = paddingMedium,
+                    end = paddingSmall,
+                    top = dimensionResource(R.dimen.padding_row_vertical),
+                    bottom = dimensionResource(R.dimen.padding_row_vertical)
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(paddingMedium)
+        ) {
+            AvatarInisial(
+                nama = nama,
+                containerColor = containerAvatar,
+                contentColor = contentAvatar
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(
+                    dimensionResource(R.dimen.padding_extra_small)
+                )
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(paddingSmall)
+                ) {
+                    Text(
+                        text = nama,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (chipSamping != null) {
+                        chipSamping()
+                    }
+                }
+                Text(
+                    text = barisPendukung,
+                    style = if (barisPendukungTabular) {
+                        MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
+                    } else {
+                        MaterialTheme.typography.bodyMedium
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!barisTambahan.isNullOrBlank()) {
+                    Text(
+                        text = barisTambahan,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Box {
+                IconButton(
+                    onClick = { menuTerbuka = true },
+                    modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.MoreVert,
+                        contentDescription = stringResource(R.string.cd_aksi_lainnya),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuTerbuka,
+                    onDismissRequest = { menuTerbuka = false },
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                    border = BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(R.string.aksi_ubah),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Edit,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        onClick = {
+                            menuTerbuka = false
+                            onUbah()
+                        }
+                    )
+                    if (onResetPassword != null) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.aksi_reset_password),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.LockReset,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
+                            onClick = {
+                                menuTerbuka = false
+                                onResetPassword()
+                            }
+                        )
+                    }
+                    HorizontalDivider(thickness = borderWidth, color = WarnaMakanYuk.divider)
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(R.string.aksi_hapus),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = WarnaMakanYuk.errorText
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Delete,
+                                contentDescription = null,
+                                tint = WarnaMakanYuk.errorText
+                            )
+                        },
+                        onClick = {
+                            menuTerbuka = false
+                            onHapus()
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberShimmerBrush(): Brush {
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val posisi by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_offset"
+    )
+    return Brush.linearGradient(
+        colors = listOf(
+            WarnaMakanYuk.shimmerBase,
+            WarnaMakanYuk.shimmerHighlight,
+            WarnaMakanYuk.shimmerBase
+        ),
+        start = Offset(posisi - 300f, 0f),
+        end = Offset(posisi, 200f)
+    )
+}
+
+@Composable
+fun KotakSkeleton(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(dimensionResource(R.dimen.radius_small))
+) {
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(brush = rememberShimmerBrush())
+    )
+}
+
+@Composable
+fun SkeletonDaftar(
+    modifier: Modifier = Modifier,
+    jumlahBaris: Int = 5
+) {
+    val paddingMedium = dimensionResource(R.dimen.padding_medium)
+    val paddingSmall = dimensionResource(R.dimen.padding_small)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = paddingMedium),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
+    ) {
+        repeat(jumlahBaris) { index ->
+            val shape = bentukItemGrup(index = index, total = jumlahBaris)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = shape,
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(
+                    dimensionResource(R.dimen.border_width),
+                    MaterialTheme.colorScheme.outlineVariant
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = paddingMedium,
+                            vertical = dimensionResource(R.dimen.padding_row_vertical)
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(paddingMedium)
+                ) {
+                    KotakSkeleton(
+                        modifier = Modifier.size(dimensionResource(R.dimen.size_avatar_list)),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(paddingSmall)
+                    ) {
+                        KotakSkeleton(
+                            modifier = Modifier
+                                .width(dimensionResource(R.dimen.width_skeleton_medium))
+                                .height(dimensionResource(R.dimen.height_skeleton_title))
+                        )
+                        KotakSkeleton(
+                            modifier = Modifier
+                                .width(dimensionResource(R.dimen.width_skeleton_short))
+                                .height(dimensionResource(R.dimen.height_skeleton_subtitle))
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SkeletonBerandaAdmin(modifier: Modifier = Modifier) {
+    val paddingMedium = dimensionResource(R.dimen.padding_medium)
+    val paddingSmall = dimensionResource(R.dimen.padding_small)
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(paddingMedium)
+    ) {
+        KotakSkeleton(
+            modifier = Modifier
+                .width(dimensionResource(R.dimen.width_skeleton_medium))
+                .height(dimensionResource(R.dimen.padding_large))
+        )
+        KotakSkeleton(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.height_skeleton_hero)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(paddingSmall)
+        ) {
+            KotakSkeleton(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(dimensionResource(R.dimen.height_button_compact)),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium))
+            )
+            KotakSkeleton(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(dimensionResource(R.dimen.height_button_compact)),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium))
+            )
+        }
+        SkeletonDaftar(jumlahBaris = 4)
+    }
+}
+
+@Composable
+fun SkeletonBerandaPengguna(modifier: Modifier = Modifier) {
+    val paddingMedium = dimensionResource(R.dimen.padding_medium)
+    val paddingSmall = dimensionResource(R.dimen.padding_small)
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(paddingMedium)
+    ) {
+        KotakSkeleton(
+            modifier = Modifier
+                .width(dimensionResource(R.dimen.width_skeleton_medium))
+                .height(dimensionResource(R.dimen.padding_large))
+        )
+        KotakSkeleton(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.height_menu_card)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(paddingSmall)
+        ) {
+            KotakSkeleton(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(dimensionResource(R.dimen.height_skeleton_tile)),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
+            )
+            KotakSkeleton(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(dimensionResource(R.dimen.height_skeleton_tile)),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
+            )
+        }
+        KotakSkeleton(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.height_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
+        )
+    }
+}
+
+@Composable
+fun SkeletonForm(modifier: Modifier = Modifier) {
+    val paddingMedium = dimensionResource(R.dimen.padding_medium)
+
+    KartuKaca(modifier = modifier) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(paddingMedium)
+        ) {
+            repeat(3) {
+                KotakSkeleton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(dimensionResource(R.dimen.height_skeleton_field)),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium))
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -1096,7 +1650,7 @@ fun StatusKosong(
             modifier = Modifier
                 .background(
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = CircleShape
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
                 )
                 .padding(dimensionResource(R.dimen.padding_medium)),
             contentAlignment = Alignment.Center
@@ -1145,6 +1699,7 @@ fun KerangkaForm(
 ) {
     val scrollState = rememberScrollState()
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
+    val paddingSmall = dimensionResource(R.dimen.padding_small)
 
     LatarKaca(modifier = modifier) {
         Scaffold(
@@ -1156,6 +1711,55 @@ fun KerangkaForm(
                     isScrolled = scrollState.canScrollBackward
                 )
             },
+            bottomBar = {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .imePadding()
+                    ) {
+                        HorizontalDivider(
+                            thickness = dimensionResource(R.dimen.border_width),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                                    .fillMaxWidth()
+                                    .padding(
+                                        horizontal = dimensionResource(R.dimen.padding_screen),
+                                        vertical = dimensionResource(R.dimen.padding_row_vertical)
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(paddingSmall)
+                            ) {
+                                TombolSekunder(
+                                    teks = stringResource(R.string.aksi_batal),
+                                    onClick = onKembali,
+                                    enabled = !sedangMemuat,
+                                    compact = true
+                                )
+                                TombolUtama(
+                                    teks = stringResource(R.string.aksi_simpan),
+                                    onClick = onSimpan,
+                                    modifier = Modifier.weight(1f),
+                                    enabled = simpanAktif,
+                                    sedangMemuat = sedangMemuat,
+                                    compact = true
+                                )
+                            }
+                        }
+                    }
+                }
+            },
             snackbarHost = {
                 if (snackbarHostState != null) {
                     PesanHost(hostState = snackbarHostState)
@@ -1166,8 +1770,7 @@ fun KerangkaForm(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .consumeWindowInsets(innerPadding)
-                    .imePadding(),
+                    .consumeWindowInsets(innerPadding),
                 contentAlignment = Alignment.TopCenter
             ) {
                 Column(
@@ -1188,19 +1791,6 @@ fun KerangkaForm(
                             content = isian
                         )
                     }
-                    TombolUtama(
-                        teks = stringResource(R.string.aksi_simpan),
-                        onClick = onSimpan,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = simpanAktif,
-                        sedangMemuat = sedangMemuat
-                    )
-                    TombolSekunder(
-                        teks = stringResource(R.string.aksi_batal),
-                        onClick = onKembali,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = !sedangMemuat
-                    )
                 }
             }
         }

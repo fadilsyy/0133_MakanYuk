@@ -70,9 +70,14 @@
     <color name="outline">#DFD7CC</color>
     <color name="outline_strong">#857C73</color>
     <color name="status_success">@color/on_secondary_container</color>
+    <color name="status_success_container">@color/secondary_container</color>
     <color name="status_pending">#92400E</color>
-    <color name="status_pending_container">#FEF3C7</color>
+    <color name="status_pending_container">@color/tertiary_container</color>
+    <color name="status_neutral_container">@color/surface_container</color>
+    <color name="status_neutral_content">@color/text_secondary</color>
     <color name="status_error">@color/on_error_container</color>
+    <color name="shimmer_base">#EDE6DC</color>
+    <color name="shimmer_highlight">#F6F1EA</color>
     <color name="state_disabled_content">#611F1B16</color>
     <color name="state_disabled_container">#1F1F1B16</color>
     <color name="state_readonly_container">#EDE6DC</color>

@@ -88,14 +88,29 @@ object WarnaMakanYuk {
     val statusSuccess: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.status_success)
 
+    val statusSuccessContainer: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.status_success_container)
+
     val statusPending: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.status_pending)
 
     val statusPendingContainer: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.status_pending_container)
 
+    val statusNeutralContainer: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.status_neutral_container)
+
+    val statusNeutralContent: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.status_neutral_content)
+
     val statusError: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.status_error)
+
+    val shimmerBase: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.shimmer_base)
+
+    val shimmerHighlight: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.shimmer_highlight)
 
     val stateDisabledContent: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.state_disabled_content)

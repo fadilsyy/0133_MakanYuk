@@ -2,7 +2,9 @@ package com.example.makanyuk.view
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -15,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
@@ -64,10 +67,22 @@ fun FormInstrukturScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = if (uiState.sedangMemuatAwal) {
+                        Alignment.TopCenter
+                    } else {
+                        Alignment.Center
+                    }
                 ) {
                     if (uiState.sedangMemuatAwal) {
-                        IndikatorMuat()
+                        SkeletonForm(
+                            modifier = Modifier
+                                .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                                .fillMaxWidth()
+                                .padding(
+                                    horizontal = dimensionResource(R.dimen.padding_screen),
+                                    vertical = dimensionResource(R.dimen.padding_medium)
+                                )
+                        )
                     } else {
                         StatusKosong(
                             ikon = Icons.Outlined.ErrorOutline,

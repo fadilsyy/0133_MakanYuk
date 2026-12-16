@@ -7,10 +7,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import com.example.makanyuk.R
+
+private val PlusJakartaSansFontFamily = FontFamily(
+    Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
+    Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
+    Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold),
+    Font(R.font.plus_jakarta_sans_extrabold, FontWeight.ExtraBold)
+)
 
 @Composable
 private fun sp(@DimenRes id: Int): TextUnit =
@@ -50,73 +60,77 @@ fun rememberTipografi(): Typography {
     ) {
         Typography(
             displaySmall = TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Bold,
+                fontFamily = PlusJakartaSansFontFamily,
+                fontWeight = FontWeight.ExtraBold,
                 fontSize = displaySmallSize,
-                lineHeight = displaySmallLine
+                lineHeight = displaySmallLine,
+                letterSpacing = (-0.03f).em,
+                fontFeatureSettings = "tnum"
             ),
             headlineMedium = TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Bold,
+                fontFamily = PlusJakartaSansFontFamily,
+                fontWeight = FontWeight.ExtraBold,
                 fontSize = headlineMediumSize,
-                lineHeight = headlineMediumLine
+                lineHeight = headlineMediumLine,
+                letterSpacing = (-0.02f).em
             ),
             headlineSmall = TextStyle(
-                fontFamily = FontFamily.Default,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = headlineSmallSize,
-                lineHeight = headlineSmallLine
+                lineHeight = headlineSmallLine,
+                letterSpacing = (-0.02f).em
             ),
             titleLarge = TextStyle(
-                fontFamily = FontFamily.Default,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = titleLargeSize,
                 lineHeight = titleLargeLine
             ),
             titleMedium = TextStyle(
-                fontFamily = FontFamily.Default,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = titleMediumSize,
                 lineHeight = titleMediumLine
             ),
             titleSmall = TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Medium,
+                fontFamily = PlusJakartaSansFontFamily,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = titleSmallSize,
                 lineHeight = titleSmallLine
             ),
             bodyLarge = TextStyle(
-                fontFamily = FontFamily.Default,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Normal,
                 fontSize = bodyLargeSize,
                 lineHeight = bodyLargeLine
             ),
             bodyMedium = TextStyle(
-                fontFamily = FontFamily.Default,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Normal,
                 fontSize = bodyMediumSize,
                 lineHeight = bodyMediumLine
             ),
             bodySmall = TextStyle(
-                fontFamily = FontFamily.Default,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Normal,
                 fontSize = bodySmallSize,
                 lineHeight = bodySmallLine
             ),
             labelLarge = TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Medium,
+                fontFamily = PlusJakartaSansFontFamily,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = labelLargeSize,
                 lineHeight = labelLargeLine
             ),
             labelMedium = TextStyle(
-                fontFamily = FontFamily.Default,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = labelMediumSize,
                 lineHeight = labelMediumLine
             ),
             labelSmall = TextStyle(
-                fontFamily = FontFamily.Default,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = labelSmallSize,
                 lineHeight = labelSmallLine

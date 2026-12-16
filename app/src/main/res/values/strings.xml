@@ -25,7 +25,7 @@
     <string name="judul_ubah_log">Ubah Log</string>
 
     <!-- Login -->
-    <string name="login_subjudul">Sistem Pengambilan MBG Asisten dan Instruktur</string>
+    <string name="login_subjudul">Pengambilan MBG Asisten &amp; Instruktur</string>
     <string name="login_masuk_sebagai">Masuk sebagai</string>
     <string name="info_pengujian_tampilan">Hanya untuk pengujian tampilan</string>
     <string name="aksi_login">Login</string>
@@ -40,7 +40,7 @@
     <string name="format_sapaan">Halo, %1$s</string>
     <string name="beranda_makan_siang_judul">Makan siang hari ini</string>
     <string name="beranda_porsi">porsi</string>
-    <string name="beranda_ringkasan_keterangan">sesuai jumlah Asisten dan Instruktur yang berjadwal hari ini</string>
+    <string name="beranda_ringkasan_keterangan">Asisten &amp; Instruktur terjadwal</string>
     <string name="beranda_status_hari_ini">Status hari ini</string>
     <string name="label_jadwal_hari_ini">Jadwal mengajar hari ini</string>
 
@@ -55,6 +55,8 @@
     <string name="aksi_ubah">Ubah</string>
     <string name="aksi_hapus">Hapus</string>
     <string name="aksi_reset_password">Reset Password</string>
+    <string name="aksi_broadcast">Broadcast</string>
+    <string name="aksi_jadwal">Jadwal</string>
 
     <!-- Pencarian dan filter -->
     <string name="pencarian_admin">Cari Admin</string>
@@ -68,7 +70,7 @@
 
     <!-- Impor CSV -->
     <string name="impor_format_berkas">Format berkas</string>
-    <string name="impor_penjelasan_format">Satu berkas untuk Asisten dan Instruktur dengan kolom uname, password, nama, id_tele, jenis (Asisten atau Instruktur).</string>
+    <string name="impor_penjelasan_format">Kolom wajib: uname, password, nama, id_tele, jenis (Asisten atau Instruktur).</string>
     <string name="impor_catatan_batal">Jika satu baris gagal, seluruh impor dibatalkan</string>
     <string name="aksi_unduh_template_csv">Unduh Template CSV</string>
     <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
@@ -76,7 +78,7 @@
     <string name="aksi_impor">Impor</string>
 
     <!-- Broadcast -->
-    <string name="broadcast_penjelasan">Kirim pengumuman bahwa makan siang sudah tersedia. Sistem lalu mengirim notifikasi setiap 1 jam kepada Asisten dan Instruktur yang berjadwal hari ini dan belum mengambil.</string>
+    <string name="broadcast_penjelasan">Kirim pengumuman bahwa makan siang sudah tersedia. Pengingat otomatis dikirim tiap 1 jam kepada yang belum mengambil.</string>
     <string name="aksi_kirim_broadcast">Kirim Broadcast Makan Siang</string>
 
     <!-- Label umum -->
@@ -104,8 +106,8 @@
     <!-- Status -->
     <string name="status_ya">Ya</string>
     <string name="status_tidak">Tidak</string>
-    <string name="status_belum_mengambil">Belum mengambil makan siang</string>
-    <string name="status_sudah_mengambil">Sudah mengambil makan siang</string>
+    <string name="status_belum_mengambil">Belum ambil makan siang</string>
+    <string name="status_sudah_mengambil">Sudah ambil makan siang</string>
     <string name="status_tidak_ada_jadwal">Tidak ada jadwal hari ini</string>
     <string name="label_belum_ada_jadwal">Belum ada jadwal</string>
     <string name="label_format_opsi_anggota">%1$s (%2$s)</string>
@@ -124,6 +126,7 @@
     <string name="cd_tampilkan_password">Tampilkan password</string>
     <string name="cd_sembunyikan_password">Sembunyikan password</string>
     <string name="cd_impor_csv">Impor CSV</string>
+    <string name="cd_aksi_lainnya">Aksi lainnya</string>
 
     <!-- Validasi -->
     <string name="validasi_uname_wajib">Uname wajib diisi</string>
