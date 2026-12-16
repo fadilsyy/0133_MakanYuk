@@ -44,6 +44,7 @@ fun InformasiScreen(
 ) {
     var passwordLama by rememberSaveable { mutableStateOf("") }
     var passwordBaru by rememberSaveable { mutableStateOf("") }
+    var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
     val touchMin = dimensionResource(R.dimen.size_touch_min)
@@ -59,7 +60,7 @@ fun InformasiScreen(
                     isScrolled = scrollState.canScrollBackward,
                     actions = {
                         IconButton(
-                            onClick = onLogout,
+                            onClick = { tampilDialogLogout = true },
                             modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
                         ) {
                             Icon(
@@ -177,6 +178,19 @@ fun InformasiScreen(
                 }
             }
         }
+    }
+
+    if (tampilDialogLogout) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_logout_judul),
+            pesan = stringResource(R.string.dialog_logout_pesan),
+            teksKonfirmasi = stringResource(R.string.aksi_keluar),
+            onKonfirmasi = {
+                tampilDialogLogout = false
+                onLogout()
+            },
+            onBatal = { tampilDialogLogout = false }
+        )
     }
 }
 

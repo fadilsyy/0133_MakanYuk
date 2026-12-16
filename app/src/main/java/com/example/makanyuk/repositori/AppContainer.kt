@@ -3,6 +3,8 @@ package com.example.makanyuk.repositori
 import android.content.Context
 import com.example.makanyuk.apiservice.ApiService
 import com.example.makanyuk.apiservice.KonfigurasiApi
+import com.example.makanyuk.apiservice.PembaruToken
+import com.example.makanyuk.apiservice.PenyisipToken
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -28,27 +30,34 @@ class DefaultAppContainer(override val konteks: Context) : AppContainer {
         level = HttpLoggingInterceptor.Level.BASIC
     }
 
-    private val okHttpClient = OkHttpClient.Builder()
-        .addInterceptor(loggingInterceptor)
-        .build()
-
-    private val apiService: ApiService? = if (KonfigurasiApi.alamatValid()) {
-        Retrofit.Builder()
-            .baseUrl(KonfigurasiApi.BASE_URL)
-            .client(okHttpClient)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(ApiService::class.java)
-    } else {
-        null
-    }
-
     override val sesiRepository: SesiRepository by lazy {
         SesiRepository(konteks)
     }
 
+    private val refreshClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .build()
+    }
+
+    private val refreshApiService: ApiService? by lazy {
+        buatApiService(refreshClient)
+    }
+
+    private val okHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(PenyisipToken(sesiRepository))
+            .authenticator(PembaruToken(sesiRepository, refreshApiService))
+            .addInterceptor(loggingInterceptor)
+            .build()
+    }
+
+    private val apiService: ApiService? by lazy {
+        buatApiService(okHttpClient)
+    }
+
     override val authRepository: AuthRepository by lazy {
-        AuthRepository(apiService, json)
+        AuthRepository(refreshApiService, json)
     }
 
     override val adminRepository: AdminRepository by lazy {
@@ -69,5 +78,15 @@ class DefaultAppContainer(override val konteks: Context) : AppContainer {
 
     override val sayaRepository: SayaRepository by lazy {
         SayaRepository(apiService, json)
+    }
+
+    private fun buatApiService(client: OkHttpClient): ApiService? {
+        if (!KonfigurasiApi.alamatValid()) return null
+        return Retrofit.Builder()
+            .baseUrl(KonfigurasiApi.BASE_URL)
+            .client(client)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
     }
 }

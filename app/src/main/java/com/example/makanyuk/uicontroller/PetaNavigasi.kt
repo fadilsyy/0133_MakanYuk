@@ -1,17 +1,18 @@
 package com.example.makanyuk.uicontroller
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaAdmin
@@ -46,30 +47,75 @@ import com.example.makanyuk.view.FormInstrukturScreen
 import com.example.makanyuk.view.FormJadwalScreen
 import com.example.makanyuk.view.FormLogScreen
 import com.example.makanyuk.view.ImporCsvScreen
+import com.example.makanyuk.view.IndikatorMuat
 import com.example.makanyuk.view.InformasiScreen
 import com.example.makanyuk.view.KelolaAdminScreen
 import com.example.makanyuk.view.KelolaAsistenScreen
 import com.example.makanyuk.view.KelolaInstrukturScreen
 import com.example.makanyuk.view.KelolaJadwalScreen
+import com.example.makanyuk.view.LatarKaca
 import com.example.makanyuk.view.LogBroadcastScreen
 import com.example.makanyuk.view.LoginScreen
+import com.example.makanyuk.viewmodel.PenyediaViewModel
+import com.example.makanyuk.viewmodel.SesiViewModel
+import com.example.makanyuk.viewmodel.StatusSesi
 
 private const val KUNCI_PESAN_SUKSES = "pesan_sukses"
+
+private fun routeBerandaDariPeran(peran: String): String = when (peran) {
+    "Super Admin" -> DestinasiBerandaSuperAdmin.route
+    "Admin" -> DestinasiBerandaAdmin.route
+    "Asisten" -> DestinasiBerandaAsisten.route
+    "Instruktur" -> DestinasiBerandaInstruktur.route
+    else -> DestinasiLogin.route
+}
 
 @Composable
 fun PetaNavigasi(
     modifier: Modifier = Modifier,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    sesiViewModel: SesiViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    var routeBerandaAktif by rememberSaveable {
-        mutableStateOf(DestinasiBerandaSuperAdmin.route)
+    val statusSesi by sesiViewModel.statusSesi.collectAsState()
+    val sesiBerakhir by sesiViewModel.sesiBerakhir.collectAsState()
+
+    if (statusSesi is StatusSesi.Memuat) {
+        LatarKaca(modifier = modifier) {
+            IndikatorMuat()
+        }
+        return
     }
 
-    val keLogin: () -> Unit = {
-        navController.navigate(DestinasiLogin.route) {
-            popUpTo(0) { inclusive = true }
-            launchSingleTop = true
+    val startDestination = remember {
+        when (val awal = statusSesi) {
+            is StatusSesi.SudahMasuk -> routeBerandaDariPeran(awal.sesi.peran)
+            else -> DestinasiLogin.route
         }
+    }
+
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val routeSekarang = backStackEntry?.destination?.route
+
+    LaunchedEffect(statusSesi, routeSekarang) {
+        if (
+            statusSesi is StatusSesi.BelumMasuk &&
+            routeSekarang != null &&
+            routeSekarang != DestinasiLogin.route
+        ) {
+            navController.navigate(DestinasiLogin.route) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    val sesiAktif = (statusSesi as? StatusSesi.SudahMasuk)?.sesi
+    val routeBerandaAktif = sesiAktif?.let { routeBerandaDariPeran(it.peran) }
+        ?: DestinasiBerandaSuperAdmin.route
+    val namaPengguna = sesiAktif?.nama.orEmpty()
+
+    val logout: () -> Unit = {
+        sesiViewModel.logout()
     }
 
     val kembali: () -> Unit = {
@@ -92,27 +138,29 @@ fun PetaNavigasi(
 
     NavHost(
         navController = navController,
-        startDestination = DestinasiLogin.route,
+        startDestination = startDestination,
         modifier = modifier
     ) {
         composable(DestinasiLogin.route) {
             LoginScreen(
-                onLogin = { routeBeranda ->
-                    routeBerandaAktif = routeBeranda
+                onLogin = { peran ->
+                    val routeBeranda = routeBerandaDariPeran(peran)
                     navController.navigate(routeBeranda) {
                         popUpTo(DestinasiLogin.route) { inclusive = true }
                         launchSingleTop = true
                     }
-                }
+                },
+                sesiBerakhir = sesiBerakhir,
+                onSesiBerakhirDikonsumsi = sesiViewModel::konsumsiSesiBerakhir
             )
         }
 
         composable(DestinasiBerandaSuperAdmin.route) {
             BerandaAdminScreen(
                 judul = stringResource(DestinasiBerandaSuperAdmin.titleRes),
-                namaAdmin = "",
+                namaAdmin = namaPengguna,
                 isSuperAdmin = true,
-                onLogout = keLogin,
+                onLogout = logout,
                 onKelolaAdmin = { navController.navigate(DestinasiKelolaAdmin.route) },
                 onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
                 onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
@@ -125,9 +173,9 @@ fun PetaNavigasi(
         composable(DestinasiBerandaAdmin.route) {
             BerandaAdminScreen(
                 judul = stringResource(DestinasiBerandaAdmin.titleRes),
-                namaAdmin = "",
+                namaAdmin = namaPengguna,
                 isSuperAdmin = false,
-                onLogout = keLogin,
+                onLogout = logout,
                 onKelolaAdmin = {},
                 onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
                 onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
@@ -139,18 +187,18 @@ fun PetaNavigasi(
 
         composable(DestinasiBerandaAsisten.route) {
             BerandaPenggunaScreen(
-                nama = "",
+                nama = namaPengguna,
                 isInstruktur = false,
-                onLogout = keLogin,
+                onLogout = logout,
                 onPilihTab = pilihTabPengguna
             )
         }
 
         composable(DestinasiBerandaInstruktur.route) {
             BerandaPenggunaScreen(
-                nama = "",
+                nama = namaPengguna,
                 isInstruktur = true,
-                onLogout = keLogin,
+                onLogout = logout,
                 onPilihTab = pilihTabPengguna
             )
         }
@@ -158,9 +206,9 @@ fun PetaNavigasi(
         composable(DestinasiInformasi.route) {
             val isInstruktur = routeBerandaAktif == DestinasiBerandaInstruktur.route
             InformasiScreen(
-                nama = "",
+                nama = namaPengguna,
                 isInstruktur = isInstruktur,
-                onLogout = keLogin,
+                onLogout = logout,
                 onPilihTab = pilihTabPengguna
             )
         }

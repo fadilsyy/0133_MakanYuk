@@ -6,8 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.ui.theme.MakanYukTheme
 import com.example.makanyuk.uicontroller.PetaNavigasi
+import com.example.makanyuk.viewmodel.PenyediaViewModel
+import com.example.makanyuk.viewmodel.SesiViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,7 +21,8 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             MakanYukTheme {
-                PetaNavigasi()
+                val sesiViewModel: SesiViewModel = viewModel(factory = PenyediaViewModel.Factory)
+                PetaNavigasi(sesiViewModel = sesiViewModel)
             }
         }
     }

@@ -30,6 +30,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -60,6 +64,7 @@ fun BerandaAdminScreen(
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
+    var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
     val touchMin = dimensionResource(R.dimen.size_touch_min)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
 
@@ -119,7 +124,7 @@ fun BerandaAdminScreen(
                     isScrolled = scrollState.canScrollBackward,
                     actions = {
                         IconButton(
-                            onClick = onLogout,
+                            onClick = { tampilDialogLogout = true },
                             modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
                         ) {
                             Icon(
@@ -253,5 +258,18 @@ fun BerandaAdminScreen(
                 }
             }
         }
+    }
+
+    if (tampilDialogLogout) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_logout_judul),
+            pesan = stringResource(R.string.dialog_logout_pesan),
+            teksKonfirmasi = stringResource(R.string.aksi_keluar),
+            onKonfirmasi = {
+                tampilDialogLogout = false
+                onLogout()
+            },
+            onBatal = { tampilDialogLogout = false }
+        )
     }
 }
