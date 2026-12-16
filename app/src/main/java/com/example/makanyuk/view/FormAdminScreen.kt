@@ -19,7 +19,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.makanyuk.R
-import com.example.makanyuk.modeldata.contohAdmin
 
 @Composable
 fun FormAdminScreen(
@@ -29,14 +28,14 @@ fun FormAdminScreen(
 ) {
     var uname by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-    var nama by rememberSaveable { mutableStateOf(if (isUbah) contohAdmin.nama_admin else "") }
-    var noTlpn by rememberSaveable { mutableStateOf(if (isUbah) contohAdmin.no_tlpn else "") }
-    var alamat by rememberSaveable { mutableStateOf(if (isUbah) contohAdmin.alamat else "") }
+    var nama by rememberSaveable { mutableStateOf("") }
+    var noTlpn by rememberSaveable { mutableStateOf("") }
+    var alamat by rememberSaveable { mutableStateOf("") }
 
     KerangkaForm(judul = judul, onKembali = onKembali) {
         if (isUbah) {
             KolomBacaSaja(
-                nilai = contohAdmin.uname,
+                nilai = "",
                 label = stringResource(R.string.label_uname)
             )
         } else {

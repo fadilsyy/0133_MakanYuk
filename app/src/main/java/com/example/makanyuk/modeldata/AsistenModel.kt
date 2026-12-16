@@ -1,13 +1,29 @@
 package com.example.makanyuk.modeldata
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class AsistenModel(
-    val nama: String,
     val uname: String,
+    val nama: String,
     val id_tele: String
 )
 
-val contohAsisten = AsistenModel(
-    nama = "Andi Pratama",
-    uname = "asisten1",
-    id_tele = "andi_pratama"
+@Serializable
+data class TambahAnggotaRequest(
+    val uname: String,
+    val password: String,
+    val nama: String,
+    val id_tele: String
+)
+
+@Serializable
+data class UbahAnggotaRequest(
+    val nama: String,
+    val id_tele: String
+)
+
+@Serializable
+data class ResetPasswordRequest(
+    val password_baru: String
 )

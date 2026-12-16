@@ -7,7 +7,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.example.makanyuk.R
-import com.example.makanyuk.modeldata.contohJadwal
 
 @Composable
 fun FormJadwalScreen(
@@ -16,22 +15,22 @@ fun FormJadwalScreen(
     onKembali: () -> Unit
 ) {
     var nama by rememberSaveable { mutableStateOf("") }
-    var hari by rememberSaveable { mutableStateOf(if (isUbah) contohJadwal.hari else "") }
+    var hari by rememberSaveable { mutableStateOf("") }
 
     KerangkaForm(judul = judul, onKembali = onKembali) {
         if (isUbah) {
             KolomBacaSaja(
-                nilai = contohJadwal.nama,
+                nilai = "",
                 label = stringResource(R.string.label_nama)
             )
             KolomBacaSaja(
-                nilai = contohJadwal.jenis,
+                nilai = "",
                 label = stringResource(R.string.label_jenis)
             )
         } else {
             DropdownPilihan(
                 label = stringResource(R.string.label_asisten_atau_instruktur),
-                pilihan = listOf(contohJadwal.nama),
+                pilihan = emptyList(),
                 terpilih = nama,
                 onPilih = { nama = it }
             )

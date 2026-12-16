@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.makanyuk.R
-import com.example.makanyuk.modeldata.contohJadwal
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,7 +129,7 @@ fun InformasiScreen(
                             )
                             BarisInformasi(label = stringResource(R.string.label_hari_mengajar)) {
                                 Text(
-                                    text = contohJadwal.hari,
+                                    text = "",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )

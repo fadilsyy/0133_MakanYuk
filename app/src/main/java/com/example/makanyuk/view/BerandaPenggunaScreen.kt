@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.makanyuk.R
-import com.example.makanyuk.modeldata.contohJadwal
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -128,7 +127,7 @@ fun BerandaPenggunaScreen(
                                 label = stringResource(R.string.label_hari),
                                 konten = {
                                     ChipStatus(
-                                        teks = contohJadwal.hari,
+                                        teks = "",
                                         varian = VarianStatusChip.INSTRUKTUR
                                     )
                                 }

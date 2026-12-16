@@ -7,7 +7,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.example.makanyuk.R
-import com.example.makanyuk.modeldata.contohLogBroadcast
 
 @Composable
 fun FormLogScreen(
@@ -17,22 +16,22 @@ fun FormLogScreen(
 ) {
     var penerima by rememberSaveable { mutableStateOf("") }
     var waktuKirim by rememberSaveable { mutableStateOf("") }
-    var keterangan by rememberSaveable { mutableStateOf(if (isUbah) contohLogBroadcast.keterangan else "") }
+    var keterangan by rememberSaveable { mutableStateOf("") }
 
     KerangkaForm(judul = judul, onKembali = onKembali) {
         if (isUbah) {
             KolomBacaSaja(
-                nilai = contohLogBroadcast.penerima,
+                nilai = "",
                 label = stringResource(R.string.label_penerima)
             )
             KolomBacaSaja(
-                nilai = contohLogBroadcast.waktu_kirim,
+                nilai = "",
                 label = stringResource(R.string.label_waktu_kirim)
             )
         } else {
             DropdownPilihan(
                 label = stringResource(R.string.label_penerima),
-                pilihan = listOf(contohLogBroadcast.penerima),
+                pilihan = emptyList(),
                 terpilih = penerima,
                 onPilih = { penerima = it }
             )

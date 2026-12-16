@@ -1,13 +1,10 @@
 package com.example.makanyuk.modeldata
 
-data class InstrukturModel(
-    val nama: String,
-    val uname: String,
-    val id_tele: String
-)
+import kotlinx.serialization.Serializable
 
-val contohInstruktur = InstrukturModel(
-    nama = "Siti Rahma",
-    uname = "instruktur1",
-    id_tele = "siti_rahma"
+@Serializable
+data class InstrukturModel(
+    val uname: String,
+    val nama: String,
+    val id_tele: String
 )

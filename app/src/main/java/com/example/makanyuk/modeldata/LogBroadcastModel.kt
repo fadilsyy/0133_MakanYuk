@@ -1,13 +1,24 @@
 package com.example.makanyuk.modeldata
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class LogBroadcastModel(
-    val penerima: String,
+    val id_log: Int,
+    val uname: String,
+    val nama: String? = null,
     val waktu_kirim: String,
-    val keterangan: String
+    val keterangan: String? = null
 )
 
-val contohLogBroadcast = LogBroadcastModel(
-    penerima = "Andi Pratama (asisten1)",
-    waktu_kirim = "13 Desember 2026 12.00 WIB",
-    keterangan = "Notifikasi makan siang terkirim"
+@Serializable
+data class TambahLogRequest(
+    val uname: String,
+    val waktu_kirim: String,
+    val keterangan: String? = null
+)
+
+@Serializable
+data class UbahLogRequest(
+    val keterangan: String? = null
 )

@@ -1,0 +1,172 @@
+package com.example.makanyuk.apiservice
+
+import com.example.makanyuk.modeldata.AdminModel
+import com.example.makanyuk.modeldata.AsistenModel
+import com.example.makanyuk.modeldata.GantiPasswordRequest
+import com.example.makanyuk.modeldata.InstrukturModel
+import com.example.makanyuk.modeldata.JadwalModel
+import com.example.makanyuk.modeldata.LogBroadcastModel
+import com.example.makanyuk.modeldata.LoginRequest
+import com.example.makanyuk.modeldata.RefreshRequest
+import com.example.makanyuk.modeldata.RefreshResponse
+import com.example.makanyuk.modeldata.ResetPasswordRequest
+import com.example.makanyuk.modeldata.ResponsApi
+import com.example.makanyuk.modeldata.RingkasanModel
+import com.example.makanyuk.modeldata.SayaModel
+import com.example.makanyuk.modeldata.SesiModel
+import com.example.makanyuk.modeldata.TambahAdminRequest
+import com.example.makanyuk.modeldata.TambahAnggotaRequest
+import com.example.makanyuk.modeldata.TambahJadwalRequest
+import com.example.makanyuk.modeldata.TambahLogRequest
+import com.example.makanyuk.modeldata.UbahAdminRequest
+import com.example.makanyuk.modeldata.UbahAnggotaRequest
+import com.example.makanyuk.modeldata.UbahJadwalRequest
+import com.example.makanyuk.modeldata.UbahLogRequest
+import kotlinx.serialization.json.JsonElement
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+interface ApiService {
+    @POST("auth/login")
+    suspend fun login(@Body request: LoginRequest): Response<ResponsApi<SesiModel>>
+
+    @POST("auth/refresh")
+    suspend fun refreshToken(@Body request: RefreshRequest): Response<ResponsApi<RefreshResponse>>
+
+    @GET("ringkasan")
+    suspend fun ambilRingkasan(): Response<ResponsApi<RingkasanModel>>
+
+    @GET("saya")
+    suspend fun ambilSaya(): Response<ResponsApi<SayaModel>>
+
+    @PUT("saya/password")
+    suspend fun gantiPassword(
+        @Body request: GantiPasswordRequest
+    ): Response<ResponsApi<JsonElement>>
+
+    @GET("admin")
+    suspend fun ambilDaftarAdmin(
+        @Query("q") q: String? = null
+    ): Response<ResponsApi<List<AdminModel>>>
+
+    @POST("admin")
+    suspend fun tambahAdmin(
+        @Body request: TambahAdminRequest
+    ): Response<ResponsApi<AdminModel>>
+
+    @PUT("admin/{uname}")
+    suspend fun ubahAdmin(
+        @Path("uname") uname: String,
+        @Body request: UbahAdminRequest
+    ): Response<ResponsApi<AdminModel>>
+
+    @DELETE("admin/{uname}")
+    suspend fun hapusAdmin(
+        @Path("uname") uname: String
+    ): Response<ResponsApi<JsonElement>>
+
+    @GET("asisten")
+    suspend fun ambilDaftarAsisten(
+        @Query("q") q: String? = null
+    ): Response<ResponsApi<List<AsistenModel>>>
+
+    @POST("asisten")
+    suspend fun tambahAsisten(
+        @Body request: TambahAnggotaRequest
+    ): Response<ResponsApi<AsistenModel>>
+
+    @PUT("asisten/{uname}")
+    suspend fun ubahAsisten(
+        @Path("uname") uname: String,
+        @Body request: UbahAnggotaRequest
+    ): Response<ResponsApi<AsistenModel>>
+
+    @DELETE("asisten/{uname}")
+    suspend fun hapusAsisten(
+        @Path("uname") uname: String
+    ): Response<ResponsApi<JsonElement>>
+
+    @POST("asisten/{uname}/reset-password")
+    suspend fun resetPasswordAsisten(
+        @Path("uname") uname: String,
+        @Body request: ResetPasswordRequest
+    ): Response<ResponsApi<JsonElement>>
+
+    @GET("instruktur")
+    suspend fun ambilDaftarInstruktur(
+        @Query("q") q: String? = null
+    ): Response<ResponsApi<List<InstrukturModel>>>
+
+    @POST("instruktur")
+    suspend fun tambahInstruktur(
+        @Body request: TambahAnggotaRequest
+    ): Response<ResponsApi<InstrukturModel>>
+
+    @PUT("instruktur/{uname}")
+    suspend fun ubahInstruktur(
+        @Path("uname") uname: String,
+        @Body request: UbahAnggotaRequest
+    ): Response<ResponsApi<InstrukturModel>>
+
+    @DELETE("instruktur/{uname}")
+    suspend fun hapusInstruktur(
+        @Path("uname") uname: String
+    ): Response<ResponsApi<JsonElement>>
+
+    @POST("instruktur/{uname}/reset-password")
+    suspend fun resetPasswordInstruktur(
+        @Path("uname") uname: String,
+        @Body request: ResetPasswordRequest
+    ): Response<ResponsApi<JsonElement>>
+
+    @GET("jadwal")
+    suspend fun ambilDaftarJadwal(
+        @Query("q") q: String? = null
+    ): Response<ResponsApi<List<JadwalModel>>>
+
+    @POST("jadwal")
+    suspend fun tambahJadwal(
+        @Body request: TambahJadwalRequest
+    ): Response<ResponsApi<JadwalModel>>
+
+    @PUT("jadwal/{uname}/{hari}")
+    suspend fun ubahJadwal(
+        @Path("uname") uname: String,
+        @Path("hari") hari: String,
+        @Body request: UbahJadwalRequest
+    ): Response<ResponsApi<JadwalModel>>
+
+    @DELETE("jadwal/{uname}/{hari}")
+    suspend fun hapusJadwal(
+        @Path("uname") uname: String,
+        @Path("hari") hari: String
+    ): Response<ResponsApi<JsonElement>>
+
+    @GET("log")
+    suspend fun ambilDaftarLog(
+        @Query("bulan") bulan: Int? = null,
+        @Query("q") q: String? = null
+    ): Response<ResponsApi<List<LogBroadcastModel>>>
+
+    @POST("log")
+    suspend fun tambahLog(
+        @Body request: TambahLogRequest
+    ): Response<ResponsApi<LogBroadcastModel>>
+
+    @PUT("log/{id}")
+    suspend fun ubahLog(
+        @Path("id") id: Int,
+        @Body request: UbahLogRequest
+    ): Response<ResponsApi<LogBroadcastModel>>
+
+    @DELETE("log/{id}")
+    suspend fun hapusLog(
+        @Path("id") id: Int
+    ): Response<ResponsApi<JsonElement>>
+}

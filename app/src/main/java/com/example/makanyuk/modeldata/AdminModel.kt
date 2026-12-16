@@ -1,25 +1,28 @@
 package com.example.makanyuk.modeldata
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class AdminModel(
-    val nama_admin: String,
     val uname: String,
+    val nama_admin: String,
     val no_tlpn: String,
     val alamat: String,
     val peran: String
 )
 
-val contohSuperAdmin = AdminModel(
-    nama_admin = "Super Admin",
-    uname = "superadmin",
-    no_tlpn = "081234567890",
-    alamat = "Yogyakarta",
-    peran = "Super Admin"
+@Serializable
+data class TambahAdminRequest(
+    val uname: String,
+    val password: String,
+    val nama_admin: String,
+    val no_tlpn: String,
+    val alamat: String
 )
 
-val contohAdmin = AdminModel(
-    nama_admin = "Budi Santoso",
-    uname = "admin1",
-    no_tlpn = "081234567890",
-    alamat = "Yogyakarta",
-    peran = "Admin"
+@Serializable
+data class UbahAdminRequest(
+    val nama_admin: String,
+    val no_tlpn: String,
+    val alamat: String
 )

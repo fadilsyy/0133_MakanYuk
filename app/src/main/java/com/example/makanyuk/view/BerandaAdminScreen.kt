@@ -36,8 +36,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.makanyuk.R
-import com.example.makanyuk.modeldata.contohJadwal
-import com.example.makanyuk.modeldata.contohJumlahMakanSiang
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 
 private data class ItemMenuBeranda(
@@ -189,7 +187,7 @@ fun BerandaAdminScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 ChipStatus(
-                                    teks = contohJadwal.hari,
+                                    teks = "",
                                     varian = VarianStatusChip.INSTRUKTUR
                                 )
                             }
@@ -201,7 +199,7 @@ fun BerandaAdminScreen(
                                 )
                             ) {
                                 Text(
-                                    text = contohJumlahMakanSiang.toString(),
+                                    text = "0",
                                     style = MaterialTheme.typography.displaySmall,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )

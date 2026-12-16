@@ -7,7 +7,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.example.makanyuk.R
-import com.example.makanyuk.modeldata.contohInstruktur
 
 @Composable
 fun FormInstrukturScreen(
@@ -17,13 +16,13 @@ fun FormInstrukturScreen(
 ) {
     var uname by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-    var nama by rememberSaveable { mutableStateOf(if (isUbah) contohInstruktur.nama else "") }
-    var idTele by rememberSaveable { mutableStateOf(if (isUbah) contohInstruktur.id_tele else "") }
+    var nama by rememberSaveable { mutableStateOf("") }
+    var idTele by rememberSaveable { mutableStateOf("") }
 
     KerangkaForm(judul = judul, onKembali = onKembali) {
         if (isUbah) {
             KolomBacaSaja(
-                nilai = contohInstruktur.uname,
+                nilai = "",
                 label = stringResource(R.string.label_uname)
             )
         } else {

@@ -180,7 +180,7 @@ private fun KartuLogBroadcast(
                     )
                 }
                 Text(
-                    text = log.penerima,
+                    text = log.nama?.ifBlank { log.uname } ?: log.uname,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
@@ -189,7 +189,7 @@ private fun KartuLogBroadcast(
             }
 
             BarisDataLog(ikon = Icons.Outlined.Schedule, nilai = log.waktu_kirim, maksBaris = 1)
-            BarisDataLog(ikon = Icons.Outlined.Notes, nilai = log.keterangan, maksBaris = 3)
+            BarisDataLog(ikon = Icons.Outlined.Notes, nilai = log.keterangan.orEmpty(), maksBaris = 3)
 
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = paddingSmall),

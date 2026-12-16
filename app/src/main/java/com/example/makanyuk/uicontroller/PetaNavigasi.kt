@@ -11,10 +11,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.makanyuk.modeldata.contohAdmin
-import com.example.makanyuk.modeldata.contohAsisten
-import com.example.makanyuk.modeldata.contohInstruktur
-import com.example.makanyuk.modeldata.contohSuperAdmin
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaAdmin
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaAsisten
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaInstruktur
@@ -104,7 +100,7 @@ fun PetaNavigasi(
         composable(DestinasiBerandaSuperAdmin.route) {
             BerandaAdminScreen(
                 judul = stringResource(DestinasiBerandaSuperAdmin.titleRes),
-                namaAdmin = contohSuperAdmin.nama_admin,
+                namaAdmin = "",
                 isSuperAdmin = true,
                 onLogout = keLogin,
                 onKelolaAdmin = { navController.navigate(DestinasiKelolaAdmin.route) },
@@ -119,7 +115,7 @@ fun PetaNavigasi(
         composable(DestinasiBerandaAdmin.route) {
             BerandaAdminScreen(
                 judul = stringResource(DestinasiBerandaAdmin.titleRes),
-                namaAdmin = contohAdmin.nama_admin,
+                namaAdmin = "",
                 isSuperAdmin = false,
                 onLogout = keLogin,
                 onKelolaAdmin = {},
@@ -133,7 +129,7 @@ fun PetaNavigasi(
 
         composable(DestinasiBerandaAsisten.route) {
             BerandaPenggunaScreen(
-                nama = contohAsisten.nama,
+                nama = "",
                 isInstruktur = false,
                 onLogout = keLogin,
                 onPilihTab = pilihTabPengguna
@@ -142,7 +138,7 @@ fun PetaNavigasi(
 
         composable(DestinasiBerandaInstruktur.route) {
             BerandaPenggunaScreen(
-                nama = contohInstruktur.nama,
+                nama = "",
                 isInstruktur = true,
                 onLogout = keLogin,
                 onPilihTab = pilihTabPengguna
@@ -152,7 +148,7 @@ fun PetaNavigasi(
         composable(DestinasiInformasi.route) {
             val isInstruktur = routeBerandaAktif == DestinasiBerandaInstruktur.route
             InformasiScreen(
-                nama = if (isInstruktur) contohInstruktur.nama else contohAsisten.nama,
+                nama = "",
                 isInstruktur = isInstruktur,
                 onLogout = keLogin,
                 onPilihTab = pilihTabPengguna
