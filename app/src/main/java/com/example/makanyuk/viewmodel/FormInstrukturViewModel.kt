@@ -129,14 +129,22 @@ class FormInstrukturViewModel(
             return
         }
 
+        val idTeleNormal = Validasi.normalisasiIdTele(state.idTele)
+
         viewModelScope.launch {
-            _uiState.update { it.copy(sedangMenyimpan = true, kesalahanField = emptyMap()) }
+            _uiState.update {
+                it.copy(
+                    idTele = idTeleNormal,
+                    sedangMenyimpan = true,
+                    kesalahanField = emptyMap()
+                )
+            }
             val hasil = if (isUbah) {
                 anggotaRepository.ubahInstruktur(
                     uname = state.uname,
                     request = UbahAnggotaRequest(
                         nama = state.nama.trim(),
-                        id_tele = state.idTele.trim()
+                        id_tele = idTeleNormal
                     )
                 )
             } else {
@@ -145,7 +153,7 @@ class FormInstrukturViewModel(
                         uname = state.uname.trim(),
                         password = state.password,
                         nama = state.nama.trim(),
-                        id_tele = state.idTele.trim()
+                        id_tele = idTeleNormal
                     )
                 )
             }

@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
@@ -41,8 +41,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
-import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
+import com.example.makanyuk.viewmodel.JadwalPenggunaItem
 import com.example.makanyuk.viewmodel.KelolaJadwalViewModel
 import com.example.makanyuk.viewmodel.PenyediaViewModel
 
@@ -51,7 +51,7 @@ import com.example.makanyuk.viewmodel.PenyediaViewModel
 fun KelolaJadwalScreen(
     onKembali: () -> Unit,
     onTambah: () -> Unit,
-    onUbah: (String, String) -> Unit,
+    onUbah: (String) -> Unit,
     modifier: Modifier = Modifier,
     pesanSukses: String? = null,
     onPesanSuksesDikonsumsi: () -> Unit = {},
@@ -190,11 +190,11 @@ fun KelolaJadwalScreen(
                             ) {
                                 items(
                                     uiState.daftarJadwal,
-                                    key = { "${it.uname}_${it.hari}" }
+                                    key = { it.uname }
                                 ) { jadwal ->
                                     KartuJadwal(
                                         jadwal = jadwal,
-                                        onUbah = { onUbah(jadwal.uname, jadwal.hari) },
+                                        onUbah = { onUbah(jadwal.uname) },
                                         onHapus = { viewModel.mintaHapus(jadwal) }
                                     )
                                 }
@@ -212,7 +212,7 @@ fun KelolaJadwalScreen(
             pesan = stringResource(
                 R.string.dialog_hapus_jadwal_pesan,
                 target.nama,
-                target.hari
+                target.daftarHari.joinToString(", ")
             ),
             teksKonfirmasi = stringResource(R.string.aksi_hapus),
             onKonfirmasi = viewModel::konfirmasiHapus,
@@ -225,7 +225,7 @@ fun KelolaJadwalScreen(
 
 @Composable
 private fun KartuJadwal(
-    jadwal: JadwalModel,
+    jadwal: JadwalPenggunaItem,
     onUbah: () -> Unit,
     onHapus: () -> Unit
 ) {
@@ -255,15 +255,15 @@ private fun KartuJadwal(
                     modifier = Modifier
                         .size(dimensionResource(R.dimen.size_icon_container))
                         .background(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = CircleShape
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Person,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(dimensionResource(R.dimen.size_icon))
                     )
                 }
@@ -295,10 +295,10 @@ private fun KartuJadwal(
                     modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
                 )
                 Text(
-                    text = jadwal.hari,
+                    text = jadwal.daftarHari.joinToString(", "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }

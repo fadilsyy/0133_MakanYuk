@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Badge
@@ -33,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -298,7 +299,7 @@ private fun KartuInstruktur(
                         .size(dimensionResource(R.dimen.size_icon_container))
                         .background(
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = CircleShape
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -329,30 +330,40 @@ private fun KartuInstruktur(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(paddingSmall)
             ) {
+                TombolTeks(
+                    teks = stringResource(R.string.aksi_reset_password),
+                    onClick = onResetPassword,
+                    modifier = Modifier.weight(1f),
+                    ikon = Icons.Outlined.LockReset
+                )
                 TombolSekunder(
                     teks = stringResource(R.string.aksi_ubah),
                     onClick = onUbah,
-                    modifier = Modifier.weight(1f),
                     compact = true,
                     ikon = Icons.Outlined.Edit
                 )
-                TombolDestruktif(
-                    teks = stringResource(R.string.aksi_hapus),
+                Surface(
                     onClick = onHapus,
-                    modifier = Modifier.weight(1f),
-                    compact = true,
-                    ikon = Icons.Outlined.Delete
-                )
+                    modifier = Modifier.sizeIn(
+                        minWidth = dimensionResource(R.dimen.size_touch_min),
+                        minHeight = dimensionResource(R.dimen.size_touch_min)
+                    ),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = stringResource(R.string.aksi_hapus),
+                            modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
+                        )
+                    }
+                }
             }
-
-            TombolTeks(
-                teks = stringResource(R.string.aksi_reset_password),
-                onClick = onResetPassword,
-                modifier = Modifier.fillMaxWidth(),
-                ikon = Icons.Outlined.LockReset
-            )
         }
     }
 }

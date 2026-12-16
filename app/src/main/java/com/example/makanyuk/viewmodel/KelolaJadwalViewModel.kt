@@ -15,12 +15,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class JadwalPenggunaItem(
+    val uname: String,
+    val nama: String,
+    val jenis: String,
+    val daftarHari: List<String>
+)
+
 data class KelolaJadwalUiState(
-    val daftarJadwal: List<JadwalModel> = emptyList(),
+    val daftarJadwal: List<JadwalPenggunaItem> = emptyList(),
     val kueri: String = "",
     val sedangMemuat: Boolean = true,
     val pesanGagalMuat: String? = null,
-    val targetHapus: JadwalModel? = null,
+    val targetHapus: JadwalPenggunaItem? = null,
     val sedangMenghapus: Boolean = false
 )
 
@@ -28,6 +35,8 @@ class KelolaJadwalViewModel(
     private val jadwalRepository: JadwalRepository,
     private val konteks: Context
 ) : ViewModel() {
+    private val urutanHari = listOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu")
+
     private val _uiState = MutableStateFlow(KelolaJadwalUiState())
     val uiState: StateFlow<KelolaJadwalUiState> = _uiState.asStateFlow()
 
@@ -49,7 +58,7 @@ class KelolaJadwalViewModel(
                 is HasilApi.Sukses -> {
                     _uiState.update {
                         it.copy(
-                            daftarJadwal = hasil.data,
+                            daftarJadwal = kelompokkanJadwal(hasil.data),
                             sedangMemuat = false,
                             pesanGagalMuat = null
                         )
@@ -88,7 +97,7 @@ class KelolaJadwalViewModel(
         }
     }
 
-    fun mintaHapus(jadwal: JadwalModel) {
+    fun mintaHapus(jadwal: JadwalPenggunaItem) {
         _uiState.update { it.copy(targetHapus = jadwal) }
     }
 
@@ -104,28 +113,71 @@ class KelolaJadwalViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(sedangMenghapus = true) }
-            when (val hasil = jadwalRepository.hapus(target.uname, target.hari)) {
-                is HasilApi.Sukses -> {
-                    _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
-                    if (hasil.pesan.isNotBlank()) _pesan.value = hasil.pesan
-                    muatDaftar()
-                }
+            var pesanTerakhir = ""
+            var pesan404Terakhir = ""
 
-                is HasilApi.Gagal -> {
-                    _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
-                    if (hasil.kode != 401) {
-                        _pesan.value = hasil.pesan.ifBlank {
-                            konteks.getString(R.string.pesan_kesalahan_umum)
+            for (hari in target.daftarHari) {
+                when (val hasil = jadwalRepository.hapus(target.uname, hari)) {
+                    is HasilApi.Sukses -> {
+                        if (hasil.pesan.isNotBlank()) pesanTerakhir = hasil.pesan
+                    }
+
+                    is HasilApi.Gagal -> {
+                        if (hasil.kode == 401) {
+                            _uiState.update {
+                                it.copy(targetHapus = null, sedangMenghapus = false)
+                            }
+                            return@launch
                         }
-                        if (hasil.kode == 404) muatDaftar()
+                        if (hasil.kode == 404) {
+                            if (hasil.pesan.isNotBlank()) pesan404Terakhir = hasil.pesan
+                        } else {
+                            _uiState.update {
+                                it.copy(targetHapus = null, sedangMenghapus = false)
+                            }
+                            _pesan.value = hasil.pesan.ifBlank {
+                                konteks.getString(R.string.pesan_kesalahan_umum)
+                            }
+                            muatDaftar()
+                            return@launch
+                        }
+                    }
+
+                    HasilApi.TidakTerhubung -> {
+                        _uiState.update {
+                            it.copy(targetHapus = null, sedangMenghapus = false)
+                        }
+                        _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                        muatDaftar()
+                        return@launch
                     }
                 }
-
-                HasilApi.TidakTerhubung -> {
-                    _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
-                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
-                }
             }
+
+            _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
+            val pesanTampil = pesanTerakhir.ifBlank { pesan404Terakhir }
+            if (pesanTampil.isNotBlank()) _pesan.value = pesanTampil
+            muatDaftar()
         }
     }
+
+    private fun kelompokkanJadwal(daftar: List<JadwalModel>): List<JadwalPenggunaItem> =
+        daftar.groupBy { it.uname }
+            .values
+            .map { baris ->
+                val contoh = baris.first()
+                val daftarHariUrut = baris.map { it.hari }
+                    .distinct()
+                    .sortedBy { hari ->
+                        val indeks = urutanHari.indexOf(hari)
+                        if (indeks >= 0) indeks else Int.MAX_VALUE
+                    }
+                JadwalPenggunaItem(
+                    uname = contoh.uname,
+                    nama = contoh.nama,
+                    jenis = contoh.jenis,
+                    daftarHari = daftarHariUrut
+                )
+            }
+            .sortedBy { it.nama.lowercase() }
 }

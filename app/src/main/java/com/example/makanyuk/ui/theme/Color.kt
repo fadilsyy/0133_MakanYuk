@@ -13,6 +13,36 @@ object WarnaMakanYuk {
     val surfaceSolid: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.surface_solid)
 
+    val surfaceContainerLowest: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.surface_container_lowest)
+
+    val surfaceContainerLow: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.surface_container_low)
+
+    val surfaceContainer: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.surface_container)
+
+    val surfaceContainerHigh: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.surface_container_high)
+
+    val surfaceContainerHighest: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.surface_container_highest)
+
+    val heroSurface: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.hero_surface)
+
+    val heroBorder: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.hero_border)
+
+    val inverseSurface: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.inverse_surface)
+
+    val inverseOnSurface: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.inverse_on_surface)
+
+    val inversePrimary: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.inverse_primary)
+
     val glassSurface: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.glass_surface)
 
@@ -60,6 +90,9 @@ object WarnaMakanYuk {
 
     val statusPending: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.status_pending)
+
+    val statusPendingContainer: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.status_pending_container)
 
     val statusError: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.status_error)

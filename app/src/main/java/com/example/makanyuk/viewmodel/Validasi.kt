@@ -68,12 +68,19 @@ object Validasi {
     }
 
     fun idTele(nilai: String, konteks: Context): String? {
-        val bersih = nilai.trim()
+        val normal = normalisasiIdTele(nilai)
         return when {
-            bersih.isEmpty() -> konteks.getString(R.string.validasi_id_tele_wajib)
-            bersih.length > 20 -> konteks.getString(R.string.validasi_id_tele_maks)
+            normal.isEmpty() -> konteks.getString(R.string.validasi_id_tele_wajib)
+            normal.length > 20 -> konteks.getString(R.string.validasi_id_tele_maks)
             else -> null
         }
+    }
+
+    fun normalisasiIdTele(nilai: String): String {
+        val bersih = nilai.trim()
+        if (bersih.isEmpty()) return ""
+        val tanpaAtAwal = bersih.trimStart('@')
+        return if (tanpaAtAwal.isEmpty()) "" else "@$tanpaAtAwal"
     }
 
     fun hari(nilai: String, konteks: Context): String? {
@@ -84,6 +91,13 @@ object Validasi {
             null
         }
     }
+
+    fun daftarHari(nilai: Set<String>, konteks: Context): String? =
+        if (nilai.isEmpty() || nilai.any { it !in HARI_SAH }) {
+            konteks.getString(R.string.validasi_hari_wajib)
+        } else {
+            null
+        }
 
     fun pilihanAnggota(uname: String, konteks: Context): String? =
         if (uname.trim().isEmpty()) konteks.getString(R.string.validasi_uname_wajib) else null

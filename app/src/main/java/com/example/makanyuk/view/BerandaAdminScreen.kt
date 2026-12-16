@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
@@ -210,15 +210,15 @@ fun BerandaAdminScreen(
                                             modifier = Modifier
                                                 .size(dimensionResource(R.dimen.size_icon_container))
                                                 .background(
-                                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                                    shape = CircleShape
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
                                                 ),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Outlined.LunchDining,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.size(dimensionResource(R.dimen.size_icon))
                                             )
                                         }
@@ -243,7 +243,7 @@ fun BerandaAdminScreen(
                                         Text(
                                             text = (ringkasan?.jumlah_makan_siang ?: 0).toString(),
                                             style = MaterialTheme.typography.displaySmall,
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                         Text(
                                             text = stringResource(R.string.beranda_porsi),

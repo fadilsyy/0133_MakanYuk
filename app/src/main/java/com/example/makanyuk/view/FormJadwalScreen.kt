@@ -141,8 +141,8 @@ fun FormJadwalScreen(
             }
         }
         PilihanHari(
-            hariTerpilih = uiState.hari,
-            onPilihHari = { if (!uiState.sedangMenyimpan) viewModel.ubahHari(it) },
+            hariTerpilih = uiState.hariTerpilih,
+            onToggleHari = { if (!uiState.sedangMenyimpan) viewModel.toggleHari(it) },
             pesanError = uiState.kesalahanField["hari"]
         )
     }

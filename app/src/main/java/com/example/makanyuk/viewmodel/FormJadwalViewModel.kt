@@ -26,8 +26,8 @@ data class FormJadwalUiState(
     val labelTerpilih: String = "",
     val namaBacaSaja: String = "",
     val jenisBacaSaja: String = "",
-    val hariLama: String = "",
-    val hari: String = "",
+    val hariLama: Set<String> = emptySet(),
+    val hariTerpilih: Set<String> = emptySet(),
     val kesalahanField: Map<String, String> = emptyMap(),
     val sedangMemuatAwal: Boolean = true,
     val pesanGagalMuat: String? = null,
@@ -41,9 +41,12 @@ class FormJadwalViewModel(
     private val anggotaRepository: AnggotaRepository,
     private val konteks: Context
 ) : ViewModel() {
+    private val urutanHari = listOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu")
+
     private val unameArg: String? = savedStateHandle[DestinasiFormUbahJadwal.ARG_UNAME]
-    private val hariArg: String? = savedStateHandle[DestinasiFormUbahJadwal.ARG_HARI]
-    val isUbah: Boolean = !unameArg.isNullOrBlank() && !hariArg.isNullOrBlank()
+    val isUbah: Boolean = !unameArg.isNullOrBlank()
+
+    private val hariSudahTersimpanTambah = mutableSetOf<Pair<String, String>>()
 
     private val _uiState = MutableStateFlow(FormJadwalUiState())
     val uiState: StateFlow<FormJadwalUiState> = _uiState.asStateFlow()
@@ -141,21 +144,19 @@ class FormJadwalViewModel(
 
     private suspend fun muatDataUbah() {
         val targetUname = unameArg ?: return
-        val targetHari = hariArg ?: return
         when (val hasil = jadwalRepository.ambilDaftar()) {
             is HasilApi.Sukses -> {
-                val jadwal = hasil.data.find {
-                    it.uname.equals(targetUname, ignoreCase = true) &&
-                        it.hari.equals(targetHari, ignoreCase = true)
-                }
-                if (jadwal != null) {
+                val baris = hasil.data.filter { it.uname.equals(targetUname, ignoreCase = true) }
+                if (baris.isNotEmpty()) {
+                    val contoh = baris.first()
+                    val hariAwal = baris.map { it.hari }.toSet()
                     _uiState.update {
                         it.copy(
-                            unameTerpilih = jadwal.uname,
-                            namaBacaSaja = jadwal.nama,
-                            jenisBacaSaja = jadwal.jenis,
-                            hariLama = jadwal.hari,
-                            hari = jadwal.hari,
+                            unameTerpilih = contoh.uname,
+                            namaBacaSaja = contoh.nama,
+                            jenisBacaSaja = contoh.jenis,
+                            hariLama = hariAwal,
+                            hariTerpilih = hariAwal,
                             sedangMemuatAwal = false,
                             pesanGagalMuat = null
                         )
@@ -203,9 +204,17 @@ class FormJadwalViewModel(
         }
     }
 
-    fun ubahHari(nilai: String) {
-        _uiState.update {
-            it.copy(hari = nilai, kesalahanField = it.kesalahanField - "hari")
+    fun toggleHari(hari: String) {
+        _uiState.update { state ->
+            val baru = if (hari in state.hariTerpilih) {
+                state.hariTerpilih - hari
+            } else {
+                state.hariTerpilih + hari
+            }
+            state.copy(
+                hariTerpilih = baru,
+                kesalahanField = state.kesalahanField - "hari"
+            )
         }
     }
 
@@ -218,7 +227,7 @@ class FormJadwalViewModel(
             if (!isUbah) {
                 Validasi.pilihanAnggota(state.unameTerpilih, konteks)?.let { put("uname", it) }
             }
-            Validasi.hari(state.hari, konteks)?.let { put("hari", it) }
+            Validasi.daftarHari(state.hariTerpilih, konteks)?.let { put("hari", it) }
         }
         if (errorLokal.isNotEmpty()) {
             _uiState.update { it.copy(kesalahanField = errorLokal) }
@@ -227,20 +236,56 @@ class FormJadwalViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(sedangMenyimpan = true, kesalahanField = emptyMap()) }
-            val hasil = if (isUbah) {
-                jadwalRepository.ubah(
-                    uname = state.unameTerpilih,
-                    hariLama = state.hariLama,
-                    hariBaru = state.hari.trim()
-                )
+            if (isUbah) {
+                simpanUbah(state)
             } else {
-                jadwalRepository.tambah(
-                    uname = state.unameTerpilih.trim(),
-                    hari = state.hari.trim()
-                )
+                simpanTambah(state)
             }
+        }
+    }
 
-            when (hasil) {
+    private suspend fun simpanTambah(state: FormJadwalUiState) {
+        val uname = state.unameTerpilih.trim()
+        val daftarHari = urutanHari.filter { it in state.hariTerpilih }
+        var pesanTerakhir = ""
+
+        for (hari in daftarHari) {
+            if ((uname to hari) in hariSudahTersimpanTambah) continue
+            when (val hasil = jadwalRepository.tambah(uname = uname, hari = hari)) {
+                is HasilApi.Sukses -> {
+                    hariSudahTersimpanTambah.add(uname to hari)
+                    if (hasil.pesan.isNotBlank()) pesanTerakhir = hasil.pesan
+                }
+
+                is HasilApi.Gagal -> {
+                    tanganiGagal(hasil)
+                    return
+                }
+
+                HasilApi.TidakTerhubung -> {
+                    _uiState.update { it.copy(sedangMenyimpan = false) }
+                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                    return
+                }
+            }
+        }
+
+        _uiState.update { it.copy(sedangMenyimpan = false, pesanBerhasil = pesanTerakhir) }
+    }
+
+    private suspend fun simpanUbah(state: FormJadwalUiState) {
+        val hariDitambah = urutanHari.filter { it in (state.hariTerpilih - state.hariLama) }
+        val hariDihapus = urutanHari.filter { it in (state.hariLama - state.hariTerpilih) }
+
+        if (hariDitambah.isEmpty() && hariDihapus.isEmpty()) {
+            _uiState.update { it.copy(sedangMenyimpan = false, pesanBerhasil = "") }
+            return
+        }
+
+        if (hariDitambah.size == 1 && hariDihapus.size == 1) {
+            val hariLama = hariDihapus.first()
+            val hariBaru = hariDitambah.first()
+            when (val hasil = jadwalRepository.ubah(state.unameTerpilih, hariLama, hariBaru)) {
                 is HasilApi.Sukses -> {
                     _uiState.update {
                         it.copy(sedangMenyimpan = false, pesanBerhasil = hasil.pesan)
@@ -254,7 +299,55 @@ class FormJadwalViewModel(
                     _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
                 }
             }
+            return
         }
+
+        var pesanTerakhir = ""
+        for (hari in hariDitambah) {
+            when (val hasil = jadwalRepository.tambah(state.unameTerpilih, hari)) {
+                is HasilApi.Sukses -> {
+                    if (hasil.pesan.isNotBlank()) pesanTerakhir = hasil.pesan
+                    _uiState.update { it.copy(hariLama = it.hariLama + hari) }
+                }
+
+                is HasilApi.Gagal -> {
+                    tanganiGagal(hasil)
+                    return
+                }
+
+                HasilApi.TidakTerhubung -> {
+                    _uiState.update { it.copy(sedangMenyimpan = false) }
+                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                    return
+                }
+            }
+        }
+
+        for (hari in hariDihapus) {
+            when (val hasil = jadwalRepository.hapus(state.unameTerpilih, hari)) {
+                is HasilApi.Sukses -> {
+                    if (hasil.pesan.isNotBlank()) pesanTerakhir = hasil.pesan
+                    _uiState.update { it.copy(hariLama = it.hariLama - hari) }
+                }
+
+                is HasilApi.Gagal -> {
+                    if (hasil.kode == 404) {
+                        _uiState.update { it.copy(hariLama = it.hariLama - hari) }
+                    } else {
+                        tanganiGagal(hasil)
+                        return
+                    }
+                }
+
+                HasilApi.TidakTerhubung -> {
+                    _uiState.update { it.copy(sedangMenyimpan = false) }
+                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                    return
+                }
+            }
+        }
+
+        _uiState.update { it.copy(sedangMenyimpan = false, pesanBerhasil = pesanTerakhir) }
     }
 
     private fun tanganiGagal(hasil: HasilApi.Gagal) {

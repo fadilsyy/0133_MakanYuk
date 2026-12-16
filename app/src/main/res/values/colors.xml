@@ -1,60 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Latar dan permukaan -->
-    <color name="background">#1C2B26</color>
-    <color name="background_end">#284038</color>
-    <color name="surface_solid">#2F4B42</color>
-    <color name="glass_surface">#8C35544A</color>
-    <color name="glass_surface_strong">#B335544A</color>
-    <color name="glass_border">#40A8D5BA</color>
-    <color name="glass_border_highlight">#736FBF98</color>
-    <color name="glass_field">#4D1C2B26</color>
-    <color name="flute_line">#0DE8F1EC</color>
-    <color name="flute_shade">#140E1512</color>
-    <color name="glow_primary">#266FBF98</color>
-    <color name="glow_secondary">#1F55ADA8</color>
-    <color name="divider">#33A9C1B5</color>
-    <color name="scrim">#0E1512</color>
+    <!-- Latar dan tangga tonal permukaan Material 3 -->
+    <color name="background">#FAF7F2</color>
+    <color name="background_end">#FAF7F2</color>
+    <color name="surface_solid">#FFFFFF</color>
+    <color name="surface_container_lowest">#FFFFFF</color>
+    <color name="surface_container_low">#F4EFE7</color>
+    <color name="surface_container">#EDE6DC</color>
+    <color name="surface_container_high">#E5DDD0</color>
+    <color name="surface_container_highest">#DDD4C5</color>
+    <color name="hero_surface">#FFF4E6</color>
+    <color name="hero_border">#F2C9A8</color>
+    <color name="inverse_surface">#2E2924</color>
+    <color name="inverse_on_surface">#FAF7F2</color>
+    <color name="inverse_primary">#FFB598</color>
+
+    <!-- Alias kompatibilitas permukaan -->
+    <color name="glass_surface">#FFFFFF</color>
+    <color name="glass_surface_strong">#FFF4E6</color>
+    <color name="glass_border">#E2DACF</color>
+    <color name="glass_border_highlight">#F2C9A8</color>
+    <color name="glass_field">#F4EFE7</color>
+    <color name="flute_line">#00000000</color>
+    <color name="flute_shade">#00000000</color>
+    <color name="glow_primary">#00000000</color>
+    <color name="glow_secondary">#00000000</color>
+    <color name="divider">#E8E1D7</color>
+    <color name="scrim">#661F1B16</color>
     <color name="transparent">#00000000</color>
 
     <!-- Teks -->
-    <color name="text_primary">#E8F1EC</color>
-    <color name="text_secondary">#A9C1B5</color>
+    <color name="text_primary">#1F1B16</color>
+    <color name="text_secondary">#5C544D</color>
 
-    <!-- Hijau (primary) -->
-    <color name="primary">#6FBF98</color>
-    <color name="on_primary">#10261C</color>
-    <color name="primary_text">#7FCBA6</color>
-    <color name="primary_container">#2F6350</color>
-    <color name="on_primary_container">#D4EFDF</color>
+    <!-- Terakota hangat (primary: identitas & aksi utama) -->
+    <color name="primary">#C2410C</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_text">#A63608</color>
+    <color name="primary_container">#FFEDD5</color>
+    <color name="on_primary_container">#7C2D12</color>
 
-    <!-- Teal (secondary) -->
-    <color name="secondary">#55ADA8</color>
-    <color name="on_secondary">#0E2624</color>
-    <color name="secondary_text">#7BCBC6</color>
-    <color name="secondary_container">#245552</color>
-    <color name="on_secondary_container">#CDEFEC</color>
+    <!-- Hijau sage (secondary: struktur, peran, tombol sekunder, berhasil) -->
+    <color name="secondary">#2D6A4F</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_text">#1F543D</color>
+    <color name="secondary_container">#D8F3E5</color>
+    <color name="on_secondary_container">#14452F</color>
 
-    <!-- Aksi (amber) -->
-    <color name="action">#F0A860</color>
-    <color name="on_action">#2A1A05</color>
-    <color name="action_container">#5A3F1A</color>
-    <color name="on_action_container">#FFE0BD</color>
+    <!-- Amber (tertiary: status menunggu & penanda hari) -->
+    <color name="tertiary">#B45309</color>
+    <color name="on_tertiary">#FFFFFF</color>
+    <color name="tertiary_container">#FEF3C7</color>
+    <color name="on_tertiary_container">#78350F</color>
 
-    <!-- Bahaya (koral) -->
-    <color name="error">#E58A8F</color>
-    <color name="on_error">#2E1012</color>
-    <color name="error_text">#F2A7AB</color>
-    <color name="error_container">#5A2A2E</color>
-    <color name="on_error_container">#FFD9DB</color>
+    <!-- Alias aksi utama -->
+    <color name="action">@color/primary</color>
+    <color name="on_action">@color/on_primary</color>
+    <color name="action_container">@color/primary_container</color>
+    <color name="on_action_container">@color/on_primary_container</color>
+
+    <!-- Bahaya (error) -->
+    <color name="error">#BA1A1A</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="error_text">#B31919</color>
+    <color name="error_container">#FFDAD6</color>
+    <color name="on_error_container">#410002</color>
 
     <!-- Garis dan status -->
-    <color name="outline">#4F7165</color>
-    <color name="outline_strong">#86A99C</color>
-    <color name="status_success">@color/primary_text</color>
-    <color name="status_pending">#CDBB8F</color>
-    <color name="status_error">@color/error_text</color>
-    <color name="state_disabled_content">#61E8F1EC</color>
-    <color name="state_disabled_container">#1FE8F1EC</color>
-    <color name="state_readonly_container">#1AE8F1EC</color>
+    <color name="outline">#DFD7CC</color>
+    <color name="outline_strong">#857C73</color>
+    <color name="status_success">@color/on_secondary_container</color>
+    <color name="status_pending">#92400E</color>
+    <color name="status_pending_container">#FEF3C7</color>
+    <color name="status_error">@color/on_error_container</color>
+    <color name="state_disabled_content">#611F1B16</color>
+    <color name="state_disabled_container">#1F1F1B16</color>
+    <color name="state_readonly_container">#EDE6DC</color>
 </resources>

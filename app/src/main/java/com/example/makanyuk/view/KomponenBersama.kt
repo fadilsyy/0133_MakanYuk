@@ -86,10 +86,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -117,58 +113,10 @@ fun LatarKaca(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val backgroundStart = MaterialTheme.colorScheme.background
-    val backgroundEnd = WarnaMakanYuk.backgroundEnd
-    val glowPrimary = WarnaMakanYuk.glowPrimary
-    val glowSecondary = WarnaMakanYuk.glowSecondary
-    val transparent = WarnaMakanYuk.transparent
-    val sizeGlow = dimensionResource(R.dimen.size_glow)
-    val offsetGlow = dimensionResource(R.dimen.offset_glow)
-
     Box(
         modifier = modifier
             .fillMaxSize()
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        0f to backgroundStart,
-                        1f to backgroundEnd
-                    )
-                )
-                val glowDiameter = sizeGlow.toPx()
-                val glowRadius = glowDiameter / 2f
-                val offsetPx = offsetGlow.toPx()
-
-                val topLeftCenter = Offset(
-                    x = glowRadius - offsetPx,
-                    y = glowRadius - offsetPx
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        0f to glowPrimary,
-                        1f to transparent,
-                        center = topLeftCenter,
-                        radius = glowRadius
-                    ),
-                    radius = glowRadius,
-                    center = topLeftCenter
-                )
-
-                val bottomRightCenter = Offset(
-                    x = size.width - glowRadius + offsetPx,
-                    y = size.height - glowRadius + offsetPx
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        0f to glowSecondary,
-                        1f to transparent,
-                        center = bottomRightCenter,
-                        radius = glowRadius
-                    ),
-                    radius = glowRadius,
-                    center = bottomRightCenter
-                )
-            }
+            .background(MaterialTheme.colorScheme.background)
     ) {
         content()
     }
@@ -184,7 +132,11 @@ fun AppBarKelola(
     isScrolled: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    val containerColor = if (isScrolled) WarnaMakanYuk.surfaceSolid else WarnaMakanYuk.transparent
+    val containerColor = if (isScrolled) {
+        MaterialTheme.colorScheme.surfaceContainer
+    } else {
+        WarnaMakanYuk.transparent
+    }
     val touchMin = dimensionResource(R.dimen.size_touch_min)
 
     TopAppBar(
@@ -214,7 +166,7 @@ fun AppBarKelola(
         expandedHeight = dimensionResource(R.dimen.height_app_bar),
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = containerColor,
-            scrolledContainerColor = WarnaMakanYuk.surfaceSolid,
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
             navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
             titleContentColor = MaterialTheme.colorScheme.onSurface,
             actionIconContentColor = MaterialTheme.colorScheme.onSurface
@@ -223,6 +175,7 @@ fun AppBarKelola(
     )
 }
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun KartuKaca(
     modifier: Modifier = Modifier,
@@ -232,50 +185,30 @@ fun KartuKaca(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
-    val containerColor = if (penonjolan) WarnaMakanYuk.glassSurfaceStrong else WarnaMakanYuk.glassSurface
-    val borderColor = if (penonjolan) WarnaMakanYuk.glassBorderHighlight else WarnaMakanYuk.glassBorder
+    val containerColor = if (penonjolan) {
+        WarnaMakanYuk.heroSurface
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    }
+    val borderColor = if (penonjolan) {
+        WarnaMakanYuk.heroBorder
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
     val border = BorderStroke(dimensionResource(R.dimen.border_width), borderColor)
     val elevation = CardDefaults.cardElevation(
-        defaultElevation = dimensionResource(R.dimen.elevation_card)
+        defaultElevation = dimensionResource(
+            if (penonjolan) R.dimen.elevation_card_flat else R.dimen.elevation_card
+        )
     )
     val colors = CardDefaults.cardColors(
         containerColor = containerColor,
         contentColor = MaterialTheme.colorScheme.onSurface
     )
 
-    val fluteLine = WarnaMakanYuk.fluteLine
-    val fluteShade = WarnaMakanYuk.fluteShade
-    val transparent = WarnaMakanYuk.transparent
-    val fluteWidth = dimensionResource(R.dimen.size_flute)
-    val paddingMedium = dimensionResource(R.dimen.padding_medium)
-
-    val innerModifier = if (fluted) {
-        Modifier
-            .fillMaxWidth()
-            .drawBehind {
-                val w = fluteWidth.toPx()
-                var x = 0f
-                while (x < size.width) {
-                    drawRect(
-                        brush = Brush.horizontalGradient(
-                            0f to fluteLine,
-                            0.5f to transparent,
-                            1f to fluteShade,
-                            startX = x,
-                            endX = x + w
-                        ),
-                        topLeft = Offset(x, 0f),
-                        size = Size(minOf(w, size.width - x), size.height)
-                    )
-                    x += w
-                }
-            }
-            .padding(paddingMedium)
-    } else {
-        Modifier
-            .fillMaxWidth()
-            .padding(paddingMedium)
-    }
+    val innerModifier = Modifier
+        .fillMaxWidth()
+        .padding(dimensionResource(R.dimen.padding_medium))
 
     if (onClick != null) {
         Card(
@@ -318,15 +251,15 @@ fun KartuMenu(
             modifier = Modifier
                 .size(dimensionResource(R.dimen.size_icon_container))
                 .background(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = CircleShape
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
                 ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = ikon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(dimensionResource(R.dimen.size_icon_large))
             )
         }
@@ -348,7 +281,7 @@ fun KartuRingkasan(
 ) {
     KartuKaca(
         modifier = modifier,
-        fluted = true,
+        fluted = false,
         penonjolan = true,
         content = content
     )
@@ -385,13 +318,13 @@ fun KolomPencarian(
         textStyle = MaterialTheme.typography.bodyLarge,
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = WarnaMakanYuk.glassField,
-            unfocusedContainerColor = WarnaMakanYuk.glassField,
-            focusedBorderColor = WarnaMakanYuk.primaryText,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
             focusedTextColor = MaterialTheme.colorScheme.onSurface,
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = WarnaMakanYuk.primaryText
+            cursorColor = MaterialTheme.colorScheme.primary
         )
     )
 }
@@ -429,17 +362,17 @@ fun ChipFilter(
         },
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
         colors = FilterChipDefaults.filterChipColors(
-            containerColor = WarnaMakanYuk.transparent,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,
             selected = terpilih,
-            borderColor = MaterialTheme.colorScheme.outline,
-            selectedBorderColor = MaterialTheme.colorScheme.primary,
+            borderColor = MaterialTheme.colorScheme.outlineVariant,
+            selectedBorderColor = MaterialTheme.colorScheme.secondary,
             borderWidth = borderWidth,
             selectedBorderWidth = borderWidth
         )
@@ -455,8 +388,8 @@ fun ChipStatus(
     val containerColor = when (varian) {
         VarianStatusChip.ASISTEN -> MaterialTheme.colorScheme.primaryContainer
         VarianStatusChip.INSTRUKTUR -> MaterialTheme.colorScheme.secondaryContainer
-        VarianStatusChip.SUKSES -> MaterialTheme.colorScheme.primaryContainer
-        VarianStatusChip.MENUNGGU -> WarnaMakanYuk.transparent
+        VarianStatusChip.SUKSES -> MaterialTheme.colorScheme.secondaryContainer
+        VarianStatusChip.MENUNGGU -> WarnaMakanYuk.statusPendingContainer
         VarianStatusChip.GAGAL -> MaterialTheme.colorScheme.errorContainer
     }
     val contentColor = when (varian) {
@@ -474,7 +407,7 @@ fun ChipStatus(
         VarianStatusChip.GAGAL -> Icons.Outlined.ErrorOutline
     }
     val border = if (varian == VarianStatusChip.MENUNGGU) {
-        BorderStroke(dimensionResource(R.dimen.border_width), WarnaMakanYuk.statusPending)
+        BorderStroke(dimensionResource(R.dimen.border_width), WarnaMakanYuk.heroBorder)
     } else {
         null
     }
@@ -528,15 +461,15 @@ fun TombolUtama(
         enabled = enabled && !sedangMemuat,
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.tertiary,
-            contentColor = MaterialTheme.colorScheme.onTertiary,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             disabledContainerColor = if (sedangMemuat) {
-                MaterialTheme.colorScheme.tertiary
+                MaterialTheme.colorScheme.primary
             } else {
                 WarnaMakanYuk.stateDisabledContainer
             },
             disabledContentColor = if (sedangMemuat) {
-                MaterialTheme.colorScheme.onTertiary
+                MaterialTheme.colorScheme.onPrimary
             } else {
                 WarnaMakanYuk.stateDisabledContent
             }
@@ -545,7 +478,7 @@ fun TombolUtama(
         if (sedangMemuat) {
             CircularProgressIndicator(
                 modifier = Modifier.size(dimensionResource(R.dimen.size_progress_small)),
-                color = MaterialTheme.colorScheme.onTertiary,
+                color = MaterialTheme.colorScheme.onPrimary,
                 strokeWidth = dimensionResource(R.dimen.stroke_progress)
             )
         } else {
@@ -578,7 +511,7 @@ fun TombolSekunder(
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
         border = border,
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = WarnaMakanYuk.transparent,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             contentColor = WarnaMakanYuk.secondaryText,
             disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
             disabledContentColor = WarnaMakanYuk.stateDisabledContent
@@ -677,8 +610,8 @@ fun TombolTambah(
         onClick = onClick,
         modifier = modifier.heightIn(min = dimensionResource(R.dimen.size_fab)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card)),
-        containerColor = MaterialTheme.colorScheme.tertiary,
-        contentColor = MaterialTheme.colorScheme.onTertiary,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
         elevation = FloatingActionButtonDefaults.elevation(
             defaultElevation = dimensionResource(R.dimen.elevation_fab)
         ),
@@ -759,15 +692,15 @@ fun KolomTeks(
         textStyle = MaterialTheme.typography.bodyLarge,
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = WarnaMakanYuk.glassField,
-            unfocusedContainerColor = WarnaMakanYuk.glassField,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
-            errorContainerColor = WarnaMakanYuk.glassField,
-            focusedBorderColor = WarnaMakanYuk.primaryText,
+            errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline,
             disabledBorderColor = WarnaMakanYuk.transparent,
             errorBorderColor = WarnaMakanYuk.errorText,
-            focusedLabelColor = WarnaMakanYuk.primaryText,
+            focusedLabelColor = MaterialTheme.colorScheme.primary,
             unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
             errorLabelColor = WarnaMakanYuk.errorText,
@@ -775,7 +708,7 @@ fun KolomTeks(
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             disabledTextColor = WarnaMakanYuk.stateDisabledContent,
             errorTextColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = WarnaMakanYuk.primaryText,
+            cursorColor = MaterialTheme.colorScheme.primary,
             errorCursorColor = WarnaMakanYuk.errorText,
             errorSupportingTextColor = WarnaMakanYuk.errorText
         )
@@ -834,15 +767,15 @@ fun KolomPassword(
         textStyle = MaterialTheme.typography.bodyLarge,
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = WarnaMakanYuk.glassField,
-            unfocusedContainerColor = WarnaMakanYuk.glassField,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
-            errorContainerColor = WarnaMakanYuk.glassField,
-            focusedBorderColor = WarnaMakanYuk.primaryText,
+            errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline,
             disabledBorderColor = WarnaMakanYuk.transparent,
             errorBorderColor = WarnaMakanYuk.errorText,
-            focusedLabelColor = WarnaMakanYuk.primaryText,
+            focusedLabelColor = MaterialTheme.colorScheme.primary,
             unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
             errorLabelColor = WarnaMakanYuk.errorText,
@@ -850,7 +783,7 @@ fun KolomPassword(
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             disabledTextColor = WarnaMakanYuk.stateDisabledContent,
             errorTextColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = WarnaMakanYuk.primaryText,
+            cursorColor = MaterialTheme.colorScheme.primary,
             errorCursorColor = WarnaMakanYuk.errorText,
             errorSupportingTextColor = WarnaMakanYuk.errorText
         )
@@ -953,15 +886,15 @@ fun DropdownPilihan(
             textStyle = MaterialTheme.typography.bodyLarge,
             shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = WarnaMakanYuk.glassField,
-                unfocusedContainerColor = WarnaMakanYuk.glassField,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
-                errorContainerColor = WarnaMakanYuk.glassField,
-                focusedBorderColor = WarnaMakanYuk.primaryText,
+                errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                 disabledBorderColor = WarnaMakanYuk.transparent,
                 errorBorderColor = WarnaMakanYuk.errorText,
-                focusedLabelColor = WarnaMakanYuk.primaryText,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
                 unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
                 errorLabelColor = WarnaMakanYuk.errorText,
@@ -976,9 +909,12 @@ fun DropdownPilihan(
         ExposedDropdownMenu(
             expanded = terbuka && enabled,
             onDismissRequest = { terbuka = false },
-            containerColor = WarnaMakanYuk.surfaceSolid,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
-            border = BorderStroke(dimensionResource(R.dimen.border_width), WarnaMakanYuk.glassBorder),
+            border = BorderStroke(
+                dimensionResource(R.dimen.border_width),
+                MaterialTheme.colorScheme.outlineVariant
+            ),
             shadowElevation = dimensionResource(R.dimen.elevation_dialog)
         ) {
             pilihan.forEach { item ->
@@ -988,7 +924,11 @@ fun DropdownPilihan(
                         Text(
                             text = item,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = if (aktif) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
                         )
                     },
                     onClick = {
@@ -998,7 +938,7 @@ fun DropdownPilihan(
                     modifier = Modifier
                         .heightIn(min = dimensionResource(R.dimen.size_touch_min))
                         .background(
-                            if (aktif) MaterialTheme.colorScheme.primaryContainer
+                            if (aktif) MaterialTheme.colorScheme.secondaryContainer
                             else WarnaMakanYuk.transparent
                         ),
                     trailingIcon = if (aktif) {
@@ -1006,7 +946,7 @@ fun DropdownPilihan(
                             Icon(
                                 imageVector = Icons.Filled.Check,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
                     } else {
@@ -1020,8 +960,8 @@ fun DropdownPilihan(
 
 @Composable
 fun PilihanHari(
-    hariTerpilih: String,
-    onPilihHari: (String) -> Unit,
+    hariTerpilih: Set<String>,
+    onToggleHari: (String) -> Unit,
     modifier: Modifier = Modifier,
     pesanError: String? = null
 ) {
@@ -1057,8 +997,8 @@ fun PilihanHari(
                 baris.forEach { hari ->
                     ChipFilter(
                         teks = hari,
-                        terpilih = hari == hariTerpilih,
-                        onClick = { onPilihHari(hari) },
+                        terpilih = hari in hariTerpilih,
+                        onClick = { onToggleHari(hari) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -1089,11 +1029,11 @@ fun NavigasiBawah(
     Column(modifier = modifier.fillMaxWidth()) {
         HorizontalDivider(
             thickness = dimensionResource(R.dimen.border_width),
-            color = WarnaMakanYuk.glassBorder
+            color = MaterialTheme.colorScheme.outlineVariant
         )
         NavigationBar(
             modifier = Modifier.heightIn(min = dimensionResource(R.dimen.height_bottom_nav)),
-            containerColor = WarnaMakanYuk.surfaceSolid,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface
         ) {
             NavigationBarItem(
@@ -1276,7 +1216,7 @@ fun IndikatorMuat(modifier: Modifier = Modifier) {
         CircularProgressIndicator(
             modifier = Modifier.size(dimensionResource(R.dimen.size_progress)),
             color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.outlineVariant,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             strokeWidth = dimensionResource(R.dimen.stroke_progress)
         )
     }
@@ -1293,23 +1233,17 @@ fun PesanHost(
         modifier = modifier
     ) { data ->
         Snackbar(
-            modifier = Modifier
-                .padding(dimensionResource(R.dimen.padding_medium))
-                .border(
-                    width = dimensionResource(R.dimen.border_width),
-                    color = WarnaMakanYuk.glassBorder,
-                    shape = shape
-                ),
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
             shape = shape,
-            containerColor = WarnaMakanYuk.surfaceSolid,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            containerColor = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             action = data.visuals.actionLabel?.let { labelAksi ->
                 {
                     TextButton(onClick = { data.performAction() }) {
                         Text(
                             text = labelAksi,
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.tertiary
+                            color = MaterialTheme.colorScheme.inversePrimary
                         )
                     }
                 }
@@ -1318,7 +1252,7 @@ fun PesanHost(
             Text(
                 text = data.visuals.message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.inverseOnSurface
             )
         }
     }
@@ -1344,11 +1278,11 @@ fun DialogKonfirmasi(
             .widthIn(max = dimensionResource(R.dimen.width_dialog_max))
             .border(
                 width = dimensionResource(R.dimen.border_width),
-                color = WarnaMakanYuk.glassBorder,
+                color = MaterialTheme.colorScheme.outlineVariant,
                 shape = shape
             ),
         shape = shape,
-        containerColor = WarnaMakanYuk.surfaceSolid,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         tonalElevation = dimensionResource(R.dimen.elevation_dialog),
         title = {
             Text(

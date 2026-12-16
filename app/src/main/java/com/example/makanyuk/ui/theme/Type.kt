@@ -69,13 +69,13 @@ fun rememberTipografi(): Typography {
             ),
             titleLarge = TextStyle(
                 fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Bold,
                 fontSize = titleLargeSize,
                 lineHeight = titleLargeLine
             ),
             titleMedium = TextStyle(
                 fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Bold,
                 fontSize = titleMediumSize,
                 lineHeight = titleMediumLine
             ),
