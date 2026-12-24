@@ -33,13 +33,13 @@ Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jat
 
 | Kategori | Teknologi |
 | :--- | :--- |
-| **UI** | Jetpack Compose, Material 3 (tema gelap) |
+| **UI** | Jetpack Compose, Material 3 (tema terang — Warm Culinary Daylight, font Plus Jakarta Sans) |
 | **Navigasi** | Navigation Compose |
 | **Arsitektur** | MVVM |
-| **Jaringan** | Retrofit dan OkHttp (terpasang, belum dipakai) |
-| **Serialisasi JSON** | kotlinx serialization (terpasang, belum dipakai) |
-| **Penyimpanan Token Lokal** | DataStore Preferences (direncanakan) |
-| **Autentikasi** | JWT: access token + refresh token (direncanakan) |
+| **Jaringan** | Retrofit dan OkHttp |
+| **Serialisasi JSON** | kotlinx serialization |
+| **Penyimpanan Token Lokal** | DataStore Preferences |
+| **Autentikasi** | JWT: access token + refresh token |
 | **Backend** | Express (Node.js), REST API, JSON |
 | **Database** | MySQL (Room tidak digunakan) |
 | **Notifikasi** | Firebase Cloud Messaging (direncanakan) |
@@ -58,33 +58,33 @@ Folder di dalam `app/src/main/java/com/example/makanyuk`:
 
 | Folder | Keterangan |
 | :--- | :--- |
-| `apiservice` | `KonfigurasiApi` (alamat `BASE_URL`) |
-| `modeldata` | Data class dan data contoh |
-| `repositori` | Kelas `Application` (`AplikasiMakanYuk`) dan `AppContainer` |
-| `ui/theme` | Warna, tema, dan tipografi |
-| `uicontroller` | `DestinasiNavigasi` dan `PetaNavigasi` (NavHost) |
-| `uicontroller/route` | Satu object untuk tiap rute (23 rute) |
-| `view` | Layar Compose dan komponen bersama |
-| `viewmodel` | ViewModel untuk layar daftar |
+| `apiservice` | `KonfigurasiApi` (alamat `BASE_URL`), `ApiService`, `PenyisipToken`, dan `PembaruToken` |
+| `modeldata` | Data class `@Serializable` untuk permintaan/respons API dan `ResponsApi` |
+| `repositori` | `AplikasiMakanYuk`, `AppContainer`, `HasilApi`, dan 7 repository (`Sesi`, `Auth`, `Admin`, `Anggota`, `Jadwal`, `Log`, `Saya`) |
+| `ui/theme` | Warna (Warm Culinary Daylight), tema Material 3, dan tipografi (Plus Jakarta Sans) |
+| `uicontroller` | `DestinasiNavigasi` dan `PetaNavigasi` (NavHost dan pengarah sesi) |
+| `uicontroller/route` | Satu object untuk tiap rute (23 rute beserta argumen navigasi) |
+| `view` | Layar Compose dan komponen bersama (`KomponenBersama`) |
+| `viewmodel` | Seluruh ViewModel layar (sesi, login, beranda, informasi, daftar, form), `PenyediaViewModel`, dan `Validasi` |
 
 ## 7. Status Fitur
 
 Legenda status: ⬜ belum | 🔄 dikerjakan | ✅ selesai
 
-Status fitur 2 sampai 10 menunjukkan fungsinya. Tampilan statisnya sudah tersedia, kecuali QR Harian dan Scan QR.
+Autentikasi, ringkasan beranda, seluruh CRUDS inti, reset password, informasi, dan ganti password sudah terhubung ke REST API. Layar Impor CSV dan Broadcast sudah tersedia sebagai placeholder (`"Belum tersedia"`), sedangkan QR Harian, Scan QR, dan notifikasi Firebase dijadwalkan pada Minggu 5–6.
 
 | No | Fitur | Status |
 | :---: | :--- | :---: |
-| 1 | Setup proyek, struktur MVVM, Navigation Compose, tema, dan UI/UX statis seluruh layar | ✅ |
-| 2 | Autentikasi (login satu pintu, logout, JWT access token + refresh token) | ⬜ |
-| 3 | Kelola Akun Admin (CRUDS, khusus Super Admin) | ⬜ |
-| 4 | Kelola Akun Asisten dan Instruktur (CRUDS, impor CSV, unduh template CSV, reset password) | ⬜ |
-| 5 | Kelola Jadwal Mengajar (CRUDS) | ⬜ |
-| 6 | Log Broadcast (CRUDS, cari dengan filter 1/2/3 bulan dan nama/hari) | ⬜ |
+| 1 | Setup proyek, struktur MVVM, Navigation Compose, tema Material 3 (Warm Culinary Daylight v2), dan antarmuka seluruh layar | ✅ |
+| 2 | Autentikasi (login satu pintu, logout, JWT access token + refresh token) | ✅ |
+| 3 | Kelola Akun Admin (CRUDS, khusus Super Admin) | ✅ |
+| 4 | Kelola Akun Asisten dan Instruktur (CRUDS & reset password selesai; impor CSV dan unduh template CSV belum) | 🔄 |
+| 5 | Kelola Jadwal Mengajar (CRUDS) | ✅ |
+| 6 | Log Broadcast (CRUDS, cari dengan filter 1/2/3 bulan dan nama/hari) | ✅ |
 | 7 | QR Code harian otomatis | ⬜ |
 | 8 | Scan QR dan pencatatan pengambilan otomatis | ⬜ |
 | 9 | Broadcast makan siang dan notifikasi berkala (Firebase) | ⬜ |
-| 10 | Informasi Asisten/Instruktur dan ganti password | ⬜ |
+| 10 | Informasi Asisten/Instruktur dan ganti password | ✅ |
 
 ## 8. Progress Mingguan
 
@@ -110,13 +110,29 @@ Status fitur 2 sampai 10 menunjukkan fungsinya. Tampilan statisnya sudah tersedi
 - **Layar daftar, impor CSV, dan broadcast** (`5e3ccd8`): Membuat layar Kelola Admin, Asisten, Instruktur, Jadwal, dan Log Broadcast beserta ViewModel, serta layar Impor CSV dan Broadcast.
 - **Form tambah dan ubah** (`783d73c`): Membuat seluruh form tambah dan ubah serta menyambungkan navigasinya.
 
-### Rencana Minggu 4 (14 Desember 2026 - 20 Desember 2026)
-- Menambahkan validasi form, pesan kesalahan, dan dialog konfirmasi (hapus, reset password).
-- Menambahkan `PenyediaViewModel` dan repository.
-- Menyiapkan database MySQL dan REST API.
-- Mengintegrasikan aplikasi dengan backend, termasuk login dan penyimpanan token.
-- Menguji fitur CRUDS (tambah, lihat, ubah, hapus, cari, filter).
+### Minggu 4 (14 Desember 2026 - 20 Desember 2026)
+- **Fondasi API, model data, dan repository** (`ac2afcf`): Menambahkan model `@Serializable`, `ResponsApi`, `ApiService` (26 endpoint), `HasilApi`, 7 repository, `AppContainer`, dan penyimpanan sesi DataStore Preferences.
+- **Fondasi UI bersama, validasi, dan ViewModel factory** (`7ec4a19`): Menambahkan komponen UI bersama, `Validasi.kt`, argumen route navigasi (`uname`, `hari`, `id_log`), resource `strings.xml`, `PenyediaViewModel`, serta halaman placeholder Impor CSV dan Broadcast.
+- **Autentikasi, persistensi sesi, dan pembaruan token otomatis** (`f90514a`): Mengimplementasikan login ke REST API, penyimpanan sesi di DataStore, `PenyisipToken`, `PembaruToken` (refresh JWT otomatis), `SesiViewModel` penentu layar awal, serta logout dengan dialog konfirmasi.
+- **CRUDS Admin, Asisten, Instruktur, dan reset password** (`af2c191`): Menghubungkan layar daftar dan form Admin (khusus Super Admin), Asisten, dan Instruktur ke API beserta pencarian, hapus, dan reset password.
+- **CRUDS Jadwal Mengajar dan Log Broadcast** (`eaa3fb2`): Menghubungkan layar daftar dan form Jadwal dan Log Broadcast ke API, termasuk pencarian dan filter 1/2/3 bulan.
+- **Ringkasan beranda, profil pengguna, dan ganti password** (`644afd4`): Menghubungkan ringkasan beranda Admin/Super Admin, beranda Asisten/Instruktur, layar Informasi, serta fitur ganti password ke API.
+- **Redesign UI ke Material 3 Warm Culinary Daylight v2** (`9a195c0`, `8c4dc0d`, `c57a461`): Merombak tampilan dari tema gelap ke tema terang Warm Culinary Daylight dengan tipografi Plus Jakarta Sans, pembaruan tata letak, state muat/kosong/gagal, copywriting, dan perbaikan badge peran admin.
+
+### Minggu 5 (21 Desember 2026 - 27 Desember 2026 — Sedang Berjalan)
+**Sudah dikerjakan:**
+- **Penambahan aset font Plus Jakarta Sans** (`02c3fb4`): Menyertakan berkas font `.ttf` Plus Jakarta Sans ke `app/src/main/res/font` untuk kelengkapan build.
+
+**Target selanjutnya (diprioritaskan, termasuk lanjutan pengujian dari Minggu 4):**
+- **[Prioritas 0]** Menyelesaikan verifikasi dan pengujian menyeluruh fitur berjalan (autentikasi, refresh token, CRUDS Admin/Asisten/Instruktur/Jadwal/Log, informasi, dan ganti password) bersama backend REST API.
+- **[Prioritas 1] QR Code harian otomatis:** Mengintegrasikan endpoint dan tampilan QR harian (otomatis pukul 07.00, Senin–Sabtu, berlaku 24 jam) pada sisi Admin/Super Admin.
+- **[Prioritas 1] Scan QR dan pencatatan pengambilan otomatis:** Mengintegrasikan pemindai QR di sisi Asisten/Instruktur, validasi jadwal dan jatah 1x/hari beserta pesan penolakan, serta pembaruan otomatis status pengambilan di Beranda dan Informasi.
+
+### Rencana Minggu 6 (28 Desember 2026 - 3 Januari 2027)
+- **[Prioritas 2] Impor CSV dan unduh template CSV:** Mengaktifkan unduh template, pemilihan berkas CSV, unggah ke API, dan pelaporan hasil/galat pada layar Impor CSV untuk menuntaskan fitur Kelola Asisten dan Instruktur (`🔄` → `✅`).
+- **[Prioritas 3] Broadcast makan siang dan notifikasi berkala (Firebase):** Menyiapkan Firebase Cloud Messaging, registrasi token perangkat, mengaktifkan layar Broadcast, dan memverifikasi pengingat berkala tiap 1 jam berhenti otomatis setelah pengguna scan atau QR kedaluwarsa.
+- **[Prioritas 4] Pengujian end-to-end dan finalisasi:** Menguji seluruh skenario 4 peran beserta kasus tepi (token kedaluwarsa, hari Minggu, scan ganda, koneksi terputus), memeriksa build release, dan menyelaraskan dokumentasi akhir.
 
 ## 9. Cara Menjalankan
 
-Gunakan Android Studio versi terbaru yang mendukung AGP 9.5.3, buka folder project, tunggu Gradle sync, lalu jalankan pada emulator/perangkat API 24 atau lebih tinggi. Alamat backend diatur pada konstanta `BASE_URL` di file `apiservice/KonfigurasiApi.kt` (nilai awal `10.0.2.2` untuk emulator). Saat ini aplikasi menampilkan UI statis: pilih peran di layar Login untuk melihat beranda masing-masing. Login, CRUDS, dan koneksi ke API belum diimplementasikan.
+Jalankan backend `0133_API_MakanYuk` dan database MySQL terlebih dahulu. Buka proyek ini di Android Studio terbaru yang mendukung AGP 9.5.3, tunggu Gradle sync selesai, lalu atur konstanta `BASE_URL` di `app/src/main/java/com/example/makanyuk/apiservice/KonfigurasiApi.kt` ke alamat server backend (misalnya `http://10.0.2.2:<port>/api/v1/` untuk emulator; build debug sudah mengizinkan HTTP cleartext lewat `app/src/debug/AndroidManifest.xml`, dan jangan meng-commit alamat server asli ke repositori). Jalankan aplikasi pada emulator/perangkat API 24 atau lebih tinggi, lalu login menggunakan akun yang terdaftar di backend. Fitur autentikasi, ringkasan beranda, seluruh CRUDS inti, reset password, informasi, dan ganti password sudah aktif; fitur QR harian, Scan QR, Impor CSV, dan Broadcast FCM dijadwalkan pada Minggu 5–6.
