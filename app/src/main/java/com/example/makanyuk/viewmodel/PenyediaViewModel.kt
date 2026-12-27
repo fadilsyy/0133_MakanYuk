@@ -170,6 +170,22 @@ object PenyediaViewModel {
                 konteks = container.konteks
             )
         }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            DetailAdminViewModel(
+                savedStateHandle = createSavedStateHandle(),
+                adminRepository = container.adminRepository,
+                konteks = container.konteks
+            )
+        }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            DetailJadwalViewModel(
+                savedStateHandle = createSavedStateHandle(),
+                jadwalRepository = container.jadwalRepository,
+                konteks = container.konteks
+            )
+        }
     }
 }
 

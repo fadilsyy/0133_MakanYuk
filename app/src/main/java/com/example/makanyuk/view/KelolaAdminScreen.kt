@@ -1,5 +1,6 @@
 package com.example.makanyuk.view
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -24,9 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
@@ -55,6 +52,7 @@ private enum class StatusTampilanKelolaAdmin {
 fun KelolaAdminScreen(
     onKembali: () -> Unit,
     onTambah: () -> Unit,
+    onDetail: (String) -> Unit,
     onUbah: (String) -> Unit,
     modifier: Modifier = Modifier,
     pesanSukses: String? = null,
@@ -89,6 +87,15 @@ fun KelolaAdminScreen(
 
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val modePilihAktif = uiState.idTerpilih.isNotEmpty()
+    val daftarBolehHapus = uiState.daftarAdmin.filter { it.boleh_hapus }
+    val semuaTerpilih = daftarBolehHapus.isNotEmpty() &&
+        daftarBolehHapus.all { it.uname in uiState.idTerpilih }
+
+    BackHandler(enabled = modePilihAktif) {
+        viewModel.keluarModePilih()
+    }
+
     val statusTampilan = when {
         uiState.sedangMemuat && uiState.daftarAdmin.isEmpty() -> StatusTampilanKelolaAdmin.MEMUAT
         uiState.pesanGagalMuat != null && uiState.daftarAdmin.isEmpty() -> StatusTampilanKelolaAdmin.GAGAL
@@ -100,17 +107,38 @@ fun KelolaAdminScreen(
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
-                AppBarKelola(
-                    judul = stringResource(R.string.judul_kelola_admin),
-                    onKembali = onKembali,
-                    isScrolled = listState.canScrollBackward
-                )
+                if (modePilihAktif) {
+                    AppBarModePilih(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        semuaTerpilih = semuaTerpilih,
+                        sedangMemuat = uiState.sedangMenghapus,
+                        onBatal = viewModel::keluarModePilih,
+                        onTogglePilihSemua = viewModel::togglePilihSemua
+                    )
+                } else {
+                    AppBarKelola(
+                        judul = stringResource(R.string.judul_kelola_admin),
+                        onKembali = onKembali,
+                        isScrolled = listState.canScrollBackward
+                    )
+                }
+            },
+            bottomBar = {
+                if (modePilihAktif) {
+                    BarBawahHapus(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        sedangMenghapus = uiState.sedangMenghapus,
+                        onHapus = viewModel::mintaHapusBanyak
+                    )
+                }
             },
             snackbarHost = {
                 PesanHost(hostState = snackbarHostState)
             },
             floatingActionButton = {
-                TombolTambah(onClick = onTambah)
+                if (!modePilihAktif) {
+                    TombolTambah(onClick = onTambah)
+                }
             }
         ) { innerPadding ->
             Box(
@@ -132,7 +160,7 @@ fun KelolaAdminScreen(
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
-                    PullToRefreshBox(
+                    WadahTarikSegar(
                         isRefreshing = uiState.sedangMemuat && uiState.daftarAdmin.isNotEmpty(),
                         onRefresh = viewModel::muatDaftar,
                         modifier = Modifier
@@ -208,55 +236,31 @@ fun KelolaAdminScreen(
                                             items = uiState.daftarAdmin,
                                             key = { _, admin -> admin.uname }
                                         ) { index, admin ->
+                                            val isAktif = admin.status.equals("Aktif", ignoreCase = true)
                                             BarisDaftarKelola(
                                                 nama = admin.nama_admin,
-                                                barisPendukung = "${admin.uname} • ${admin.no_tlpn}",
-                                                barisTambahan = admin.alamat,
-                                                onKlikBaris = { onUbah(admin.uname) },
+                                                barisPendukung = admin.uname,
+                                                onKlikBaris = { onDetail(admin.uname) },
                                                 onUbah = { onUbah(admin.uname) },
                                                 onResetPassword = { viewModel.mintaResetPassword(admin) },
                                                 onHapus = { viewModel.mintaHapus(admin) },
-                                                chipSamping = {
-                                                    val teksBadge = if (admin.status.equals("Aktif", ignoreCase = true)) {
-                                                        admin.peran
-                                                    } else {
-                                                        stringResource(R.string.status_nonaktif)
-                                                    }
-                                                    val warnaContainer = if (admin.status.equals("Aktif", ignoreCase = true)) {
-                                                        MaterialTheme.colorScheme.primaryContainer
-                                                    } else {
-                                                        WarnaMakanYuk.statusPendingContainer
-                                                    }
-                                                    val warnaKonten = if (admin.status.equals("Aktif", ignoreCase = true)) {
-                                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                                    } else {
-                                                        MaterialTheme.colorScheme.onTertiaryContainer
-                                                    }
-                                                    Surface(
-                                                        shape = RoundedCornerShape(
-                                                            dimensionResource(R.dimen.radius_small)
-                                                        ),
-                                                        color = warnaContainer,
-                                                        contentColor = warnaKonten
-                                                    ) {
-                                                        Text(
-                                                            text = teksBadge,
-                                                            style = MaterialTheme.typography.labelMedium,
-                                                            maxLines = 1,
-                                                            overflow = TextOverflow.Ellipsis,
-                                                            modifier = Modifier.padding(
-                                                                horizontal = dimensionResource(
-                                                                    R.dimen.padding_small
-                                                                ),
-                                                                vertical = dimensionResource(
-                                                                    R.dimen.padding_extra_small
-                                                                )
-                                                            )
+                                                chipSamping = if (!isAktif) {
+                                                    {
+                                                        ChipStatus(
+                                                            teks = stringResource(R.string.status_nonaktif),
+                                                            varian = VarianStatusChip.MENUNGGU
                                                         )
                                                     }
+                                                } else {
+                                                    null
                                                 },
                                                 index = index,
-                                                total = uiState.daftarAdmin.size
+                                                total = uiState.daftarAdmin.size,
+                                                bolehHapus = admin.boleh_hapus,
+                                                modePilihAktif = modePilihAktif,
+                                                terpilih = admin.uname in uiState.idTerpilih,
+                                                onLongClick = { viewModel.mulaiPilih(admin) },
+                                                onTogglePilih = { viewModel.togglePilih(admin) }
                                             )
                                         }
                                     }
@@ -280,6 +284,21 @@ fun KelolaAdminScreen(
             teksKonfirmasi = stringResource(R.string.aksi_hapus),
             onKonfirmasi = viewModel::konfirmasiHapus,
             onBatal = viewModel::batalHapus,
+            destruktif = true,
+            sedangMemuat = uiState.sedangMenghapus
+        )
+    }
+
+    if (uiState.konfirmasiHapusBanyak) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_hapus_judul),
+            pesan = stringResource(
+                R.string.dialog_hapus_banyak_data_pesan,
+                uiState.idTerpilih.size
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_hapus),
+            onKonfirmasi = viewModel::konfirmasiHapusBanyak,
+            onBatal = viewModel::batalHapusBanyak,
             destruktif = true,
             sedangMemuat = uiState.sedangMenghapus
         )
