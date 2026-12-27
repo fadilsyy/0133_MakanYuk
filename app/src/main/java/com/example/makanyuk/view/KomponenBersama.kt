@@ -51,6 +51,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -676,6 +677,7 @@ fun BarisDaftarKelola(
     barisTambahan: String? = null,
     barisPendukungTabular: Boolean = false,
     onDetail: (() -> Unit)? = null,
+    onAktifkan: (() -> Unit)? = null,
     onResetPassword: (() -> Unit)? = null,
     chipSamping: (@Composable () -> Unit)? = null,
     containerAvatar: Color = MaterialTheme.colorScheme.primaryContainer,
@@ -836,6 +838,28 @@ fun BarisDaftarKelola(
                                 onClick = {
                                     menuTerbuka = false
                                     onDetail()
+                                }
+                            )
+                        }
+                        if (onAktifkan != null) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(R.string.aksi_aktifkan),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.CheckCircle,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                },
+                                onClick = {
+                                    menuTerbuka = false
+                                    onAktifkan()
                                 }
                             )
                         }

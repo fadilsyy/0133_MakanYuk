@@ -218,6 +218,11 @@ interface ApiService {
         @Body request: SimpanPeriodeRequest
     ): Response<ResponsApi<PeriodeModel>>
 
+    @PUT("periode/{periode_id}/aktifkan")
+    suspend fun aktifkanPeriode(
+        @Path("periode_id") periodeId: String
+    ): Response<ResponsApi<PeriodeModel>>
+
     @DELETE("periode/{periode_id}")
     suspend fun hapusPeriode(
         @Path("periode_id") periodeId: String

@@ -14,7 +14,8 @@ data class PeriodeModel(
 @Serializable
 data class SimpanPeriodeRequest(
     val tahun_ajaran: String,
-    val semester: String
+    val semester: String,
+    val jadikan_aktif: Boolean = false
 )
 
 @Serializable

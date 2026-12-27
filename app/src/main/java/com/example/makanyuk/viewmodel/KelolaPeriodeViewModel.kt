@@ -23,7 +23,9 @@ data class KelolaPeriodeUiState(
     val sedangMemuat: Boolean = true,
     val pesanGagalMuat: String? = null,
     val targetHapus: PeriodeModel? = null,
-    val sedangMenghapus: Boolean = false
+    val sedangMenghapus: Boolean = false,
+    val targetAktifkan: PeriodeModel? = null,
+    val sedangMengaktifkan: Boolean = false
 )
 
 class KelolaPeriodeViewModel(
@@ -95,7 +97,13 @@ class KelolaPeriodeViewModel(
     fun mulaiPilih(item: PeriodeModel) {
         if (_uiState.value.sedangMenghapus) return
         if (!item.boleh_hapus) {
-            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_periode)
+            _pesan.value = konteks.getString(
+                if (item.aktif) {
+                    R.string.pesan_tidak_dapat_dihapus_periode_aktif
+                } else {
+                    R.string.pesan_tidak_dapat_dihapus_periode
+                }
+            )
             return
         }
         _uiState.update { it.copy(idTerpilih = setOf(item.periode_id)) }
@@ -104,7 +112,13 @@ class KelolaPeriodeViewModel(
     fun togglePilih(item: PeriodeModel) {
         if (_uiState.value.sedangMenghapus) return
         if (!item.boleh_hapus) {
-            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_periode)
+            _pesan.value = konteks.getString(
+                if (item.aktif) {
+                    R.string.pesan_tidak_dapat_dihapus_periode_aktif
+                } else {
+                    R.string.pesan_tidak_dapat_dihapus_periode
+                }
+            )
             return
         }
         _uiState.update { state ->
@@ -141,10 +155,64 @@ class KelolaPeriodeViewModel(
 
     fun mintaHapus(item: PeriodeModel) {
         if (!item.boleh_hapus) {
-            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_periode)
+            _pesan.value = konteks.getString(
+                if (item.aktif) {
+                    R.string.pesan_tidak_dapat_dihapus_periode_aktif
+                } else {
+                    R.string.pesan_tidak_dapat_dihapus_periode
+                }
+            )
             return
         }
         _uiState.update { it.copy(targetHapus = item) }
+    }
+
+    fun mintaAktifkan(item: PeriodeModel) {
+        if (item.aktif || _uiState.value.sedangMengaktifkan) return
+        _uiState.update { it.copy(targetAktifkan = item) }
+    }
+
+    fun batalAktifkan() {
+        if (!_uiState.value.sedangMengaktifkan) {
+            _uiState.update { it.copy(targetAktifkan = null) }
+        }
+    }
+
+    fun konfirmasiAktifkan() {
+        val target = _uiState.value.targetAktifkan ?: return
+        if (_uiState.value.sedangMengaktifkan) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMengaktifkan = true) }
+            when (val hasil = masterRepository.aktifkanPeriode(target.periode_id)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            targetAktifkan = null,
+                            sedangMengaktifkan = false,
+                            idTerpilih = emptySet()
+                        )
+                    }
+                    if (hasil.pesan.isNotBlank()) _pesan.value = hasil.pesan
+                    muatDaftar()
+                }
+
+                is HasilApi.Gagal -> {
+                    _uiState.update { it.copy(targetAktifkan = null, sedangMengaktifkan = false) }
+                    if (hasil.kode != 401) {
+                        _pesan.value = hasil.pesan.ifBlank {
+                            konteks.getString(R.string.pesan_kesalahan_umum)
+                        }
+                        if (hasil.kode == 404) muatDaftar()
+                    }
+                }
+
+                HasilApi.TidakTerhubung -> {
+                    _uiState.update { it.copy(targetAktifkan = null, sedangMengaktifkan = false) }
+                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                }
+            }
+        }
     }
 
     fun mintaHapusBanyak() {

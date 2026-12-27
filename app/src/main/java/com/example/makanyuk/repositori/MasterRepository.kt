@@ -50,6 +50,9 @@ class MasterRepository(
     ): HasilApi<PeriodeModel> =
         panggilApi(apiService, json) { it.ubahPeriode(periodeId, request) }
 
+    suspend fun aktifkanPeriode(periodeId: String): HasilApi<PeriodeModel> =
+        panggilApi(apiService, json) { it.aktifkanPeriode(periodeId) }
+
     suspend fun hapusPeriode(periodeId: String): HasilApi<Unit> =
         panggilApiTanpaData(apiService, json) { it.hapusPeriode(periodeId) }
 

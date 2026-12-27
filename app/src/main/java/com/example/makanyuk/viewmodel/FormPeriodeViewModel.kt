@@ -19,6 +19,8 @@ data class FormPeriodeUiState(
     val periodeId: String = "",
     val tahunAjaran: String = "",
     val semester: String = "",
+    val jadikanAktif: Boolean = false,
+    val sudahAktifAwal: Boolean = false,
     val kesalahanField: Map<String, String> = emptyMap(),
     val sedangMemuatAwal: Boolean = false,
     val pesanGagalMuat: String? = null,
@@ -67,6 +69,8 @@ class FormPeriodeViewModel(
                                 periodeId = item.periode_id,
                                 tahunAjaran = item.tahun_ajaran,
                                 semester = item.semester,
+                                jadikanAktif = item.aktif,
+                                sudahAktifAwal = item.aktif,
                                 sedangMemuatAwal = false,
                                 pesanGagalMuat = null
                             )
@@ -116,6 +120,11 @@ class FormPeriodeViewModel(
         }
     }
 
+    fun ubahJadikanAktif(nilai: Boolean) {
+        if (_uiState.value.sudahAktifAwal) return
+        _uiState.update { it.copy(jadikanAktif = nilai) }
+    }
+
     fun simpan() {
         val state = _uiState.value
         if (state.sedangMenyimpan || state.sedangMemuatAwal) return
@@ -131,7 +140,8 @@ class FormPeriodeViewModel(
 
         val request = SimpanPeriodeRequest(
             tahun_ajaran = state.tahunAjaran.trim(),
-            semester = state.semester.trim()
+            semester = state.semester.trim(),
+            jadikan_aktif = state.jadikanAktif
         )
 
         viewModelScope.launch {

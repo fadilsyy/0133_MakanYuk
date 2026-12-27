@@ -252,6 +252,12 @@
     <string name="aksi_batal_semua">Batal semua</string>
     <string name="aksi_lihat_detail">Lihat detail</string>
     <string name="aksi_hapus_semua_jadwal">Hapus semua jadwal</string>
+    <string name="aksi_aktifkan">Aktifkan</string>
+    <string name="label_jadikan_periode_aktif">Jadikan periode aktif</string>
+    <string name="info_periode_persiapan">Biarkan nonaktif untuk menyiapkan jadwal periode berikutnya terlebih dahulu.</string>
+    <string name="info_periode_sudah_aktif">Periode ini sedang aktif. Untuk memindahkan, aktifkan periode lain di Kelola Periode.</string>
+    <string name="dialog_aktifkan_periode_judul">Aktifkan Periode</string>
+    <string name="dialog_aktifkan_periode_pesan">Jadikan periode %1$s %2$s sebagai periode aktif? Beranda, Monitoring, QR harian, dan Scan QR akan langsung beralih ke periode ini.</string>
     <string name="cd_tutup_mode_pilih">Keluar dari mode pilih</string>
     <string name="format_terpilih">%1$d dipilih</string>
     <string name="aksi_hapus_terpilih">Hapus (%1$d)</string>
@@ -259,6 +265,7 @@
     <string name="pesan_tidak_dapat_dihapus_akun">Akun ini masih memiliki riwayat transaksi aktif dan tidak dapat dihapus</string>
     <string name="pesan_tidak_dapat_dihapus_matakuliah">Mata kuliah ini masih digunakan pada jadwal dan tidak dapat dihapus</string>
     <string name="pesan_tidak_dapat_dihapus_periode">Periode ini masih digunakan pada jadwal atau pengambilan dan tidak dapat dihapus</string>
+    <string name="pesan_tidak_dapat_dihapus_periode_aktif">Periode yang sedang aktif tidak dapat dihapus. Aktifkan periode lain terlebih dahulu.</string>
     <string name="dialog_hapus_matakuliah_pesan">Hapus mata kuliah %1$s (%2$s)?</string>
     <string name="dialog_hapus_periode_pesan">Hapus periode %1$s %2$s?</string>
     <string name="dialog_reset_password_judul">Reset Password</string>

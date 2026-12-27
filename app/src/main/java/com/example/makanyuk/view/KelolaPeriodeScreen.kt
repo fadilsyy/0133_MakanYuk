@@ -241,6 +241,11 @@ fun KelolaPeriodeScreen(
                                                 barisPendukung = item.periode_id,
                                                 barisPendukungTabular = true,
                                                 onKlikBaris = { onUbah(item.periode_id) },
+                                                onAktifkan = if (!item.aktif) {
+                                                    { viewModel.mintaAktifkan(item) }
+                                                } else {
+                                                    null
+                                                },
                                                 onUbah = { onUbah(item.periode_id) },
                                                 onHapus = { viewModel.mintaHapus(item) },
                                                 bolehHapus = item.boleh_hapus,
@@ -302,6 +307,21 @@ fun KelolaPeriodeScreen(
             onBatal = viewModel::batalHapus,
             destruktif = true,
             sedangMemuat = uiState.sedangMenghapus
+        )
+    }
+
+    uiState.targetAktifkan?.let { target ->
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_aktifkan_periode_judul),
+            pesan = stringResource(
+                R.string.dialog_aktifkan_periode_pesan,
+                target.semester,
+                target.tahun_ajaran
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_aktifkan),
+            onKonfirmasi = viewModel::konfirmasiAktifkan,
+            onBatal = viewModel::batalAktifkan,
+            sedangMemuat = uiState.sedangMengaktifkan
         )
     }
 }
