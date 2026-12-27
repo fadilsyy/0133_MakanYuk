@@ -128,6 +128,13 @@ object PenyediaViewModel {
                 konteks = container.konteks
             )
         }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            ScanQrViewModel(
+                qrRepository = container.qrRepository,
+                konteks = container.konteks
+            )
+        }
     }
 }
 

@@ -39,6 +39,7 @@ import com.example.makanyuk.uicontroller.route.DestinasiKelolaJadwal
 import com.example.makanyuk.uicontroller.route.DestinasiLogBroadcast
 import com.example.makanyuk.uicontroller.route.DestinasiLogin
 import com.example.makanyuk.uicontroller.route.DestinasiQrHarian
+import com.example.makanyuk.uicontroller.route.DestinasiScanQr
 import com.example.makanyuk.view.BerandaAdminScreen
 import com.example.makanyuk.view.BerandaPenggunaScreen
 import com.example.makanyuk.view.BroadcastScreen
@@ -58,6 +59,7 @@ import com.example.makanyuk.view.LatarKaca
 import com.example.makanyuk.view.LogBroadcastScreen
 import com.example.makanyuk.view.LoginScreen
 import com.example.makanyuk.view.QrHarianScreen
+import com.example.makanyuk.view.ScanQrScreen
 import com.example.makanyuk.viewmodel.PenyediaViewModel
 import com.example.makanyuk.viewmodel.SesiViewModel
 import com.example.makanyuk.viewmodel.StatusSesi
@@ -130,7 +132,11 @@ fun PetaNavigasi(
     }
 
     val pilihTabPengguna: (Int) -> Unit = { tab ->
-        val tujuan = if (tab == 0) routeBerandaAktif else DestinasiInformasi.route
+        val tujuan = when (tab) {
+            0 -> routeBerandaAktif
+            1 -> DestinasiScanQr.route
+            else -> DestinasiInformasi.route
+        }
         navController.navigate(tujuan) {
             popUpTo(routeBerandaAktif) { saveState = true }
             launchSingleTop = true
@@ -204,6 +210,14 @@ fun PetaNavigasi(
                 isInstruktur = true,
                 onLogout = logout,
                 onPilihTab = pilihTabPengguna
+            )
+        }
+
+        composable(DestinasiScanQr.route) {
+            ScanQrScreen(
+                onLogout = logout,
+                onPilihTab = pilihTabPengguna,
+                onKeBeranda = { pilihTabPengguna(0) }
             )
         }
 

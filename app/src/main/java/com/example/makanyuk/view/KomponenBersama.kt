@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.Delete
@@ -52,6 +53,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockReset
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Visibility
@@ -1578,6 +1580,7 @@ fun NavigasiBawah(
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
     val beranda = stringResource(R.string.judul_beranda)
+    val scan = stringResource(R.string.tab_scan)
     val informasi = stringResource(R.string.judul_informasi)
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -1613,7 +1616,29 @@ fun NavigasiBawah(
                 onClick = { onPilihTab(1) },
                 icon = {
                     Icon(
-                        imageVector = if (tabAktif == 1) Icons.Filled.Info else Icons.Outlined.Info,
+                        imageVector = if (tabAktif == 1) {
+                            Icons.Filled.QrCodeScanner
+                        } else {
+                            Icons.Outlined.QrCodeScanner
+                        },
+                        contentDescription = null
+                    )
+                },
+                label = {
+                    Text(
+                        text = scan,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                alwaysShowLabel = true,
+                colors = itemColors
+            )
+            NavigationBarItem(
+                selected = tabAktif == 2,
+                onClick = { onPilihTab(2) },
+                icon = {
+                    Icon(
+                        imageVector = if (tabAktif == 2) Icons.Filled.Info else Icons.Outlined.Info,
                         contentDescription = null
                     )
                 },

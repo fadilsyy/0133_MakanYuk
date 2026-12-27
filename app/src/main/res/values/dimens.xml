@@ -65,6 +65,9 @@
     <dimen name="width_skeleton_medium">164dp</dimen>
     <dimen name="size_qr_display">240dp</dimen>
     <dimen name="height_skeleton_qr">280dp</dimen>
+    <dimen name="height_scanner_box">320dp</dimen>
+    <dimen name="size_scan_frame">210dp</dimen>
+    <dimen name="border_width_scan">3dp</dimen>
 
     <!-- Ukuran teks dan tinggi baris -->
     <dimen name="text_display_small">36sp</dimen>

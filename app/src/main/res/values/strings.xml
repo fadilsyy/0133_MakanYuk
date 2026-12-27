@@ -24,6 +24,8 @@
     <string name="judul_tambah_log">Tambah Log</string>
     <string name="judul_ubah_log">Ubah Log</string>
     <string name="judul_qr_harian">QR Harian</string>
+    <string name="judul_scan_qr">Scan QR</string>
+    <string name="tab_scan">Scan</string>
 
     <!-- Login -->
     <string name="login_subjudul">Pengambilan MBG Asisten &amp; Instruktur</string>
@@ -60,6 +62,12 @@
     <string name="aksi_jadwal">Jadwal</string>
     <string name="aksi_qr_harian">QR Harian</string>
     <string name="aksi_muat_ulang">Muat ulang</string>
+    <string name="aksi_nyalakan_senter">Nyalakan Senter</string>
+    <string name="aksi_matikan_senter">Matikan Senter</string>
+    <string name="aksi_izinkan_kamera">Izinkan Kamera</string>
+    <string name="aksi_buka_pengaturan">Buka Pengaturan</string>
+    <string name="aksi_ke_beranda">Ke Beranda</string>
+    <string name="aksi_scan_lagi">Scan Lagi</string>
 
     <!-- Pencarian dan filter -->
     <string name="pencarian_admin">Cari Admin</string>
@@ -187,6 +195,8 @@
     <string name="dialog_ganti_password_pesan">Simpan perubahan password akun Anda?</string>
     <string name="dialog_logout_judul">Keluar</string>
     <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
+    <string name="dialog_scan_berhasil_judul">Pengambilan Berhasil</string>
+    <string name="dialog_scan_gagal_judul">Pemindaian Ditolak</string>
     <string name="aksi_keluar">Keluar</string>
     <string name="aksi_coba_lagi">Coba lagi</string>
 
@@ -215,4 +225,12 @@
     <string name="pesan_qr_tidak_tersedia_judul">Tidak ada QR hari ini</string>
     <string name="pesan_qr_tidak_tersedia_keterangan">QR harian dibuat otomatis pukul 07.00 WIB pada hari Senin sampai Sabtu.</string>
     <string name="pesan_qr_gagal_render">Gagal membuat gambar QR</string>
+    <string name="scan_petunjuk">Arahkan kamera ke QR Code makan siang.</string>
+    <string name="scan_memproses">Memverifikasi QR...</string>
+    <string name="pesan_izin_kamera_judul">Izin kamera diperlukan</string>
+    <string name="pesan_izin_kamera_keterangan">Izinkan akses kamera agar aplikasi dapat memindai QR Code makan siang.</string>
+    <string name="pesan_izin_kamera_ditolak_permanen">Akses kamera ditolak. Aktifkan izin kamera melalui Pengaturan aplikasi.</string>
+    <string name="pesan_kamera_gagal_judul">Kamera tidak dapat dibuka</string>
+    <string name="pesan_kamera_gagal_keterangan">Pastikan kamera perangkat tersedia dan tidak sedang dipakai aplikasi lain.</string>
+    <string name="pesan_scan_berhasil_default">Pengambilan makan siang berhasil dicatat</string>
 </resources>
