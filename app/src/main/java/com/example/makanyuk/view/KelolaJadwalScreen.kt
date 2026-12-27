@@ -51,7 +51,7 @@ private enum class StatusTampilanKelolaJadwal {
 fun KelolaJadwalScreen(
     onKembali: () -> Unit,
     onTambah: () -> Unit,
-    onUbah: (String) -> Unit,
+    onUbah: (String, String) -> Unit,
     modifier: Modifier = Modifier,
     pesanSukses: String? = null,
     onPesanSuksesDikonsumsi: () -> Unit = {},
@@ -203,18 +203,26 @@ fun KelolaJadwalScreen(
                                     ) {
                                         itemsIndexed(
                                             items = uiState.daftarJadwal,
-                                            key = { _, jadwal -> jadwal.uname }
+                                            key = { _, jadwal -> "${jadwal.uname}|${jadwal.kodeMk}" }
                                         ) { index, jadwal ->
                                             val varianJenis = if (jadwal.jenis == instrukturLabel) {
                                                 VarianStatusChip.INSTRUKTUR
                                             } else {
                                                 VarianStatusChip.ASISTEN
                                             }
+                                            val teksHari = jadwal.daftarHari.joinToString(", ")
+                                            val labelMk = when {
+                                                jadwal.namaMatakuliah.isNotBlank() && jadwal.kodeMk.isNotBlank() ->
+                                                    "${jadwal.namaMatakuliah} (${jadwal.kodeMk})"
+                                                jadwal.kodeMk.isNotBlank() -> jadwal.kodeMk
+                                                else -> ""
+                                            }
                                             BarisDaftarKelola(
                                                 nama = jadwal.nama,
-                                                barisPendukung = jadwal.daftarHari.joinToString(", "),
-                                                onKlikBaris = { onUbah(jadwal.uname) },
-                                                onUbah = { onUbah(jadwal.uname) },
+                                                barisPendukung = labelMk.ifBlank { teksHari },
+                                                barisTambahan = if (labelMk.isNotBlank()) teksHari else null,
+                                                onKlikBaris = { onUbah(jadwal.uname, jadwal.kodeMk) },
+                                                onUbah = { onUbah(jadwal.uname, jadwal.kodeMk) },
                                                 onHapus = { viewModel.mintaHapus(jadwal) },
                                                 chipSamping = {
                                                     ChipStatus(
@@ -244,6 +252,7 @@ fun KelolaJadwalScreen(
             pesan = stringResource(
                 R.string.dialog_hapus_jadwal_pesan,
                 target.nama,
+                target.namaMatakuliah.ifBlank { target.kodeMk },
                 target.daftarHari.joinToString(", ")
             ),
             teksKonfirmasi = stringResource(R.string.aksi_hapus),

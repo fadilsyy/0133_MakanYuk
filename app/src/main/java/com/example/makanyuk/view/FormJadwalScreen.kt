@@ -105,13 +105,13 @@ fun FormJadwalScreen(
         return
     }
 
-    val adaAnggota = isUbah || uiState.daftarOpsi.isNotEmpty()
+    val siapSimpan = isUbah || (uiState.daftarOpsi.isNotEmpty() && uiState.daftarMatakuliah.isNotEmpty())
 
     KerangkaForm(
         judul = judul,
         onKembali = onKembali,
         onSimpan = viewModel::simpan,
-        simpanAktif = !uiState.sedangMenyimpan && adaAnggota,
+        simpanAktif = !uiState.sedangMenyimpan && siapSimpan,
         sedangMemuat = uiState.sedangMenyimpan,
         snackbarHostState = snackbarHostState
     ) {
@@ -123,6 +123,10 @@ fun FormJadwalScreen(
             KolomBacaSaja(
                 nilai = uiState.jenisBacaSaja,
                 label = stringResource(R.string.label_jenis)
+            )
+            KolomBacaSaja(
+                nilai = uiState.matakuliahBacaSaja,
+                label = stringResource(R.string.label_matakuliah)
             )
         } else {
             DropdownPilihan(
@@ -148,6 +152,34 @@ fun FormJadwalScreen(
                     )
                     Text(
                         text = stringResource(R.string.pesan_belum_ada_anggota),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            DropdownPilihan(
+                label = stringResource(R.string.label_matakuliah),
+                pilihan = uiState.daftarMatakuliah.map { it.label },
+                terpilih = uiState.labelMkTerpilih,
+                onPilih = viewModel::pilihMatakuliah,
+                enabled = !uiState.sedangMenyimpan && uiState.daftarMatakuliah.isNotEmpty(),
+                pesanError = uiState.kesalahanField["kode_mk"]
+            )
+            if (uiState.daftarMatakuliah.isEmpty()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(
+                        dimensionResource(R.dimen.padding_extra_small)
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
+                    )
+                    Text(
+                        text = stringResource(R.string.pesan_belum_ada_matakuliah),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -7,6 +7,7 @@ import com.example.makanyuk.modeldata.InstrukturModel
 import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.LogBroadcastModel
 import com.example.makanyuk.modeldata.LoginRequest
+import com.example.makanyuk.modeldata.MatakuliahModel
 import com.example.makanyuk.modeldata.RefreshRequest
 import com.example.makanyuk.modeldata.RefreshResponse
 import com.example.makanyuk.modeldata.ResetPasswordRequest
@@ -125,6 +126,9 @@ interface ApiService {
         @Body request: ResetPasswordRequest
     ): Response<ResponsApi<JsonElement>>
 
+    @GET("matakuliah")
+    suspend fun ambilDaftarMatakuliah(): Response<ResponsApi<List<MatakuliahModel>>>
+
     @GET("jadwal")
     suspend fun ambilDaftarJadwal(
         @Query("q") q: String? = null
@@ -145,7 +149,8 @@ interface ApiService {
     @DELETE("jadwal/{uname}/{hari}")
     suspend fun hapusJadwal(
         @Path("uname") uname: String,
-        @Path("hari") hari: String
+        @Path("hari") hari: String,
+        @Query("kode_mk") kodeMk: String? = null
     ): Response<ResponsApi<JsonElement>>
 
     @GET("log")

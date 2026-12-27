@@ -273,8 +273,8 @@ fun PetaNavigasi(
             KelolaJadwalScreen(
                 onKembali = kembali,
                 onTambah = { navController.navigate(DestinasiFormTambahJadwal.route) },
-                onUbah = { uname ->
-                    navController.navigate(DestinasiFormUbahJadwal.buatRoute(uname))
+                onUbah = { uname, kodeMk ->
+                    navController.navigate(DestinasiFormUbahJadwal.buatRoute(uname, kodeMk))
                 },
                 pesanSukses = pesanSukses,
                 onPesanSuksesDikonsumsi = {
@@ -383,7 +383,8 @@ fun PetaNavigasi(
         composable(
             route = DestinasiFormUbahJadwal.routeDenganArgumen,
             arguments = listOf(
-                navArgument(DestinasiFormUbahJadwal.ARG_UNAME) { type = NavType.StringType }
+                navArgument(DestinasiFormUbahJadwal.ARG_UNAME) { type = NavType.StringType },
+                navArgument(DestinasiFormUbahJadwal.ARG_KODE_MK) { type = NavType.StringType }
             )
         ) {
             FormJadwalScreen(

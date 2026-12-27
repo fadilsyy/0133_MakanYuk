@@ -6,5 +6,6 @@ import kotlinx.serialization.Serializable
 data class InstrukturModel(
     val uname: String,
     val nama: String,
-    val id_tele: String
+    val id_tele: String,
+    val status: String = "Aktif"
 )

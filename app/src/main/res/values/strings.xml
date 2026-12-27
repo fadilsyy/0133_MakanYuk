@@ -101,11 +101,13 @@
     <string name="label_penerima">Penerima</string>
     <string name="label_waktu_kirim">Waktu kirim</string>
     <string name="label_keterangan">Keterangan</string>
+    <string name="label_matakuliah">Mata kuliah</string>
     <string name="info_peran_otomatis_admin">Peran akun otomatis Admin</string>
 
     <!-- Status -->
     <string name="status_ya">Ya</string>
     <string name="status_tidak">Tidak</string>
+    <string name="status_nonaktif">Nonaktif</string>
     <string name="status_belum_mengambil">Belum ambil makan siang</string>
     <string name="status_sudah_mengambil">Sudah ambil makan siang</string>
     <string name="status_tidak_ada_jadwal">Tidak ada jadwal hari ini</string>
@@ -130,7 +132,9 @@
 
     <!-- Validasi -->
     <string name="validasi_uname_wajib">Uname wajib diisi</string>
+    <string name="validasi_uname_min">Uname minimal 3 karakter</string>
     <string name="validasi_uname_maks">Uname maksimal 15 karakter</string>
+    <string name="validasi_uname_format">Uname hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung tanpa -- atau ..</string>
     <string name="validasi_password_wajib">Password wajib diisi</string>
     <string name="validasi_password_min">Password minimal 8 karakter</string>
     <string name="validasi_password_maks">Password maksimal 72 karakter</string>
@@ -139,24 +143,35 @@
     <string name="validasi_password_baru_min">Password baru minimal 8 karakter</string>
     <string name="validasi_password_baru_maks">Password baru maksimal 72 karakter</string>
     <string name="validasi_nama_wajib">Nama wajib diisi</string>
+    <string name="validasi_nama_min">Nama minimal 2 karakter</string>
     <string name="validasi_nama_maks">Nama maksimal 50 karakter</string>
+    <string name="validasi_nama_format">Nama harus diawali huruf dan hanya boleh memuat huruf, angka, spasi, titik, koma, atau tanda hubung tanpa --</string>
     <string name="validasi_no_tlpn_wajib">No. telepon wajib diisi</string>
+    <string name="validasi_no_tlpn_min">No. telepon minimal 10 karakter</string>
     <string name="validasi_no_tlpn_maks">No. telepon maksimal 15 karakter</string>
+    <string name="validasi_no_tlpn_format">No. telepon harus diawali +62, 62, atau 0 diikuti 8 sampai 14 digit angka</string>
     <string name="validasi_alamat_wajib">Alamat wajib diisi</string>
+    <string name="validasi_alamat_min">Alamat minimal 5 karakter</string>
     <string name="validasi_alamat_maks">Alamat maksimal 255 karakter</string>
+    <string name="validasi_alamat_format">Alamat memuat karakter yang tidak diizinkan</string>
     <string name="validasi_id_tele_wajib">ID Telegram wajib diisi</string>
+    <string name="validasi_id_tele_min">ID Telegram minimal 5 karakter</string>
     <string name="validasi_id_tele_maks">ID Telegram maksimal 20 karakter</string>
+    <string name="validasi_id_tele_format">ID Telegram harus berupa 5-20 digit angka atau username Telegram valid</string>
+    <string name="validasi_kode_mk_wajib">Mata kuliah wajib dipilih</string>
     <string name="validasi_hari_wajib">Hari wajib diisi</string>
     <string name="validasi_waktu_kirim_wajib">Waktu kirim wajib diisi</string>
     <string name="validasi_waktu_kirim_format">Waktu kirim harus berformat YYYY-MM-DD HH:mm:ss dengan tanggal valid</string>
+    <string name="validasi_waktu_kirim_rentang">Waktu kirim harus berada antara tahun 2024 sampai 2100</string>
     <string name="validasi_keterangan_maks">Keterangan maksimal 255 karakter</string>
+    <string name="validasi_keterangan_format">Keterangan memuat karakter atau awalan yang tidak diizinkan</string>
 
     <!-- Dialog dan aksi tambahan -->
     <string name="dialog_hapus_judul">Hapus Data</string>
     <string name="dialog_hapus_admin_pesan">Hapus admin %1$s (%2$s)?</string>
     <string name="dialog_hapus_asisten_pesan">Hapus asisten %1$s (%2$s)?</string>
     <string name="dialog_hapus_instruktur_pesan">Hapus instruktur %1$s (%2$s)?</string>
-    <string name="dialog_hapus_jadwal_pesan">Hapus jadwal %1$s pada hari %2$s?</string>
+    <string name="dialog_hapus_jadwal_pesan">Hapus jadwal %1$s (%2$s) pada hari %3$s?</string>
     <string name="dialog_hapus_log_pesan">Hapus log untuk %1$s (%2$s)?</string>
     <string name="dialog_reset_password_judul">Reset Password</string>
     <string name="dialog_reset_password_pesan">Masukkan password baru untuk %1$s (%2$s).</string>
@@ -175,6 +190,7 @@
     <string name="pesan_kesalahan_umum">Terjadi kesalahan, silakan coba lagi</string>
     <string name="pesan_data_tidak_ditemukan">Data tidak ditemukan</string>
     <string name="pesan_belum_ada_anggota">Belum ada data Asisten atau Instruktur</string>
+    <string name="pesan_belum_ada_matakuliah">Belum ada data mata kuliah</string>
     <string name="pesan_gagal_memuat_judul">Gagal memuat data</string>
     <string name="pesan_kosong_admin_judul">Belum ada data Admin</string>
     <string name="pesan_kosong_admin_keterangan">Tambahkan Admin baru dengan tombol Tambah.</string>

@@ -20,10 +20,20 @@ data class OpsiAnggota(
     val label: String
 )
 
+data class OpsiMatakuliah(
+    val kodeMk: String,
+    val label: String
+)
+
 data class FormJadwalUiState(
     val daftarOpsi: List<OpsiAnggota> = emptyList(),
+    val daftarMatakuliah: List<OpsiMatakuliah> = emptyList(),
     val unameTerpilih: String = "",
     val labelTerpilih: String = "",
+    val kodeMkTerpilih: String = "",
+    val labelMkTerpilih: String = "",
+    val kodeMkLama: String = "",
+    val matakuliahBacaSaja: String = "",
     val namaBacaSaja: String = "",
     val jenisBacaSaja: String = "",
     val hariLama: Set<String> = emptySet(),
@@ -44,9 +54,10 @@ class FormJadwalViewModel(
     private val urutanHari = listOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu")
 
     private val unameArg: String? = savedStateHandle[DestinasiFormUbahJadwal.ARG_UNAME]
-    val isUbah: Boolean = !unameArg.isNullOrBlank()
+    private val kodeMkArg: String? = savedStateHandle[DestinasiFormUbahJadwal.ARG_KODE_MK]
+    val isUbah: Boolean = !unameArg.isNullOrBlank() && !kodeMkArg.isNullOrBlank()
 
-    private val hariSudahTersimpanTambah = mutableSetOf<Pair<String, String>>()
+    private val hariSudahTersimpanTambah = mutableSetOf<Triple<String, String, String>>()
 
     private val _uiState = MutableStateFlow(FormJadwalUiState())
     val uiState: StateFlow<FormJadwalUiState> = _uiState.asStateFlow()
@@ -72,53 +83,73 @@ class FormJadwalViewModel(
             if (isUbah) {
                 muatDataUbah()
             } else {
-                muatPilihanAnggota()
+                muatPilihanAwal()
             }
         }
     }
 
-    private suspend fun muatPilihanAnggota() {
+    private suspend fun muatPilihanAwal() {
         val hasilAsisten = anggotaRepository.ambilDaftarAsisten()
         val hasilInstruktur = anggotaRepository.ambilDaftarInstruktur()
+        val hasilMk = jadwalRepository.ambilDaftarMatakuliah()
 
         when {
-            hasilAsisten is HasilApi.Sukses && hasilInstruktur is HasilApi.Sukses -> {
+            hasilAsisten is HasilApi.Sukses &&
+                hasilInstruktur is HasilApi.Sukses &&
+                hasilMk is HasilApi.Sukses -> {
                 val opsi = buildList {
-                    hasilAsisten.data.forEach { item ->
-                        add(
-                            OpsiAnggota(
-                                uname = item.uname,
-                                label = konteks.getString(
-                                    R.string.label_format_opsi_anggota,
-                                    item.nama,
-                                    item.uname
+                    hasilAsisten.data
+                        .filter { it.status.equals("Aktif", ignoreCase = true) }
+                        .forEach { item ->
+                            add(
+                                OpsiAnggota(
+                                    uname = item.uname,
+                                    label = konteks.getString(
+                                        R.string.label_format_opsi_anggota,
+                                        item.nama,
+                                        item.uname
+                                    )
                                 )
                             )
-                        )
-                    }
-                    hasilInstruktur.data.forEach { item ->
-                        add(
-                            OpsiAnggota(
-                                uname = item.uname,
-                                label = konteks.getString(
-                                    R.string.label_format_opsi_anggota,
-                                    item.nama,
-                                    item.uname
+                        }
+                    hasilInstruktur.data
+                        .filter { it.status.equals("Aktif", ignoreCase = true) }
+                        .forEach { item ->
+                            add(
+                                OpsiAnggota(
+                                    uname = item.uname,
+                                    label = konteks.getString(
+                                        R.string.label_format_opsi_anggota,
+                                        item.nama,
+                                        item.uname
+                                    )
                                 )
                             )
+                        }
+                }
+                val opsiMk = hasilMk.data.map { mk ->
+                    OpsiMatakuliah(
+                        kodeMk = mk.kode_mk,
+                        label = konteks.getString(
+                            R.string.label_format_opsi_anggota,
+                            mk.nama_matakuliah,
+                            mk.kode_mk
                         )
-                    }
+                    )
                 }
                 _uiState.update {
                     it.copy(
                         daftarOpsi = opsi,
+                        daftarMatakuliah = opsiMk,
                         sedangMemuatAwal = false,
                         pesanGagalMuat = null
                     )
                 }
             }
 
-            hasilAsisten is HasilApi.TidakTerhubung || hasilInstruktur is HasilApi.TidakTerhubung -> {
+            hasilAsisten is HasilApi.TidakTerhubung ||
+                hasilInstruktur is HasilApi.TidakTerhubung ||
+                hasilMk is HasilApi.TidakTerhubung -> {
                 _uiState.update {
                     it.copy(
                         sedangMemuatAwal = false,
@@ -128,7 +159,9 @@ class FormJadwalViewModel(
             }
 
             else -> {
-                val gagal = (hasilAsisten as? HasilApi.Gagal) ?: (hasilInstruktur as? HasilApi.Gagal)
+                val gagal = (hasilAsisten as? HasilApi.Gagal)
+                    ?: (hasilInstruktur as? HasilApi.Gagal)
+                    ?: (hasilMk as? HasilApi.Gagal)
                 val pesanError = if (gagal?.kode == 401) {
                     null
                 } else {
@@ -144,15 +177,30 @@ class FormJadwalViewModel(
 
     private suspend fun muatDataUbah() {
         val targetUname = unameArg ?: return
+        val targetKodeMk = kodeMkArg ?: return
         when (val hasil = jadwalRepository.ambilDaftar()) {
             is HasilApi.Sukses -> {
-                val baris = hasil.data.filter { it.uname.equals(targetUname, ignoreCase = true) }
+                val baris = hasil.data.filter {
+                    it.uname.equals(targetUname, ignoreCase = true) &&
+                        it.kode_mk.equals(targetKodeMk, ignoreCase = true)
+                }
                 if (baris.isNotEmpty()) {
                     val contoh = baris.first()
                     val hariAwal = baris.map { it.hari }.toSet()
+                    val labelMk = if (contoh.nama_matakuliah.isNotBlank()) {
+                        konteks.getString(
+                            R.string.label_format_opsi_anggota,
+                            contoh.nama_matakuliah,
+                            contoh.kode_mk
+                        )
+                    } else {
+                        contoh.kode_mk
+                    }
                     _uiState.update {
                         it.copy(
                             unameTerpilih = contoh.uname,
+                            kodeMkLama = contoh.kode_mk,
+                            matakuliahBacaSaja = labelMk,
                             namaBacaSaja = contoh.nama,
                             jenisBacaSaja = contoh.jenis,
                             hariLama = hariAwal,
@@ -204,6 +252,17 @@ class FormJadwalViewModel(
         }
     }
 
+    fun pilihMatakuliah(label: String) {
+        val opsi = _uiState.value.daftarMatakuliah.find { it.label == label } ?: return
+        _uiState.update {
+            it.copy(
+                kodeMkTerpilih = opsi.kodeMk,
+                labelMkTerpilih = opsi.label,
+                kesalahanField = it.kesalahanField - "kode_mk"
+            )
+        }
+    }
+
     fun toggleHari(hari: String) {
         _uiState.update { state ->
             val baru = if (hari in state.hariTerpilih) {
@@ -221,11 +280,12 @@ class FormJadwalViewModel(
     fun simpan() {
         val state = _uiState.value
         if (state.sedangMenyimpan || state.sedangMemuatAwal) return
-        if (!isUbah && state.daftarOpsi.isEmpty()) return
+        if (!isUbah && (state.daftarOpsi.isEmpty() || state.daftarMatakuliah.isEmpty())) return
 
         val errorLokal = buildMap {
             if (!isUbah) {
                 Validasi.pilihanAnggota(state.unameTerpilih, konteks)?.let { put("uname", it) }
+                Validasi.pilihanMatakuliah(state.kodeMkTerpilih, konteks)?.let { put("kode_mk", it) }
             }
             Validasi.daftarHari(state.hariTerpilih, konteks)?.let { put("hari", it) }
         }
@@ -246,14 +306,16 @@ class FormJadwalViewModel(
 
     private suspend fun simpanTambah(state: FormJadwalUiState) {
         val uname = state.unameTerpilih.trim()
+        val kodeMk = state.kodeMkTerpilih.trim()
         val daftarHari = urutanHari.filter { it in state.hariTerpilih }
         var pesanTerakhir = ""
 
         for (hari in daftarHari) {
-            if ((uname to hari) in hariSudahTersimpanTambah) continue
-            when (val hasil = jadwalRepository.tambah(uname = uname, hari = hari)) {
+            val kunci = Triple(uname, kodeMk, hari)
+            if (kunci in hariSudahTersimpanTambah) continue
+            when (val hasil = jadwalRepository.tambah(uname = uname, hari = hari, kodeMk = kodeMk)) {
                 is HasilApi.Sukses -> {
-                    hariSudahTersimpanTambah.add(uname to hari)
+                    hariSudahTersimpanTambah.add(kunci)
                     if (hasil.pesan.isNotBlank()) pesanTerakhir = hasil.pesan
                 }
 
@@ -274,6 +336,7 @@ class FormJadwalViewModel(
     }
 
     private suspend fun simpanUbah(state: FormJadwalUiState) {
+        val kodeMk = state.kodeMkLama
         val hariDitambah = urutanHari.filter { it in (state.hariTerpilih - state.hariLama) }
         val hariDihapus = urutanHari.filter { it in (state.hariLama - state.hariTerpilih) }
 
@@ -285,7 +348,14 @@ class FormJadwalViewModel(
         if (hariDitambah.size == 1 && hariDihapus.size == 1) {
             val hariLama = hariDihapus.first()
             val hariBaru = hariDitambah.first()
-            when (val hasil = jadwalRepository.ubah(state.unameTerpilih, hariLama, hariBaru)) {
+            when (
+                val hasil = jadwalRepository.ubah(
+                    uname = state.unameTerpilih,
+                    hariLama = hariLama,
+                    hariBaru = hariBaru,
+                    kodeMk = kodeMk
+                )
+            ) {
                 is HasilApi.Sukses -> {
                     _uiState.update {
                         it.copy(sedangMenyimpan = false, pesanBerhasil = hasil.pesan)
@@ -304,7 +374,7 @@ class FormJadwalViewModel(
 
         var pesanTerakhir = ""
         for (hari in hariDitambah) {
-            when (val hasil = jadwalRepository.tambah(state.unameTerpilih, hari)) {
+            when (val hasil = jadwalRepository.tambah(state.unameTerpilih, hari, kodeMk)) {
                 is HasilApi.Sukses -> {
                     if (hasil.pesan.isNotBlank()) pesanTerakhir = hasil.pesan
                     _uiState.update { it.copy(hariLama = it.hariLama + hari) }
@@ -324,7 +394,7 @@ class FormJadwalViewModel(
         }
 
         for (hari in hariDihapus) {
-            when (val hasil = jadwalRepository.hapus(state.unameTerpilih, hari)) {
+            when (val hasil = jadwalRepository.hapus(state.unameTerpilih, hari, kodeMk)) {
                 is HasilApi.Sukses -> {
                     if (hasil.pesan.isNotBlank()) pesanTerakhir = hasil.pesan
                     _uiState.update { it.copy(hariLama = it.hariLama - hari) }
@@ -364,7 +434,7 @@ class FormJadwalViewModel(
         }
 
         if ((hasil.kode == 400 || hasil.kode == 409) && hasil.kesalahan.isNotEmpty()) {
-            val fieldSah = if (isUbah) setOf("hari") else setOf("uname", "hari")
+            val fieldSah = if (isUbah) setOf("hari", "kode_mk") else setOf("uname", "kode_mk", "hari")
             val errorKolom = hasil.kesalahan.filterKeys { it in fieldSah }
             val errorLain = hasil.kesalahan.filterKeys { it !in fieldSah }.values
             _uiState.update {

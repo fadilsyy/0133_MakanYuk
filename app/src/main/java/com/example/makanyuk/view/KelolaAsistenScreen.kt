@@ -229,6 +229,16 @@ fun KelolaAsistenScreen(
                                                 onUbah = { onUbah(asisten.uname) },
                                                 onResetPassword = { viewModel.mintaResetPassword(asisten) },
                                                 onHapus = { viewModel.mintaHapus(asisten) },
+                                                chipSamping = if (!asisten.status.equals("Aktif", ignoreCase = true)) {
+                                                    {
+                                                        ChipStatus(
+                                                            teks = stringResource(R.string.status_nonaktif),
+                                                            varian = VarianStatusChip.MENUNGGU
+                                                        )
+                                                    }
+                                                } else {
+                                                    null
+                                                },
                                                 index = index,
                                                 total = uiState.daftarAsisten.size
                                             )

@@ -229,6 +229,16 @@ fun KelolaInstrukturScreen(
                                                 onUbah = { onUbah(instruktur.uname) },
                                                 onResetPassword = { viewModel.mintaResetPassword(instruktur) },
                                                 onHapus = { viewModel.mintaHapus(instruktur) },
+                                                chipSamping = if (!instruktur.status.equals("Aktif", ignoreCase = true)) {
+                                                    {
+                                                        ChipStatus(
+                                                            teks = stringResource(R.string.status_nonaktif),
+                                                            varian = VarianStatusChip.MENUNGGU
+                                                        )
+                                                    }
+                                                } else {
+                                                    null
+                                                },
                                                 containerAvatar = MaterialTheme.colorScheme.secondaryContainer,
                                                 contentAvatar = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 index = index,

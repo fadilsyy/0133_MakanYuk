@@ -81,30 +81,34 @@ class FormLogViewModel(
         when {
             hasilAsisten is HasilApi.Sukses && hasilInstruktur is HasilApi.Sukses -> {
                 val opsi = buildList {
-                    hasilAsisten.data.forEach { item ->
-                        add(
-                            OpsiAnggota(
-                                uname = item.uname,
-                                label = konteks.getString(
-                                    R.string.label_format_opsi_anggota,
-                                    item.nama,
-                                    item.uname
+                    hasilAsisten.data
+                        .filter { it.status.equals("Aktif", ignoreCase = true) }
+                        .forEach { item ->
+                            add(
+                                OpsiAnggota(
+                                    uname = item.uname,
+                                    label = konteks.getString(
+                                        R.string.label_format_opsi_anggota,
+                                        item.nama,
+                                        item.uname
+                                    )
                                 )
                             )
-                        )
-                    }
-                    hasilInstruktur.data.forEach { item ->
-                        add(
-                            OpsiAnggota(
-                                uname = item.uname,
-                                label = konteks.getString(
-                                    R.string.label_format_opsi_anggota,
-                                    item.nama,
-                                    item.uname
+                        }
+                    hasilInstruktur.data
+                        .filter { it.status.equals("Aktif", ignoreCase = true) }
+                        .forEach { item ->
+                            add(
+                                OpsiAnggota(
+                                    uname = item.uname,
+                                    label = konteks.getString(
+                                        R.string.label_format_opsi_anggota,
+                                        item.nama,
+                                        item.uname
+                                    )
                                 )
                             )
-                        )
-                    }
+                        }
                 }
                 _uiState.update {
                     it.copy(

@@ -19,6 +19,8 @@ data class JadwalPenggunaItem(
     val uname: String,
     val nama: String,
     val jenis: String,
+    val kodeMk: String,
+    val namaMatakuliah: String,
     val daftarHari: List<String>
 )
 
@@ -117,7 +119,7 @@ class KelolaJadwalViewModel(
             var pesan404Terakhir = ""
 
             for (hari in target.daftarHari) {
-                when (val hasil = jadwalRepository.hapus(target.uname, hari)) {
+                when (val hasil = jadwalRepository.hapus(target.uname, hari, target.kodeMk)) {
                     is HasilApi.Sukses -> {
                         if (hasil.pesan.isNotBlank()) pesanTerakhir = hasil.pesan
                     }
@@ -162,7 +164,7 @@ class KelolaJadwalViewModel(
     }
 
     private fun kelompokkanJadwal(daftar: List<JadwalModel>): List<JadwalPenggunaItem> =
-        daftar.groupBy { it.uname }
+        daftar.groupBy { it.uname to it.kode_mk }
             .values
             .map { baris ->
                 val contoh = baris.first()
@@ -176,8 +178,10 @@ class KelolaJadwalViewModel(
                     uname = contoh.uname,
                     nama = contoh.nama,
                     jenis = contoh.jenis,
+                    kodeMk = contoh.kode_mk,
+                    namaMatakuliah = contoh.nama_matakuliah,
                     daftarHari = daftarHariUrut
                 )
             }
-            .sortedBy { it.nama.lowercase() }
+            .sortedWith(compareBy({ it.nama.lowercase() }, { it.namaMatakuliah.lowercase() }))
 }
