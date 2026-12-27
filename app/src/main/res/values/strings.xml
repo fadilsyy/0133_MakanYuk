@@ -145,6 +145,8 @@
     <string name="cd_impor_csv">Impor CSV</string>
     <string name="cd_aksi_lainnya">Aksi lainnya</string>
     <string name="cd_gambar_qr_harian">QR Code makan siang harian</string>
+    <string name="cd_perbesar_qr">Perbesar QR</string>
+    <string name="cd_tutup_perbesar_qr">Tutup tampilan QR penuh</string>
 
     <!-- Validasi -->
     <string name="validasi_uname_wajib">Uname wajib diisi</string>
