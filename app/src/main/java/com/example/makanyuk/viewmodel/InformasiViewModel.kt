@@ -7,6 +7,7 @@ import com.example.makanyuk.R
 import com.example.makanyuk.modeldata.SayaModel
 import com.example.makanyuk.repositori.HasilApi
 import com.example.makanyuk.repositori.SayaRepository
+import com.example.makanyuk.repositori.SesiRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,7 @@ data class InformasiUiState(
 
 class InformasiViewModel(
     private val sayaRepository: SayaRepository,
+    private val sesiRepository: SesiRepository,
     private val konteks: Context
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(InformasiUiState())
@@ -132,6 +134,10 @@ class InformasiViewModel(
                 )
             ) {
                 is HasilApi.Sukses -> {
+                    sesiRepository.perbaruiToken(
+                        accessToken = hasil.data.access_token,
+                        refreshToken = hasil.data.refresh_token
+                    )
                     _uiState.update {
                         it.copy(
                             passwordLama = "",

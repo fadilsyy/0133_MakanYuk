@@ -214,6 +214,7 @@ fun KelolaAdminScreen(
                                                 barisTambahan = admin.alamat,
                                                 onKlikBaris = { onUbah(admin.uname) },
                                                 onUbah = { onUbah(admin.uname) },
+                                                onResetPassword = { viewModel.mintaResetPassword(admin) },
                                                 onHapus = { viewModel.mintaHapus(admin) },
                                                 chipSamping = {
                                                     val teksBadge = if (admin.status.equals("Aktif", ignoreCase = true)) {
@@ -282,5 +283,35 @@ fun KelolaAdminScreen(
             destruktif = true,
             sedangMemuat = uiState.sedangMenghapus
         )
+    }
+
+    uiState.targetReset?.let { target ->
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_reset_password_judul),
+            pesan = stringResource(
+                R.string.dialog_reset_password_pesan,
+                target.nama_admin,
+                target.uname
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_simpan),
+            onKonfirmasi = viewModel::konfirmasiResetPassword,
+            onBatal = viewModel::batalResetPassword,
+            sedangMemuat = uiState.sedangReset
+        ) {
+            KolomPassword(
+                nilai = uiState.passwordBaru,
+                onNilaiBerubah = viewModel::ubahPasswordBaru,
+                label = stringResource(R.string.label_password_baru),
+                enabled = !uiState.sedangReset,
+                pesanError = uiState.errorPasswordBaru
+            )
+            if (!uiState.errorDialogReset.isNullOrBlank()) {
+                Text(
+                    text = uiState.errorDialogReset.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WarnaMakanYuk.errorText
+                )
+            }
+        }
     }
 }

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.LockReset
 import androidx.compose.material.icons.outlined.LunchDining
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.QrCode2
@@ -38,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -46,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -96,7 +99,9 @@ fun BerandaAdminScreen(
     viewModel: BerandaAdminViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val pesan by viewModel.pesan.collectAsState()
     val scrollState = rememberScrollState()
+    val snackbarHostState = remember { SnackbarHostState() }
     var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
     val touchMin = dimensionResource(R.dimen.size_touch_min)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
@@ -104,6 +109,15 @@ fun BerandaAdminScreen(
 
     LaunchedEffect(Unit) {
         viewModel.muatRingkasan()
+    }
+
+    LaunchedEffect(pesan) {
+        val teks = pesan
+        if (!teks.isNullOrBlank()) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(teks)
+            viewModel.hapusPesan()
+        }
     }
 
     val primaryContainer = MaterialTheme.colorScheme.primaryContainer
@@ -188,6 +202,15 @@ fun BerandaAdminScreen(
                 onClick = onLogBroadcast
             )
         )
+        add(
+            ItemMenuGrupAdmin(
+                judul = stringResource(R.string.informasi_ganti_password),
+                ikon = Icons.Outlined.LockReset,
+                containerIkon = neutralContainer,
+                tintIkon = neutralContent,
+                onClick = viewModel::bukaDialogGantiPassword
+            )
+        )
     }
 
     val namaTampil = uiState.nama.ifBlank { namaAdmin }
@@ -216,6 +239,9 @@ fun BerandaAdminScreen(
                         }
                     }
                 )
+            },
+            snackbarHost = {
+                PesanHost(hostState = snackbarHostState)
             }
         ) { innerPadding ->
             PullToRefreshBox(
@@ -478,5 +504,38 @@ fun BerandaAdminScreen(
             },
             onBatal = { tampilDialogLogout = false }
         )
+    }
+
+    if (uiState.tampilDialogGantiPassword) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_ganti_password_judul),
+            pesan = stringResource(R.string.dialog_ganti_password_admin_pesan),
+            teksKonfirmasi = stringResource(R.string.aksi_simpan),
+            onKonfirmasi = viewModel::simpanGantiPassword,
+            onBatal = viewModel::tutupDialogGantiPassword,
+            sedangMemuat = uiState.sedangGantiPassword
+        ) {
+            KolomPassword(
+                nilai = uiState.passwordLama,
+                onNilaiBerubah = viewModel::ubahPasswordLama,
+                label = stringResource(R.string.label_password_lama),
+                enabled = !uiState.sedangGantiPassword,
+                pesanError = uiState.kesalahanPassword["password_lama"]
+            )
+            KolomPassword(
+                nilai = uiState.passwordBaru,
+                onNilaiBerubah = viewModel::ubahPasswordBaru,
+                label = stringResource(R.string.label_password_baru),
+                enabled = !uiState.sedangGantiPassword,
+                pesanError = uiState.kesalahanPassword["password_baru"]
+            )
+            if (!uiState.errorDialogPassword.isNullOrBlank()) {
+                Text(
+                    text = uiState.errorDialogPassword.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WarnaMakanYuk.errorText
+                )
+            }
+        }
     }
 }

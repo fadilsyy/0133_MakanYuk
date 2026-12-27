@@ -21,7 +21,12 @@ data class KelolaAdminUiState(
     val sedangMemuat: Boolean = true,
     val pesanGagalMuat: String? = null,
     val targetHapus: AdminModel? = null,
-    val sedangMenghapus: Boolean = false
+    val sedangMenghapus: Boolean = false,
+    val targetReset: AdminModel? = null,
+    val passwordBaru: String = "",
+    val errorPasswordBaru: String? = null,
+    val errorDialogReset: String? = null,
+    val sedangReset: Boolean = false
 )
 
 class KelolaAdminViewModel(
@@ -129,6 +134,107 @@ class KelolaAdminViewModel(
                 HasilApi.TidakTerhubung -> {
                     _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
                     _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                }
+            }
+        }
+    }
+
+    fun mintaResetPassword(admin: AdminModel) {
+        _uiState.update {
+            it.copy(
+                targetReset = admin,
+                passwordBaru = "",
+                errorPasswordBaru = null,
+                errorDialogReset = null,
+                sedangReset = false
+            )
+        }
+    }
+
+    fun batalResetPassword() {
+        if (!_uiState.value.sedangReset) {
+            _uiState.update {
+                it.copy(
+                    targetReset = null,
+                    passwordBaru = "",
+                    errorPasswordBaru = null,
+                    errorDialogReset = null
+                )
+            }
+        }
+    }
+
+    fun ubahPasswordBaru(nilai: String) {
+        _uiState.update {
+            it.copy(passwordBaru = nilai, errorPasswordBaru = null, errorDialogReset = null)
+        }
+    }
+
+    fun konfirmasiResetPassword() {
+        val state = _uiState.value
+        val target = state.targetReset ?: return
+        if (state.sedangReset) return
+
+        val errorLokal = Validasi.passwordBaru(state.passwordBaru, konteks)
+        if (errorLokal != null) {
+            _uiState.update { it.copy(errorPasswordBaru = errorLokal) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangReset = true, errorPasswordBaru = null, errorDialogReset = null)
+            }
+            when (val hasil = adminRepository.resetPassword(target.uname, state.passwordBaru)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            targetReset = null,
+                            passwordBaru = "",
+                            sedangReset = false
+                        )
+                    }
+                    if (hasil.pesan.isNotBlank()) _pesan.value = hasil.pesan
+                }
+
+                is HasilApi.Gagal -> {
+                    if (hasil.kode == 404) {
+                        _uiState.update {
+                            it.copy(targetReset = null, passwordBaru = "", sedangReset = false)
+                        }
+                        _pesan.value = hasil.pesan.ifBlank {
+                            konteks.getString(R.string.pesan_data_tidak_ditemukan)
+                        }
+                        muatDaftar()
+                    } else if (hasil.kode == 401) {
+                        _uiState.update {
+                            it.copy(targetReset = null, passwordBaru = "", sedangReset = false)
+                        }
+                    } else {
+                        val errorKolom = hasil.kesalahan["password_baru"]
+                        _uiState.update {
+                            it.copy(
+                                sedangReset = false,
+                                errorPasswordBaru = errorKolom,
+                                errorDialogReset = if (errorKolom == null) {
+                                    hasil.pesan.ifBlank {
+                                        konteks.getString(R.string.pesan_kesalahan_umum)
+                                    }
+                                } else {
+                                    null
+                                }
+                            )
+                        }
+                    }
+                }
+
+                HasilApi.TidakTerhubung -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangReset = false,
+                            errorDialogReset = konteks.getString(R.string.pesan_tidak_terhubung)
+                        )
+                    }
                 }
             }
         }

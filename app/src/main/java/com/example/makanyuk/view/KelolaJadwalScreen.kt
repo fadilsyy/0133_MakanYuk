@@ -256,10 +256,17 @@ fun KelolaJadwalScreen(
                                                 },
                                                 onHapus = { viewModel.mintaHapus(jadwal) },
                                                 chipSamping = {
-                                                    ChipStatus(
-                                                        teks = jadwal.jenis,
-                                                        varian = varianJenis
-                                                    )
+                                                    if (!jadwal.status.equals("Aktif", ignoreCase = true)) {
+                                                        ChipStatus(
+                                                            teks = stringResource(R.string.status_nonaktif),
+                                                            varian = VarianStatusChip.MENUNGGU
+                                                        )
+                                                    } else {
+                                                        ChipStatus(
+                                                            teks = jadwal.jenis,
+                                                            varian = varianJenis
+                                                        )
+                                                    }
                                                 },
                                                 containerAvatar = MaterialTheme.colorScheme.secondaryContainer,
                                                 contentAvatar = MaterialTheme.colorScheme.onSecondaryContainer,
