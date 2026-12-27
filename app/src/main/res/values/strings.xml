@@ -233,6 +233,10 @@
     <string name="dialog_hapus_instruktur_pesan">Hapus instruktur %1$s (%2$s)?</string>
     <string name="dialog_hapus_jadwal_pesan">Hapus jadwal %1$s (%2$s) pada hari %3$s?</string>
     <string name="dialog_hapus_log_pesan">Hapus log untuk %1$s (%2$s)?</string>
+    <string name="dialog_hapus_banyak_log_pesan">Hapus %1$d log broadcast terpilih? Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="aksi_pilih_semua">Pilih semua (%1$d)</string>
+    <string name="format_terpilih">%1$d dipilih</string>
+    <string name="aksi_hapus_terpilih">Hapus (%1$d)</string>
     <string name="dialog_hapus_matakuliah_pesan">Hapus mata kuliah %1$s (%2$s)?</string>
     <string name="dialog_hapus_periode_pesan">Hapus periode %1$s %2$s?</string>
     <string name="dialog_reset_password_judul">Reset Password</string>

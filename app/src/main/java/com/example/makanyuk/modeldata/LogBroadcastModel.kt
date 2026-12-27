@@ -11,3 +11,8 @@ data class LogBroadcastModel(
     val keterangan: String? = null,
     val boleh_hapus: Boolean = false
 )
+
+@Serializable
+data class HapusBanyakLogRequest(
+    val id_log: List<Int>
+)

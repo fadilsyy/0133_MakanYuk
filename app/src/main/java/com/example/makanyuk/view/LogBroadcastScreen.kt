@@ -6,27 +6,35 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -43,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,6 +102,10 @@ fun LogBroadcastScreen(
         FilterLogBroadcast.DUA_BELAS_BULAN to stringResource(R.string.filter_12_bulan),
         FilterLogBroadcast.LEBIH_DUA_BELAS_BULAN to stringResource(R.string.filter_lebih_12_bulan)
     )
+
+    val daftarBolehHapus = uiState.daftarLog.filter { it.boleh_hapus }
+    val semuaTerpilih = daftarBolehHapus.isNotEmpty() &&
+        daftarBolehHapus.all { it.id_log in uiState.idTerpilih }
 
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
@@ -151,6 +164,79 @@ fun LogBroadcastScreen(
                                 terpilih = uiState.filterTerpilih == filter,
                                 onClick = { viewModel.pilihFilter(filter) }
                             )
+                        }
+                    }
+
+                    if (daftarBolehHapus.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = paddingExtraSmall),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_small)))
+                                    .clickable(enabled = !uiState.sedangMenghapus) {
+                                        viewModel.togglePilihSemua()
+                                    }
+                                    .heightIn(min = touchMin)
+                                    .padding(end = paddingSmall),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = semuaTerpilih,
+                                    onCheckedChange = { viewModel.togglePilihSemua() },
+                                    enabled = !uiState.sedangMenghapus
+                                )
+                                Text(
+                                    text = if (uiState.idTerpilih.isNotEmpty()) {
+                                        stringResource(
+                                            R.string.format_terpilih,
+                                            uiState.idTerpilih.size
+                                        )
+                                    } else {
+                                        stringResource(
+                                            R.string.aksi_pilih_semua,
+                                            daftarBolehHapus.size
+                                        )
+                                    },
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            if (uiState.idTerpilih.isNotEmpty()) {
+                                FilledTonalButton(
+                                    onClick = viewModel::mintaHapusBanyak,
+                                    enabled = !uiState.sedangMenghapus,
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.DeleteOutline,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(
+                                            dimensionResource(R.dimen.size_icon_small)
+                                        )
+                                    )
+                                    Spacer(modifier = Modifier.width(paddingSmall))
+                                    Text(
+                                        text = stringResource(
+                                            R.string.aksi_hapus_terpilih,
+                                            uiState.idTerpilih.size
+                                        ),
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            fontFeatureSettings = "tnum"
+                                        )
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -220,7 +306,7 @@ fun LogBroadcastScreen(
                                         state = listState,
                                         modifier = Modifier.fillMaxSize(),
                                         contentPadding = PaddingValues(
-                                            top = paddingMedium,
+                                            top = paddingSmall,
                                             bottom = paddingMedium
                                         ),
                                         verticalArrangement = Arrangement.spacedBy(paddingExtraSmall)
@@ -231,19 +317,19 @@ fun LogBroadcastScreen(
                                         ) { index, log ->
                                             val penerima = log.nama?.takeIf { it.isNotBlank() }
                                                 ?: log.uname
+                                            val terpilih = log.id_log in uiState.idTerpilih
                                             val shape = bentukItemGrup(
                                                 index = index,
                                                 total = uiState.daftarLog.size
                                             )
-                                            Surface(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                shape = shape,
-                                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                                border = BorderStroke(
-                                                    dimensionResource(R.dimen.border_width),
-                                                    MaterialTheme.colorScheme.outlineVariant
+                                            val warnaKartu = if (terpilih) {
+                                                MaterialTheme.colorScheme.errorContainer.copy(
+                                                    alpha = 0.25f
                                                 )
-                                            ) {
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceContainerLowest
+                                            }
+                                            val kontenBaris: @Composable () -> Unit = {
                                                 Row(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
@@ -253,7 +339,11 @@ fun LogBroadcastScreen(
                                                             )
                                                         )
                                                         .padding(
-                                                            start = paddingMedium,
+                                                            start = if (log.boleh_hapus) {
+                                                                paddingSmall
+                                                            } else {
+                                                                paddingMedium
+                                                            },
                                                             end = paddingSmall,
                                                             top = dimensionResource(
                                                                 R.dimen.padding_row_vertical
@@ -264,16 +354,27 @@ fun LogBroadcastScreen(
                                                         ),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(
-                                                        paddingMedium
+                                                        paddingSmall
                                                     )
                                                 ) {
+                                                    if (log.boleh_hapus) {
+                                                        Checkbox(
+                                                            checked = terpilih,
+                                                            onCheckedChange = {
+                                                                viewModel.togglePilihLog(log)
+                                                            },
+                                                            enabled = !uiState.sedangMenghapus
+                                                        )
+                                                    }
                                                     AvatarInisial(
                                                         nama = penerima,
                                                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                                                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                                                     )
                                                     Column(
-                                                        modifier = Modifier.weight(1f),
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .padding(start = paddingExtraSmall),
                                                         verticalArrangement = Arrangement.spacedBy(
                                                             paddingExtraSmall
                                                         )
@@ -306,7 +407,9 @@ fun LogBroadcastScreen(
                                                     }
                                                     IconButton(
                                                         onClick = { viewModel.mintaHapus(log) },
-                                                        enabled = log.boleh_hapus,
+                                                        enabled = log.boleh_hapus &&
+                                                            uiState.idTerpilih.isEmpty() &&
+                                                            !uiState.sedangMenghapus,
                                                         modifier = Modifier.sizeIn(
                                                             minWidth = touchMin,
                                                             minHeight = touchMin
@@ -326,6 +429,32 @@ fun LogBroadcastScreen(
                                                         )
                                                     }
                                                 }
+                                            }
+
+                                            if (log.boleh_hapus) {
+                                                Surface(
+                                                    onClick = { viewModel.togglePilihLog(log) },
+                                                    enabled = !uiState.sedangMenghapus,
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    shape = shape,
+                                                    color = warnaKartu,
+                                                    border = BorderStroke(
+                                                        dimensionResource(R.dimen.border_width),
+                                                        MaterialTheme.colorScheme.outlineVariant
+                                                    ),
+                                                    content = kontenBaris
+                                                )
+                                            } else {
+                                                Surface(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    shape = shape,
+                                                    color = warnaKartu,
+                                                    border = BorderStroke(
+                                                        dimensionResource(R.dimen.border_width),
+                                                        MaterialTheme.colorScheme.outlineVariant
+                                                    ),
+                                                    content = kontenBaris
+                                                )
                                             }
                                         }
                                     }
@@ -349,6 +478,21 @@ fun LogBroadcastScreen(
             ),
             teksKonfirmasi = stringResource(R.string.aksi_hapus),
             onKonfirmasi = viewModel::konfirmasiHapus,
+            onBatal = viewModel::batalHapus,
+            destruktif = true,
+            sedangMemuat = uiState.sedangMenghapus
+        )
+    }
+
+    if (uiState.konfirmasiHapusBanyak) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_hapus_judul),
+            pesan = stringResource(
+                R.string.dialog_hapus_banyak_log_pesan,
+                uiState.idTerpilih.size
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_hapus),
+            onKonfirmasi = viewModel::konfirmasiHapusBanyak,
             onBatal = viewModel::batalHapus,
             destruktif = true,
             sedangMemuat = uiState.sedangMenghapus

@@ -3,6 +3,7 @@ package com.example.makanyuk.apiservice
 import com.example.makanyuk.modeldata.AdminModel
 import com.example.makanyuk.modeldata.AsistenModel
 import com.example.makanyuk.modeldata.GantiPasswordRequest
+import com.example.makanyuk.modeldata.HapusBanyakLogRequest
 import com.example.makanyuk.modeldata.InstrukturModel
 import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.LogBroadcastModel
@@ -227,6 +228,11 @@ interface ApiService {
     @DELETE("log/{id}")
     suspend fun hapusLog(
         @Path("id") id: Int
+    ): Response<ResponsApi<JsonElement>>
+
+    @POST("log/hapus-banyak")
+    suspend fun hapusBanyakLog(
+        @Body request: HapusBanyakLogRequest
     ): Response<ResponsApi<JsonElement>>
 
     @GET("qr/harian")
