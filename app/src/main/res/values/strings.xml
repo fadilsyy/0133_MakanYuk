@@ -163,6 +163,11 @@
     <string name="status_tidak_ada_jadwal">Tidak ada jadwal hari ini</string>
     <string name="label_belum_ada_jadwal">Belum ada jadwal</string>
     <string name="label_format_opsi_anggota">%1$s (%2$s)</string>
+    <string name="format_opsi_matakuliah">(%1$s) %2$s</string>
+    <string name="placeholder_cari_anggota">Ketik nama Asisten atau Instruktur</string>
+    <string name="placeholder_cari_matakuliah">Ketik nama atau kode mata kuliah</string>
+    <string name="pesan_pilihan_tidak_ditemukan">Tidak ditemukan</string>
+    <string name="format_error_jadwal_item">%1$s (%2$s): %3$s</string>
 
     <!-- Hari -->
     <string name="hari_senin">Senin</string>
@@ -182,6 +187,8 @@
     <string name="cd_gambar_qr_harian">QR Code makan siang harian</string>
     <string name="cd_perbesar_qr">Perbesar QR</string>
     <string name="cd_tutup_perbesar_qr">Tutup tampilan QR penuh</string>
+    <string name="cd_bersihkan_pencarian">Bersihkan pencarian</string>
+    <string name="cd_hapus_pilihan">Hapus pilihan</string>
 
     <!-- Validasi -->
     <string name="validasi_uname_wajib">Uname wajib diisi</string>
@@ -212,6 +219,7 @@
     <string name="validasi_id_tele_maks">ID Telegram maksimal 20 karakter</string>
     <string name="validasi_id_tele_format">ID Telegram harus berupa 5-20 digit angka atau username Telegram valid</string>
     <string name="validasi_kode_mk_wajib">Mata kuliah wajib dipilih</string>
+    <string name="validasi_anggota_wajib">Asisten atau Instruktur wajib dipilih</string>
     <string name="validasi_kode_mk_isi">Kode mata kuliah wajib diisi</string>
     <string name="validasi_kode_mk_min">Kode mata kuliah minimal 2 karakter</string>
     <string name="validasi_kode_mk_maks">Kode mata kuliah maksimal 15 karakter</string>

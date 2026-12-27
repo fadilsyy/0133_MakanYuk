@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -674,6 +675,7 @@ fun BarisDaftarKelola(
     modifier: Modifier = Modifier,
     barisTambahan: String? = null,
     barisPendukungTabular: Boolean = false,
+    onDetail: (() -> Unit)? = null,
     onResetPassword: (() -> Unit)? = null,
     chipSamping: (@Composable () -> Unit)? = null,
     containerAvatar: Color = MaterialTheme.colorScheme.primaryContainer,
@@ -815,6 +817,28 @@ fun BarisDaftarKelola(
                         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
                         border = BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant)
                     ) {
+                        if (onDetail != null) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(R.string.aksi_lihat_detail),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Visibility,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                },
+                                onClick = {
+                                    menuTerbuka = false
+                                    onDetail()
+                                }
+                            )
+                        }
                         DropdownMenuItem(
                             text = {
                                 Text(
@@ -1756,6 +1780,423 @@ fun DropdownPilihan(
                         null
                     }
                 )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun <T> DropdownCari(
+    label: String,
+    pilihan: List<T>,
+    kueri: String,
+    teksTerpilih: String,
+    onKueriBerubah: (String) -> Unit,
+    onPilih: (T) -> Unit,
+    labelItem: (T) -> String,
+    cocokKueri: (T, String) -> Boolean,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    enabled: Boolean = true,
+    pesanError: String? = null
+) {
+    var terbuka by remember { mutableStateOf(false) }
+    val adaError = !pesanError.isNullOrBlank()
+    val touchMin = dimensionResource(R.dimen.size_touch_min)
+    val kueriBersih = kueri.trim()
+    val hasilFilter = if (
+        kueriBersih.isEmpty() ||
+        (teksTerpilih.isNotBlank() && kueri == teksTerpilih)
+    ) {
+        pilihan
+    } else {
+        pilihan.filter { cocokKueri(it, kueriBersih) }
+    }
+
+    ExposedDropdownMenuBox(
+        expanded = terbuka && enabled,
+        onExpandedChange = { if (enabled) terbuka = it },
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = kueri,
+            onValueChange = {
+                onKueriBerubah(it)
+                if (enabled) terbuka = true
+            },
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
+                .fillMaxWidth()
+                .heightIn(min = dimensionResource(R.dimen.height_field)),
+            enabled = enabled,
+            readOnly = false,
+            singleLine = true,
+            label = {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
+            placeholder = placeholder?.let { teksPlaceholder ->
+                {
+                    Text(
+                        text = teksPlaceholder,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            isError = adaError,
+            supportingText = if (adaError) {
+                { TeksErrorKolom(pesan = pesanError.orEmpty()) }
+            } else {
+                null
+            },
+            trailingIcon = {
+                if (enabled && kueri.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            onKueriBerubah("")
+                            terbuka = true
+                        },
+                        modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.cd_bersihkan_pencarian),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    Icon(
+                        imageVector = Icons.Filled.ArrowDropDown,
+                        contentDescription = null,
+                        tint = if (enabled) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            WarnaMakanYuk.stateDisabledContent
+                        }
+                    )
+                }
+            },
+            textStyle = MaterialTheme.typography.bodyLarge,
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
+                errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                disabledBorderColor = WarnaMakanYuk.transparent,
+                errorBorderColor = WarnaMakanYuk.errorText,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
+                errorLabelColor = WarnaMakanYuk.errorText,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                disabledTextColor = WarnaMakanYuk.stateDisabledContent,
+                errorTextColor = MaterialTheme.colorScheme.onSurface,
+                cursorColor = MaterialTheme.colorScheme.primary,
+                errorCursorColor = WarnaMakanYuk.errorText,
+                errorSupportingTextColor = WarnaMakanYuk.errorText
+            )
+        )
+
+        ExposedDropdownMenu(
+            expanded = terbuka && enabled,
+            onDismissRequest = { terbuka = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+            border = BorderStroke(
+                dimensionResource(R.dimen.border_width),
+                MaterialTheme.colorScheme.outlineVariant
+            ),
+            shadowElevation = dimensionResource(R.dimen.elevation_dialog)
+        ) {
+            if (hasilFilter.isEmpty()) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = stringResource(R.string.pesan_pilihan_tidak_ditemukan),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    onClick = {},
+                    enabled = false,
+                    modifier = Modifier.heightIn(min = dimensionResource(R.dimen.size_touch_min))
+                )
+            } else {
+                hasilFilter.forEach { item ->
+                    val teksItem = labelItem(item)
+                    val aktif = teksTerpilih.isNotBlank() && teksItem == teksTerpilih
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = teksItem,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (aktif) {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                }
+                            )
+                        },
+                        onClick = {
+                            onPilih(item)
+                            terbuka = false
+                        },
+                        modifier = Modifier
+                            .heightIn(min = dimensionResource(R.dimen.size_touch_min))
+                            .background(
+                                if (aktif) MaterialTheme.colorScheme.secondaryContainer
+                                else WarnaMakanYuk.transparent
+                            ),
+                        trailingIcon = if (aktif) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
+                        } else {
+                            null
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun <T> DropdownCariMulti(
+    label: String,
+    pilihan: List<T>,
+    daftarTerpilih: List<T>,
+    kueri: String,
+    onKueriBerubah: (String) -> Unit,
+    onTogglePilih: (T) -> Unit,
+    onHapusPilihan: (T) -> Unit,
+    kunciItem: (T) -> String,
+    labelDropdown: (T) -> String,
+    labelChip: (T) -> String,
+    cocokKueri: (T, String) -> Boolean,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    enabled: Boolean = true,
+    pesanError: String? = null
+) {
+    var terbuka by remember { mutableStateOf(false) }
+    val adaError = !pesanError.isNullOrBlank()
+    val touchMin = dimensionResource(R.dimen.size_touch_min)
+    val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val paddingExtraSmall = dimensionResource(R.dimen.padding_extra_small)
+    val borderWidth = dimensionResource(R.dimen.border_width)
+    val kueriBersih = kueri.trim()
+    val hasilFilter = if (kueriBersih.isEmpty()) {
+        pilihan
+    } else {
+        pilihan.filter { cocokKueri(it, kueriBersih) }
+    }
+    val kunciTerpilih = daftarTerpilih.map(kunciItem).toSet()
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(paddingSmall)
+    ) {
+        ExposedDropdownMenuBox(
+            expanded = terbuka && enabled,
+            onExpandedChange = { if (enabled) terbuka = it },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            OutlinedTextField(
+                value = kueri,
+                onValueChange = {
+                    onKueriBerubah(it)
+                    if (enabled) terbuka = true
+                },
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
+                    .fillMaxWidth()
+                    .heightIn(min = dimensionResource(R.dimen.height_field)),
+                enabled = enabled,
+                readOnly = false,
+                singleLine = true,
+                label = {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                },
+                placeholder = placeholder?.let { teksPlaceholder ->
+                    {
+                        Text(
+                            text = teksPlaceholder,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                isError = adaError,
+                supportingText = if (adaError) {
+                    { TeksErrorKolom(pesan = pesanError.orEmpty()) }
+                } else {
+                    null
+                },
+                trailingIcon = {
+                    if (enabled && kueri.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                onKueriBerubah("")
+                                terbuka = true
+                            },
+                            modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.cd_bersihkan_pencarian),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.ArrowDropDown,
+                            contentDescription = null,
+                            tint = if (enabled) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                WarnaMakanYuk.stateDisabledContent
+                            }
+                        )
+                    }
+                },
+                textStyle = MaterialTheme.typography.bodyLarge,
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
+                    errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    disabledBorderColor = WarnaMakanYuk.transparent,
+                    errorBorderColor = WarnaMakanYuk.errorText,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
+                    errorLabelColor = WarnaMakanYuk.errorText,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    disabledTextColor = WarnaMakanYuk.stateDisabledContent,
+                    errorTextColor = MaterialTheme.colorScheme.onSurface,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    errorCursorColor = WarnaMakanYuk.errorText,
+                    errorSupportingTextColor = WarnaMakanYuk.errorText
+                )
+            )
+
+            ExposedDropdownMenu(
+                expanded = terbuka && enabled,
+                onDismissRequest = { terbuka = false },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                border = BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = dimensionResource(R.dimen.elevation_dialog)
+            ) {
+                if (hasilFilter.isEmpty()) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(R.string.pesan_pilihan_tidak_ditemukan),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        onClick = {},
+                        enabled = false,
+                        modifier = Modifier.heightIn(min = dimensionResource(R.dimen.size_touch_min))
+                    )
+                } else {
+                    hasilFilter.forEach { item ->
+                        val aktif = kunciItem(item) in kunciTerpilih
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = labelDropdown(item),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (aktif) {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    }
+                                )
+                            },
+                            onClick = { onTogglePilih(item) },
+                            modifier = Modifier
+                                .heightIn(min = dimensionResource(R.dimen.size_touch_min))
+                                .background(
+                                    if (aktif) MaterialTheme.colorScheme.secondaryContainer
+                                    else WarnaMakanYuk.transparent
+                                ),
+                            trailingIcon = if (aktif) {
+                                {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                }
+                            } else {
+                                null
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        if (daftarTerpilih.isNotEmpty()) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(paddingSmall),
+                verticalArrangement = Arrangement.spacedBy(paddingSmall)
+            ) {
+                daftarTerpilih.forEach { item ->
+                    Surface(
+                        onClick = { if (enabled) onHapusPilihan(item) },
+                        enabled = enabled,
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        border = BorderStroke(borderWidth, MaterialTheme.colorScheme.secondary)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(
+                                horizontal = paddingSmall,
+                                vertical = paddingExtraSmall
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(paddingExtraSmall)
+                        ) {
+                            Text(
+                                text = labelChip(item),
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.cd_hapus_pilihan),
+                                modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
+                            )
+                        }
+                    }
+                }
             }
         }
     }

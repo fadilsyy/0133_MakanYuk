@@ -105,11 +105,18 @@ fun FormJadwalScreen(
         return
     }
 
-    val siapSimpan = isUbah || (
+    val daftarMkTerpilih = remember(uiState.daftarMatakuliah, uiState.daftarKodeMkTerpilih) {
+        val petaMk = uiState.daftarMatakuliah.associateBy { it.kodeMk }
+        uiState.daftarKodeMkTerpilih.mapNotNull { petaMk[it] }
+    }
+
+    val siapSimpan = if (isUbah) {
+        uiState.daftarMatakuliah.isNotEmpty()
+    } else {
         uiState.daftarOpsi.isNotEmpty() &&
             uiState.daftarMatakuliah.isNotEmpty() &&
             uiState.daftarPeriode.isNotEmpty()
-        )
+    }
 
     KerangkaForm(
         judul = judul,
@@ -121,24 +128,12 @@ fun FormJadwalScreen(
     ) {
         if (isUbah) {
             KolomBacaSaja(
-                nilai = uiState.namaBacaSaja,
-                label = stringResource(R.string.label_nama)
-            )
-            KolomBacaSaja(
-                nilai = uiState.jenisBacaSaja,
-                label = stringResource(R.string.label_jenis)
-            )
-            KolomBacaSaja(
                 nilai = uiState.periodeBacaSaja,
                 label = stringResource(R.string.label_periode)
             )
-            DropdownPilihan(
-                label = stringResource(R.string.label_matakuliah),
-                pilihan = uiState.daftarMatakuliah.map { it.label },
-                terpilih = uiState.labelMkTerpilih,
-                onPilih = viewModel::pilihMatakuliah,
-                enabled = !uiState.sedangMenyimpan && uiState.daftarMatakuliah.isNotEmpty(),
-                pesanError = uiState.kesalahanField["kode_mk"]
+            KolomBacaSaja(
+                nilai = uiState.namaBacaSaja,
+                label = stringResource(R.string.label_asisten_atau_instruktur)
             )
         } else {
             DropdownPilihan(
@@ -150,86 +145,74 @@ fun FormJadwalScreen(
                 pesanError = uiState.kesalahanField["periode_id"]
             )
             if (uiState.daftarPeriode.isEmpty()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(
-                        dimensionResource(R.dimen.padding_extra_small)
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
-                    )
-                    Text(
-                        text = stringResource(R.string.pesan_belum_ada_periode),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                InfoKosongKecil(teks = stringResource(R.string.pesan_belum_ada_periode))
             }
-            DropdownPilihan(
+            DropdownCari(
                 label = stringResource(R.string.label_asisten_atau_instruktur),
-                pilihan = uiState.daftarOpsi.map { it.label },
-                terpilih = uiState.labelTerpilih,
+                pilihan = uiState.daftarOpsi,
+                kueri = uiState.kueriAnggota,
+                teksTerpilih = uiState.namaAnggotaTerpilih,
+                onKueriBerubah = viewModel::ubahKueriAnggota,
                 onPilih = viewModel::pilihAnggota,
+                labelItem = { it.nama },
+                cocokKueri = { item, q -> item.nama.contains(q, ignoreCase = true) },
+                placeholder = stringResource(R.string.placeholder_cari_anggota),
                 enabled = !uiState.sedangMenyimpan && uiState.daftarOpsi.isNotEmpty(),
                 pesanError = uiState.kesalahanField["uname"]
             )
             if (uiState.daftarOpsi.isEmpty()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(
-                        dimensionResource(R.dimen.padding_extra_small)
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
-                    )
-                    Text(
-                        text = stringResource(R.string.pesan_belum_ada_anggota),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            DropdownPilihan(
-                label = stringResource(R.string.label_matakuliah),
-                pilihan = uiState.daftarMatakuliah.map { it.label },
-                terpilih = uiState.labelMkTerpilih,
-                onPilih = viewModel::pilihMatakuliah,
-                enabled = !uiState.sedangMenyimpan && uiState.daftarMatakuliah.isNotEmpty(),
-                pesanError = uiState.kesalahanField["kode_mk"]
-            )
-            if (uiState.daftarMatakuliah.isEmpty()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(
-                        dimensionResource(R.dimen.padding_extra_small)
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
-                    )
-                    Text(
-                        text = stringResource(R.string.pesan_belum_ada_matakuliah),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                InfoKosongKecil(teks = stringResource(R.string.pesan_belum_ada_anggota))
             }
         }
+
+        DropdownCariMulti(
+            label = stringResource(R.string.label_matakuliah),
+            pilihan = uiState.daftarMatakuliah,
+            daftarTerpilih = daftarMkTerpilih,
+            kueri = uiState.kueriMatakuliah,
+            onKueriBerubah = viewModel::ubahKueriMatakuliah,
+            onTogglePilih = viewModel::toggleMatakuliah,
+            onHapusPilihan = { viewModel.hapusMatakuliahTerpilih(it.kodeMk) },
+            kunciItem = { it.kodeMk },
+            labelDropdown = { it.label },
+            labelChip = { it.namaMatakuliah },
+            cocokKueri = { item, q ->
+                item.namaMatakuliah.contains(q, ignoreCase = true) ||
+                    item.kodeMk.contains(q, ignoreCase = true) ||
+                    item.label.contains(q, ignoreCase = true)
+            },
+            placeholder = stringResource(R.string.placeholder_cari_matakuliah),
+            enabled = !uiState.sedangMenyimpan && uiState.daftarMatakuliah.isNotEmpty(),
+            pesanError = uiState.kesalahanField["kode_mk"]
+        )
+        if (uiState.daftarMatakuliah.isEmpty()) {
+            InfoKosongKecil(teks = stringResource(R.string.pesan_belum_ada_matakuliah))
+        }
+
         PilihanHari(
             hariTerpilih = uiState.hariTerpilih,
             onToggleHari = { if (!uiState.sedangMenyimpan) viewModel.toggleHari(it) },
             pesanError = uiState.kesalahanField["hari"]
+        )
+    }
+}
+
+@Composable
+private fun InfoKosongKecil(teks: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Info,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
+        )
+        Text(
+            text = teks,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

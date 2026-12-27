@@ -112,6 +112,9 @@ object Validasi {
     fun pilihanMatakuliah(kodeMk: String, konteks: Context): String? =
         if (kodeMk.trim().isEmpty()) konteks.getString(R.string.validasi_kode_mk_wajib) else null
 
+    fun daftarMatakuliah(daftarKodeMk: Collection<String>, konteks: Context): String? =
+        if (daftarKodeMk.isEmpty()) konteks.getString(R.string.validasi_kode_mk_wajib) else null
+
     fun kodeMk(nilai: String, konteks: Context): String? {
         val bersih = nilai.trim()
         return when {
@@ -200,7 +203,7 @@ object Validasi {
         }
 
     fun pilihanAnggota(uname: String, konteks: Context): String? =
-        if (uname.trim().isEmpty()) konteks.getString(R.string.validasi_uname_wajib) else null
+        if (uname.trim().isEmpty()) konteks.getString(R.string.validasi_anggota_wajib) else null
 
     fun waktuKirim(nilai: String, konteks: Context): String? {
         val bersih = nilai.trim()
