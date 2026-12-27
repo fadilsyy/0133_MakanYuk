@@ -23,6 +23,7 @@
     <string name="judul_log_broadcast">Log Broadcast</string>
     <string name="judul_tambah_log">Tambah Log</string>
     <string name="judul_ubah_log">Ubah Log</string>
+    <string name="judul_qr_harian">QR Harian</string>
 
     <!-- Login -->
     <string name="login_subjudul">Pengambilan MBG Asisten &amp; Instruktur</string>
@@ -57,6 +58,8 @@
     <string name="aksi_reset_password">Reset Password</string>
     <string name="aksi_broadcast">Broadcast</string>
     <string name="aksi_jadwal">Jadwal</string>
+    <string name="aksi_qr_harian">QR Harian</string>
+    <string name="aksi_muat_ulang">Muat ulang</string>
 
     <!-- Pencarian dan filter -->
     <string name="pencarian_admin">Cari Admin</string>
@@ -102,6 +105,10 @@
     <string name="label_waktu_kirim">Waktu kirim</string>
     <string name="label_keterangan">Keterangan</string>
     <string name="label_matakuliah">Mata kuliah</string>
+    <string name="label_berlaku_hingga">Berlaku hingga</string>
+    <string name="label_jumlah_makan_siang">Makan siang hari ini</string>
+    <string name="format_jumlah_porsi">%1$d porsi</string>
+    <string name="format_waktu_wib">%1$s WIB</string>
     <string name="info_peran_otomatis_admin">Peran akun otomatis Admin</string>
 
     <!-- Status -->
@@ -129,6 +136,7 @@
     <string name="cd_sembunyikan_password">Sembunyikan password</string>
     <string name="cd_impor_csv">Impor CSV</string>
     <string name="cd_aksi_lainnya">Aksi lainnya</string>
+    <string name="cd_gambar_qr_harian">QR Code makan siang harian</string>
 
     <!-- Validasi -->
     <string name="validasi_uname_wajib">Uname wajib diisi</string>
@@ -204,4 +212,7 @@
     <string name="pesan_kosong_log_keterangan">Tambahkan log broadcast dengan tombol Tambah.</string>
     <string name="pesan_kosong_pencarian_judul">Data tidak ditemukan</string>
     <string name="pesan_kosong_pencarian_keterangan">Coba ubah kata kunci pencarian atau filter.</string>
+    <string name="pesan_qr_tidak_tersedia_judul">Tidak ada QR hari ini</string>
+    <string name="pesan_qr_tidak_tersedia_keterangan">QR harian dibuat otomatis pukul 07.00 WIB pada hari Senin sampai Sabtu.</string>
+    <string name="pesan_qr_gagal_render">Gagal membuat gambar QR</string>
 </resources>

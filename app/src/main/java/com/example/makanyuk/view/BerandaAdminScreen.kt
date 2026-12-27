@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LunchDining
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -82,6 +83,7 @@ fun BerandaAdminScreen(
     onKelolaAsisten: () -> Unit,
     onKelolaInstruktur: () -> Unit,
     onKelolaJadwal: () -> Unit,
+    onQrHarian: () -> Unit,
     onBroadcast: () -> Unit,
     onLogBroadcast: () -> Unit,
     modifier: Modifier = Modifier,
@@ -133,6 +135,15 @@ fun BerandaAdminScreen(
                 containerIkon = secondaryContainer,
                 tintIkon = onSecondaryContainer,
                 onClick = onKelolaInstruktur
+            )
+        )
+        add(
+            ItemMenuGrupAdmin(
+                judul = stringResource(R.string.judul_kelola_jadwal),
+                ikon = Icons.Outlined.CalendarMonth,
+                containerIkon = secondaryContainer,
+                tintIkon = onSecondaryContainer,
+                onClick = onKelolaJadwal
             )
         )
         add(
@@ -350,18 +361,18 @@ fun BerandaAdminScreen(
                                         horizontalArrangement = Arrangement.spacedBy(paddingSmall)
                                     ) {
                                         TombolUtama(
+                                            teks = stringResource(R.string.aksi_qr_harian),
+                                            onClick = onQrHarian,
+                                            modifier = Modifier.weight(1f),
+                                            compact = true,
+                                            ikon = Icons.Outlined.QrCode2
+                                        )
+                                        TombolSekunder(
                                             teks = stringResource(R.string.aksi_broadcast),
                                             onClick = onBroadcast,
                                             modifier = Modifier.weight(1f),
                                             compact = true,
                                             ikon = Icons.Outlined.Campaign
-                                        )
-                                        TombolSekunder(
-                                            teks = stringResource(R.string.aksi_jadwal),
-                                            onClick = onKelolaJadwal,
-                                            modifier = Modifier.weight(1f),
-                                            compact = true,
-                                            ikon = Icons.Outlined.CalendarMonth
                                         )
                                     }
 

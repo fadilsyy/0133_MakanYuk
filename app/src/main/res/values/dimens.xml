@@ -63,6 +63,8 @@
     <dimen name="height_skeleton_field">52dp</dimen>
     <dimen name="width_skeleton_short">96dp</dimen>
     <dimen name="width_skeleton_medium">164dp</dimen>
+    <dimen name="size_qr_display">240dp</dimen>
+    <dimen name="height_skeleton_qr">280dp</dimen>
 
     <!-- Ukuran teks dan tinggi baris -->
     <dimen name="text_display_small">36sp</dimen>

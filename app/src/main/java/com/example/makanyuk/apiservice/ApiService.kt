@@ -8,12 +8,15 @@ import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.LogBroadcastModel
 import com.example.makanyuk.modeldata.LoginRequest
 import com.example.makanyuk.modeldata.MatakuliahModel
+import com.example.makanyuk.modeldata.QrHarianModel
 import com.example.makanyuk.modeldata.RefreshRequest
 import com.example.makanyuk.modeldata.RefreshResponse
 import com.example.makanyuk.modeldata.ResetPasswordRequest
 import com.example.makanyuk.modeldata.ResponsApi
 import com.example.makanyuk.modeldata.RingkasanModel
 import com.example.makanyuk.modeldata.SayaModel
+import com.example.makanyuk.modeldata.ScanQrRequest
+import com.example.makanyuk.modeldata.ScanQrResponse
 import com.example.makanyuk.modeldata.SesiModel
 import com.example.makanyuk.modeldata.TambahAdminRequest
 import com.example.makanyuk.modeldata.TambahAnggotaRequest
@@ -174,4 +177,12 @@ interface ApiService {
     suspend fun hapusLog(
         @Path("id") id: Int
     ): Response<ResponsApi<JsonElement>>
+
+    @GET("qr/harian")
+    suspend fun ambilQrHarian(): Response<ResponsApi<QrHarianModel>>
+
+    @POST("qr/scan")
+    suspend fun scanQr(
+        @Body request: ScanQrRequest
+    ): Response<ResponsApi<ScanQrResponse>>
 }

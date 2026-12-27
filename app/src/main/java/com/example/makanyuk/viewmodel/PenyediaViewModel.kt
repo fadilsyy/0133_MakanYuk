@@ -121,6 +121,13 @@ object PenyediaViewModel {
                 konteks = container.konteks
             )
         }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            QrHarianViewModel(
+                qrRepository = container.qrRepository,
+                konteks = container.konteks
+            )
+        }
     }
 }
 

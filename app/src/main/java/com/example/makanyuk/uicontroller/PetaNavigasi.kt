@@ -38,6 +38,7 @@ import com.example.makanyuk.uicontroller.route.DestinasiKelolaInstruktur
 import com.example.makanyuk.uicontroller.route.DestinasiKelolaJadwal
 import com.example.makanyuk.uicontroller.route.DestinasiLogBroadcast
 import com.example.makanyuk.uicontroller.route.DestinasiLogin
+import com.example.makanyuk.uicontroller.route.DestinasiQrHarian
 import com.example.makanyuk.view.BerandaAdminScreen
 import com.example.makanyuk.view.BerandaPenggunaScreen
 import com.example.makanyuk.view.BroadcastScreen
@@ -56,6 +57,7 @@ import com.example.makanyuk.view.KelolaJadwalScreen
 import com.example.makanyuk.view.LatarKaca
 import com.example.makanyuk.view.LogBroadcastScreen
 import com.example.makanyuk.view.LoginScreen
+import com.example.makanyuk.view.QrHarianScreen
 import com.example.makanyuk.viewmodel.PenyediaViewModel
 import com.example.makanyuk.viewmodel.SesiViewModel
 import com.example.makanyuk.viewmodel.StatusSesi
@@ -165,6 +167,7 @@ fun PetaNavigasi(
                 onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
                 onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
                 onKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) },
+                onQrHarian = { navController.navigate(DestinasiQrHarian.route) },
                 onBroadcast = { navController.navigate(DestinasiBroadcast.route) },
                 onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) }
             )
@@ -180,6 +183,7 @@ fun PetaNavigasi(
                 onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
                 onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
                 onKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) },
+                onQrHarian = { navController.navigate(DestinasiQrHarian.route) },
                 onBroadcast = { navController.navigate(DestinasiBroadcast.route) },
                 onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) }
             )
@@ -285,6 +289,10 @@ fun PetaNavigasi(
 
         composable(DestinasiBroadcast.route) {
             BroadcastScreen(onKembali = kembali)
+        }
+
+        composable(DestinasiQrHarian.route) {
+            QrHarianScreen(onKembali = kembali)
         }
 
         composable(DestinasiLogBroadcast.route) { entry ->
