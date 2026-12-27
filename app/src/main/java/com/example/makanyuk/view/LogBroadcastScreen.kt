@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,19 +14,27 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,9 +45,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
+import com.example.makanyuk.viewmodel.FilterLogBroadcast
 import com.example.makanyuk.viewmodel.LogBroadcastViewModel
 import com.example.makanyuk.viewmodel.PenyediaViewModel
 
@@ -53,11 +64,7 @@ private enum class StatusTampilanLogBroadcast {
 @Composable
 fun LogBroadcastScreen(
     onKembali: () -> Unit,
-    onTambah: () -> Unit,
-    onUbah: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    pesanSukses: String? = null,
-    onPesanSuksesDikonsumsi: () -> Unit = {},
     viewModel: LogBroadcastViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -67,14 +74,6 @@ fun LogBroadcastScreen(
 
     LaunchedEffect(Unit) {
         viewModel.muatDaftar()
-    }
-
-    LaunchedEffect(pesanSukses) {
-        if (!pesanSukses.isNullOrBlank()) {
-            snackbarHostState.currentSnackbarData?.dismiss()
-            snackbarHostState.showSnackbar(pesanSukses)
-            onPesanSuksesDikonsumsi()
-        }
     }
 
     LaunchedEffect(pesan) {
@@ -87,15 +86,18 @@ fun LogBroadcastScreen(
     }
 
     val daftarFilter = listOf(
-        1 to stringResource(R.string.filter_1_bulan),
-        3 to stringResource(R.string.filter_3_bulan),
-        6 to stringResource(R.string.filter_6_bulan),
-        12 to stringResource(R.string.filter_12_bulan),
-        24 to stringResource(R.string.filter_24_bulan)
+        FilterLogBroadcast.SEMUA to stringResource(R.string.filter_semua),
+        FilterLogBroadcast.SATU_BULAN to stringResource(R.string.filter_1_bulan),
+        FilterLogBroadcast.TIGA_BULAN to stringResource(R.string.filter_3_bulan),
+        FilterLogBroadcast.ENAM_BULAN to stringResource(R.string.filter_6_bulan),
+        FilterLogBroadcast.DUA_BELAS_BULAN to stringResource(R.string.filter_12_bulan),
+        FilterLogBroadcast.LEBIH_DUA_BELAS_BULAN to stringResource(R.string.filter_lebih_12_bulan)
     )
 
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val paddingExtraSmall = dimensionResource(R.dimen.padding_extra_small)
+    val touchMin = dimensionResource(R.dimen.size_touch_min)
     val statusTampilan = when {
         uiState.sedangMemuat && uiState.daftarLog.isEmpty() -> StatusTampilanLogBroadcast.MEMUAT
         uiState.pesanGagalMuat != null && uiState.daftarLog.isEmpty() -> StatusTampilanLogBroadcast.GAGAL
@@ -115,9 +117,6 @@ fun LogBroadcastScreen(
             },
             snackbarHost = {
                 PesanHost(hostState = snackbarHostState)
-            },
-            floatingActionButton = {
-                TombolTambah(onClick = onTambah)
             }
         ) { innerPadding ->
             Box(
@@ -146,11 +145,11 @@ fun LogBroadcastScreen(
                             .padding(top = paddingSmall),
                         horizontalArrangement = Arrangement.spacedBy(paddingSmall)
                     ) {
-                        daftarFilter.forEach { (bulan, label) ->
+                        daftarFilter.forEach { (filter, label) ->
                             ChipFilter(
                                 teks = label,
-                                terpilih = uiState.bulanTerpilih == bulan,
-                                onClick = { viewModel.pilihBulan(bulan) }
+                                terpilih = uiState.filterTerpilih == filter,
+                                onClick = { viewModel.pilihFilter(filter) }
                             )
                         }
                     }
@@ -195,7 +194,7 @@ fun LogBroadcastScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         val adaFilter = uiState.kueri.isNotBlank() ||
-                                            uiState.bulanTerpilih != null
+                                            uiState.filterTerpilih != FilterLogBroadcast.SEMUA
                                         StatusKosong(
                                             ikon = Icons.Outlined.History,
                                             judul = stringResource(
@@ -222,11 +221,9 @@ fun LogBroadcastScreen(
                                         modifier = Modifier.fillMaxSize(),
                                         contentPadding = PaddingValues(
                                             top = paddingMedium,
-                                            bottom = dimensionResource(R.dimen.padding_list_bottom)
+                                            bottom = paddingMedium
                                         ),
-                                        verticalArrangement = Arrangement.spacedBy(
-                                            dimensionResource(R.dimen.padding_extra_small)
-                                        )
+                                        verticalArrangement = Arrangement.spacedBy(paddingExtraSmall)
                                     ) {
                                         itemsIndexed(
                                             items = uiState.daftarLog,
@@ -234,19 +231,102 @@ fun LogBroadcastScreen(
                                         ) { index, log ->
                                             val penerima = log.nama?.takeIf { it.isNotBlank() }
                                                 ?: log.uname
-                                            BarisDaftarKelola(
-                                                nama = penerima,
-                                                barisPendukung = log.waktu_kirim,
-                                                barisPendukungTabular = true,
-                                                barisTambahan = log.keterangan,
-                                                onKlikBaris = { onUbah(log.id_log) },
-                                                onUbah = { onUbah(log.id_log) },
-                                                onHapus = { viewModel.mintaHapus(log) },
-                                                containerAvatar = MaterialTheme.colorScheme.secondaryContainer,
-                                                contentAvatar = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            val shape = bentukItemGrup(
                                                 index = index,
                                                 total = uiState.daftarLog.size
                                             )
+                                            Surface(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                shape = shape,
+                                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                                border = BorderStroke(
+                                                    dimensionResource(R.dimen.border_width),
+                                                    MaterialTheme.colorScheme.outlineVariant
+                                                )
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .heightIn(
+                                                            min = dimensionResource(
+                                                                R.dimen.height_list_row_min
+                                                            )
+                                                        )
+                                                        .padding(
+                                                            start = paddingMedium,
+                                                            end = paddingSmall,
+                                                            top = dimensionResource(
+                                                                R.dimen.padding_row_vertical
+                                                            ),
+                                                            bottom = dimensionResource(
+                                                                R.dimen.padding_row_vertical
+                                                            )
+                                                        ),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(
+                                                        paddingMedium
+                                                    )
+                                                ) {
+                                                    AvatarInisial(
+                                                        nama = penerima,
+                                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                                    )
+                                                    Column(
+                                                        modifier = Modifier.weight(1f),
+                                                        verticalArrangement = Arrangement.spacedBy(
+                                                            paddingExtraSmall
+                                                        )
+                                                    ) {
+                                                        Text(
+                                                            text = penerima,
+                                                            style = MaterialTheme.typography.titleMedium,
+                                                            color = MaterialTheme.colorScheme.onSurface,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                        Text(
+                                                            text = log.waktu_kirim,
+                                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                                fontFeatureSettings = "tnum"
+                                                            ),
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                        if (!log.keterangan.isNullOrBlank()) {
+                                                            Text(
+                                                                text = log.keterangan,
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                maxLines = 2,
+                                                                overflow = TextOverflow.Ellipsis
+                                                            )
+                                                        }
+                                                    }
+                                                    IconButton(
+                                                        onClick = { viewModel.mintaHapus(log) },
+                                                        enabled = log.boleh_hapus,
+                                                        modifier = Modifier.sizeIn(
+                                                            minWidth = touchMin,
+                                                            minHeight = touchMin
+                                                        ),
+                                                        colors = IconButtonDefaults.iconButtonColors(
+                                                            contentColor = MaterialTheme.colorScheme.error,
+                                                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                                                alpha = 0.38f
+                                                            )
+                                                        )
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Outlined.DeleteOutline,
+                                                            contentDescription = stringResource(
+                                                                R.string.aksi_hapus
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }

@@ -8,17 +8,6 @@ data class LogBroadcastModel(
     val uname: String,
     val nama: String? = null,
     val waktu_kirim: String,
-    val keterangan: String? = null
-)
-
-@Serializable
-data class TambahLogRequest(
-    val uname: String,
-    val waktu_kirim: String,
-    val keterangan: String? = null
-)
-
-@Serializable
-data class UbahLogRequest(
-    val keterangan: String? = null
+    val keterangan: String? = null,
+    val boleh_hapus: Boolean = false
 )

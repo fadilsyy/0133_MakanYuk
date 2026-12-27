@@ -7,6 +7,7 @@ import com.example.makanyuk.modeldata.InstrukturModel
 import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.LogBroadcastModel
 import com.example.makanyuk.modeldata.LoginRequest
+import com.example.makanyuk.modeldata.LogoutRequest
 import com.example.makanyuk.modeldata.MatakuliahModel
 import com.example.makanyuk.modeldata.MonitoringPengambilanModel
 import com.example.makanyuk.modeldata.PeriodeModel
@@ -24,18 +25,18 @@ import com.example.makanyuk.modeldata.SimpanPeriodeRequest
 import com.example.makanyuk.modeldata.TambahAdminRequest
 import com.example.makanyuk.modeldata.TambahAnggotaRequest
 import com.example.makanyuk.modeldata.TambahJadwalRequest
-import com.example.makanyuk.modeldata.TambahLogRequest
 import com.example.makanyuk.modeldata.TambahMatakuliahRequest
+import com.example.makanyuk.modeldata.TokenBaruResponse
 import com.example.makanyuk.modeldata.UbahAdminRequest
 import com.example.makanyuk.modeldata.UbahAnggotaRequest
 import com.example.makanyuk.modeldata.UbahJadwalRequest
-import com.example.makanyuk.modeldata.UbahLogRequest
 import com.example.makanyuk.modeldata.UbahMatakuliahRequest
 import kotlinx.serialization.json.JsonElement
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -48,6 +49,12 @@ interface ApiService {
     @POST("auth/refresh")
     suspend fun refreshToken(@Body request: RefreshRequest): Response<ResponsApi<RefreshResponse>>
 
+    @POST("auth/logout")
+    suspend fun logout(
+        @Header("Authorization") otorisasi: String,
+        @Body request: LogoutRequest
+    ): Response<ResponsApi<JsonElement>>
+
     @GET("ringkasan")
     suspend fun ambilRingkasan(): Response<ResponsApi<RingkasanModel>>
 
@@ -57,7 +64,7 @@ interface ApiService {
     @PUT("saya/password")
     suspend fun gantiPassword(
         @Body request: GantiPasswordRequest
-    ): Response<ResponsApi<JsonElement>>
+    ): Response<ResponsApi<TokenBaruResponse>>
 
     @GET("admin")
     suspend fun ambilDaftarAdmin(
@@ -78,6 +85,12 @@ interface ApiService {
     @DELETE("admin/{uname}")
     suspend fun hapusAdmin(
         @Path("uname") uname: String
+    ): Response<ResponsApi<JsonElement>>
+
+    @POST("admin/{uname}/reset-password")
+    suspend fun resetPasswordAdmin(
+        @Path("uname") uname: String,
+        @Body request: ResetPasswordRequest
     ): Response<ResponsApi<JsonElement>>
 
     @GET("asisten")
@@ -207,20 +220,9 @@ interface ApiService {
 
     @GET("log")
     suspend fun ambilDaftarLog(
-        @Query("bulan") bulan: Int? = null,
+        @Query("bulan") bulan: String? = null,
         @Query("q") q: String? = null
     ): Response<ResponsApi<List<LogBroadcastModel>>>
-
-    @POST("log")
-    suspend fun tambahLog(
-        @Body request: TambahLogRequest
-    ): Response<ResponsApi<LogBroadcastModel>>
-
-    @PUT("log/{id}")
-    suspend fun ubahLog(
-        @Path("id") id: Int,
-        @Body request: UbahLogRequest
-    ): Response<ResponsApi<LogBroadcastModel>>
 
     @DELETE("log/{id}")
     suspend fun hapusLog(

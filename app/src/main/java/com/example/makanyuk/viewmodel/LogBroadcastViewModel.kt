@@ -15,10 +15,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class FilterLogBroadcast(val nilaiQuery: String?) {
+    SEMUA(null),
+    SATU_BULAN("1"),
+    TIGA_BULAN("3"),
+    ENAM_BULAN("6"),
+    DUA_BELAS_BULAN("12"),
+    LEBIH_DUA_BELAS_BULAN("lebih_12")
+}
+
 data class LogBroadcastUiState(
     val daftarLog: List<LogBroadcastModel> = emptyList(),
     val kueri: String = "",
-    val bulanTerpilih: Int? = null,
+    val filterTerpilih: FilterLogBroadcast = FilterLogBroadcast.SEMUA,
     val sedangMemuat: Boolean = true,
     val pesanGagalMuat: String? = null,
     val targetHapus: LogBroadcastModel? = null,
@@ -49,7 +58,7 @@ class LogBroadcastViewModel(
             _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
             when (
                 val hasil = logRepository.ambilDaftar(
-                    bulan = state.bulanTerpilih,
+                    bulan = state.filterTerpilih.nilaiQuery,
                     q = state.kueri.trim()
                 )
             ) {
@@ -95,15 +104,14 @@ class LogBroadcastViewModel(
         }
     }
 
-    fun pilihBulan(bulan: Int) {
-        _uiState.update { state ->
-            state.copy(bulanTerpilih = if (state.bulanTerpilih == bulan) null else bulan)
-        }
+    fun pilihFilter(filter: FilterLogBroadcast) {
+        if (_uiState.value.filterTerpilih == filter) return
+        _uiState.update { it.copy(filterTerpilih = filter) }
         muatDaftar()
     }
 
     fun mintaHapus(log: LogBroadcastModel) {
-        if (!Validasi.sudahBerusiaDuaBelasBulan(log.waktu_kirim)) {
+        if (!log.boleh_hapus) {
             _pesan.value = konteks.getString(R.string.pesan_retensi_log_12_bulan)
             return
         }

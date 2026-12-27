@@ -11,7 +11,10 @@ object PenyediaViewModel {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
             val container = aplikasiMakanYuk().container
-            SesiViewModel(container.sesiRepository)
+            SesiViewModel(
+                sesiRepository = container.sesiRepository,
+                authRepository = container.authRepository
+            )
         }
         initializer {
             val container = aplikasiMakanYuk().container
@@ -25,6 +28,7 @@ object PenyediaViewModel {
             val container = aplikasiMakanYuk().container
             BerandaAdminViewModel(
                 jadwalRepository = container.jadwalRepository,
+                sayaRepository = container.sayaRepository,
                 sesiRepository = container.sesiRepository,
                 konteks = container.konteks
             )
@@ -41,6 +45,7 @@ object PenyediaViewModel {
             val container = aplikasiMakanYuk().container
             InformasiViewModel(
                 sayaRepository = container.sayaRepository,
+                sesiRepository = container.sesiRepository,
                 konteks = container.konteks
             )
         }
@@ -111,15 +116,6 @@ object PenyediaViewModel {
                 jadwalRepository = container.jadwalRepository,
                 anggotaRepository = container.anggotaRepository,
                 masterRepository = container.masterRepository,
-                konteks = container.konteks
-            )
-        }
-        initializer {
-            val container = aplikasiMakanYuk().container
-            FormLogViewModel(
-                savedStateHandle = createSavedStateHandle(),
-                logRepository = container.logRepository,
-                anggotaRepository = container.anggotaRepository,
                 konteks = container.konteks
             )
         }

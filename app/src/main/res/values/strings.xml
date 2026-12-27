@@ -87,7 +87,7 @@
     <string name="filter_3_bulan">3 bulan</string>
     <string name="filter_6_bulan">6 bulan</string>
     <string name="filter_12_bulan">12 bulan</string>
-    <string name="filter_24_bulan">24 bulan</string>
+    <string name="filter_lebih_12_bulan">&gt; 12 bulan</string>
     <string name="filter_semua">Semua</string>
     <string name="filter_belum_ambil">Belum ambil</string>
     <string name="filter_sudah_ambil">Sudah ambil</string>
@@ -239,6 +239,7 @@
     <string name="dialog_reset_password_pesan">Masukkan password baru untuk %1$s (%2$s).</string>
     <string name="dialog_ganti_password_judul">Ganti Password</string>
     <string name="dialog_ganti_password_pesan">Simpan perubahan password akun Anda?</string>
+    <string name="dialog_ganti_password_admin_pesan">Masukkan password lama dan password baru akun Anda.</string>
     <string name="dialog_logout_judul">Keluar</string>
     <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
     <string name="dialog_scan_berhasil_judul">Pengambilan Berhasil</string>
