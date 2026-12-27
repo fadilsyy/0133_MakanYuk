@@ -267,6 +267,44 @@ fun InformasiScreen(
 
                                     WadahDaftarGrup {
                                         BarisInformasi(
+                                            label = stringResource(R.string.label_uname),
+                                            modifier = Modifier.padding(
+                                                horizontal = paddingMedium,
+                                                vertical = dimensionResource(R.dimen.padding_row_vertical)
+                                            )
+                                        ) {
+                                            Text(
+                                                text = saya?.uname.orEmpty(),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                textAlign = TextAlign.End
+                                            )
+                                        }
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = paddingMedium),
+                                            thickness = dimensionResource(R.dimen.border_width),
+                                            color = WarnaMakanYuk.divider
+                                        )
+                                        BarisInformasi(
+                                            label = stringResource(R.string.label_id_tele),
+                                            modifier = Modifier.padding(
+                                                horizontal = paddingMedium,
+                                                vertical = dimensionResource(R.dimen.padding_row_vertical)
+                                            )
+                                        ) {
+                                            Text(
+                                                text = saya?.id_tele.orEmpty(),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                textAlign = TextAlign.End
+                                            )
+                                        }
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = paddingMedium),
+                                            thickness = dimensionResource(R.dimen.border_width),
+                                            color = WarnaMakanYuk.divider
+                                        )
+                                        BarisInformasi(
                                             label = stringResource(R.string.label_hari_mengajar),
                                             modifier = Modifier.padding(
                                                 horizontal = paddingMedium,

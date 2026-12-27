@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.makanyuk.R
 import java.text.ParseException
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 
@@ -20,6 +21,10 @@ object Validasi {
     private val POLA_KETERANGAN_TERLARANG = Regex("[<>\"'`\\\\]|[\\u0000-\\u001F\\u007F]|--|/\\*|\\*/")
     private val POLA_KETERANGAN_SKEMA = Regex("(javascript:|data:|vbscript:)", RegexOption.IGNORE_CASE)
     private val POLA_KETERANGAN_AWALAN = Regex("^[=+@]")
+    private val POLA_KODE_MK = Regex("^[A-Za-z0-9._-]+$")
+    private val POLA_NAMA_MK = Regex("^[\\p{L}\\p{N}][\\p{L}\\p{N} .,&()/+-]{1,99}$")
+    private val POLA_TAHUN_AJARAN = Regex("^(\\d{4})/(\\d{4})$")
+    private val SEMESTER_SAH = setOf("Ganjil", "Genap")
 
     private const val BATAS_WAKTU_LOG_MIN = "2024-01-01 00:00:00"
     private const val BATAS_WAKTU_LOG_MAKS = "2100-12-31 23:59:59"
@@ -106,6 +111,77 @@ object Validasi {
 
     fun pilihanMatakuliah(kodeMk: String, konteks: Context): String? =
         if (kodeMk.trim().isEmpty()) konteks.getString(R.string.validasi_kode_mk_wajib) else null
+
+    fun kodeMk(nilai: String, konteks: Context): String? {
+        val bersih = nilai.trim()
+        return when {
+            bersih.isEmpty() -> konteks.getString(R.string.validasi_kode_mk_isi)
+            bersih.length < 2 -> konteks.getString(R.string.validasi_kode_mk_min)
+            bersih.length > 15 -> konteks.getString(R.string.validasi_kode_mk_maks)
+            !POLA_KODE_MK.matches(bersih) || POLA_UNAME_TERLARANG.containsMatchIn(bersih) ->
+                konteks.getString(R.string.validasi_kode_mk_format)
+            else -> null
+        }
+    }
+
+    fun namaMatakuliah(nilai: String, konteks: Context): String? {
+        val bersih = nilai.trim()
+        return when {
+            bersih.isEmpty() -> konteks.getString(R.string.validasi_nama_mk_wajib)
+            bersih.length < 2 -> konteks.getString(R.string.validasi_nama_mk_min)
+            bersih.length > 100 -> konteks.getString(R.string.validasi_nama_mk_maks)
+            !POLA_NAMA_MK.matches(bersih) || POLA_KOMENTAR_SQL.containsMatchIn(bersih) ->
+                konteks.getString(R.string.validasi_nama_mk_format)
+            else -> null
+        }
+    }
+
+    fun tahunAjaran(nilai: String, konteks: Context): String? {
+        val bersih = nilai.trim()
+        if (bersih.isEmpty()) return konteks.getString(R.string.validasi_tahun_ajaran_wajib)
+        val cocok = POLA_TAHUN_AJARAN.matchEntire(bersih)
+            ?: return konteks.getString(R.string.validasi_tahun_ajaran_format)
+        val tahunAwal = cocok.groupValues[1].toIntOrNull()
+        val tahunAkhir = cocok.groupValues[2].toIntOrNull()
+        return if (tahunAwal == null || tahunAkhir == null || tahunAwal + 1 != tahunAkhir) {
+            konteks.getString(R.string.validasi_tahun_ajaran_format)
+        } else {
+            null
+        }
+    }
+
+    fun semester(nilai: String, konteks: Context): String? {
+        val bersih = nilai.trim()
+        return when {
+            bersih.isEmpty() -> konteks.getString(R.string.validasi_semester_wajib)
+            bersih !in SEMESTER_SAH -> konteks.getString(R.string.validasi_semester_format)
+            else -> null
+        }
+    }
+
+    fun sudahBerusiaDuaBelasBulan(teksWaktuWib: String): Boolean {
+        val bersih = teksWaktuWib.trim()
+        if (bersih.isEmpty()) return true
+        val normal = if (Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(bersih)) {
+            "$bersih 00:00:00"
+        } else {
+            bersih
+        }
+        val zonaWib = TimeZone.getTimeZone("GMT+07:00")
+        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
+            isLenient = false
+            timeZone = zonaWib
+        }
+        return try {
+            val waktu = format.parse(normal) ?: return true
+            val batas = Calendar.getInstance(zonaWib).apply {
+                add(Calendar.MONTH, -12)
+            }.time
+            !waktu.after(batas)
+        } catch (_: ParseException) {
+            true
+        }
+    }
 
     fun hari(nilai: String, konteks: Context): String? {
         val bersih = nilai.trim()

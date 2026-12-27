@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
@@ -86,8 +88,10 @@ fun LogBroadcastScreen(
 
     val daftarFilter = listOf(
         1 to stringResource(R.string.filter_1_bulan),
-        2 to stringResource(R.string.filter_2_bulan),
-        3 to stringResource(R.string.filter_3_bulan)
+        3 to stringResource(R.string.filter_3_bulan),
+        6 to stringResource(R.string.filter_6_bulan),
+        12 to stringResource(R.string.filter_12_bulan),
+        24 to stringResource(R.string.filter_24_bulan)
     )
 
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
@@ -138,6 +142,7 @@ fun LogBroadcastScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
                             .padding(top = paddingSmall),
                         horizontalArrangement = Arrangement.spacedBy(paddingSmall)
                     ) {

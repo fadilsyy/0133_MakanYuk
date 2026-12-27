@@ -5,10 +5,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -51,7 +54,7 @@ private enum class StatusTampilanKelolaJadwal {
 fun KelolaJadwalScreen(
     onKembali: () -> Unit,
     onTambah: () -> Unit,
-    onUbah: (String, String) -> Unit,
+    onUbah: (String, String, String) -> Unit,
     modifier: Modifier = Modifier,
     pesanSukses: String? = null,
     onPesanSuksesDikonsumsi: () -> Unit = {},
@@ -129,6 +132,28 @@ fun KelolaJadwalScreen(
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
+                    if (uiState.daftarPeriode.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(top = paddingSmall),
+                            horizontalArrangement = Arrangement.spacedBy(paddingSmall)
+                        ) {
+                            uiState.daftarPeriode.forEach { periode ->
+                                ChipFilter(
+                                    teks = stringResource(
+                                        R.string.format_periode,
+                                        periode.semester,
+                                        periode.tahun_ajaran
+                                    ),
+                                    terpilih = uiState.periodeTerpilih == periode.periode_id,
+                                    onClick = { viewModel.pilihPeriode(periode.periode_id) }
+                                )
+                            }
+                        }
+                    }
+
                     PullToRefreshBox(
                         isRefreshing = uiState.sedangMemuat && uiState.daftarJadwal.isNotEmpty(),
                         onRefresh = viewModel::muatDaftar,
@@ -203,7 +228,9 @@ fun KelolaJadwalScreen(
                                     ) {
                                         itemsIndexed(
                                             items = uiState.daftarJadwal,
-                                            key = { _, jadwal -> "${jadwal.uname}|${jadwal.kodeMk}" }
+                                            key = { _, jadwal ->
+                                                "${jadwal.uname}|${jadwal.kodeMk}|${jadwal.periodeId}"
+                                            }
                                         ) { index, jadwal ->
                                             val varianJenis = if (jadwal.jenis == instrukturLabel) {
                                                 VarianStatusChip.INSTRUKTUR
@@ -221,8 +248,12 @@ fun KelolaJadwalScreen(
                                                 nama = jadwal.nama,
                                                 barisPendukung = labelMk.ifBlank { teksHari },
                                                 barisTambahan = if (labelMk.isNotBlank()) teksHari else null,
-                                                onKlikBaris = { onUbah(jadwal.uname, jadwal.kodeMk) },
-                                                onUbah = { onUbah(jadwal.uname, jadwal.kodeMk) },
+                                                onKlikBaris = {
+                                                    onUbah(jadwal.uname, jadwal.kodeMk, jadwal.periodeId)
+                                                },
+                                                onUbah = {
+                                                    onUbah(jadwal.uname, jadwal.kodeMk, jadwal.periodeId)
+                                                },
                                                 onHapus = { viewModel.mintaHapus(jadwal) },
                                                 chipSamping = {
                                                     ChipStatus(

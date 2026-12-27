@@ -8,7 +8,8 @@ data class AdminModel(
     val nama_admin: String,
     val no_tlpn: String,
     val alamat: String,
-    val peran: String
+    val peran: String,
+    val status: String = "Aktif"
 )
 
 @Serializable
@@ -24,5 +25,6 @@ data class TambahAdminRequest(
 data class UbahAdminRequest(
     val nama_admin: String,
     val no_tlpn: String,
-    val alamat: String
+    val alamat: String,
+    val status: String? = null
 )

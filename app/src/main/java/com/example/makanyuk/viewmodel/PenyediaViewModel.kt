@@ -69,6 +69,7 @@ object PenyediaViewModel {
             val container = aplikasiMakanYuk().container
             KelolaJadwalViewModel(
                 jadwalRepository = container.jadwalRepository,
+                masterRepository = container.masterRepository,
                 konteks = container.konteks
             )
         }
@@ -109,6 +110,7 @@ object PenyediaViewModel {
                 savedStateHandle = createSavedStateHandle(),
                 jadwalRepository = container.jadwalRepository,
                 anggotaRepository = container.anggotaRepository,
+                masterRepository = container.masterRepository,
                 konteks = container.konteks
             )
         }
@@ -132,6 +134,43 @@ object PenyediaViewModel {
             val container = aplikasiMakanYuk().container
             ScanQrViewModel(
                 qrRepository = container.qrRepository,
+                konteks = container.konteks
+            )
+        }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            MonitoringPengambilanViewModel(
+                jadwalRepository = container.jadwalRepository,
+                konteks = container.konteks
+            )
+        }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            KelolaMatakuliahViewModel(
+                masterRepository = container.masterRepository,
+                konteks = container.konteks
+            )
+        }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            FormMatakuliahViewModel(
+                savedStateHandle = createSavedStateHandle(),
+                masterRepository = container.masterRepository,
+                konteks = container.konteks
+            )
+        }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            KelolaPeriodeViewModel(
+                masterRepository = container.masterRepository,
+                konteks = container.konteks
+            )
+        }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            FormPeriodeViewModel(
+                savedStateHandle = createSavedStateHandle(),
+                masterRepository = container.masterRepository,
                 konteks = container.konteks
             )
         }

@@ -103,6 +103,10 @@ class LogBroadcastViewModel(
     }
 
     fun mintaHapus(log: LogBroadcastModel) {
+        if (!Validasi.sudahBerusiaDuaBelasBulan(log.waktu_kirim)) {
+            _pesan.value = konteks.getString(R.string.pesan_retensi_log_12_bulan)
+            return
+        }
         _uiState.update { it.copy(targetHapus = log) }
     }
 

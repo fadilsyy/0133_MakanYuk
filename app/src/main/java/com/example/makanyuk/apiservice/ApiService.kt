@@ -8,6 +8,8 @@ import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.LogBroadcastModel
 import com.example.makanyuk.modeldata.LoginRequest
 import com.example.makanyuk.modeldata.MatakuliahModel
+import com.example.makanyuk.modeldata.MonitoringPengambilanModel
+import com.example.makanyuk.modeldata.PeriodeModel
 import com.example.makanyuk.modeldata.QrHarianModel
 import com.example.makanyuk.modeldata.RefreshRequest
 import com.example.makanyuk.modeldata.RefreshResponse
@@ -18,14 +20,17 @@ import com.example.makanyuk.modeldata.SayaModel
 import com.example.makanyuk.modeldata.ScanQrRequest
 import com.example.makanyuk.modeldata.ScanQrResponse
 import com.example.makanyuk.modeldata.SesiModel
+import com.example.makanyuk.modeldata.SimpanPeriodeRequest
 import com.example.makanyuk.modeldata.TambahAdminRequest
 import com.example.makanyuk.modeldata.TambahAnggotaRequest
 import com.example.makanyuk.modeldata.TambahJadwalRequest
 import com.example.makanyuk.modeldata.TambahLogRequest
+import com.example.makanyuk.modeldata.TambahMatakuliahRequest
 import com.example.makanyuk.modeldata.UbahAdminRequest
 import com.example.makanyuk.modeldata.UbahAnggotaRequest
 import com.example.makanyuk.modeldata.UbahJadwalRequest
 import com.example.makanyuk.modeldata.UbahLogRequest
+import com.example.makanyuk.modeldata.UbahMatakuliahRequest
 import kotlinx.serialization.json.JsonElement
 import retrofit2.Response
 import retrofit2.http.Body
@@ -129,12 +134,55 @@ interface ApiService {
         @Body request: ResetPasswordRequest
     ): Response<ResponsApi<JsonElement>>
 
+    @GET("monitoring-pengambilan")
+    suspend fun ambilMonitoringPengambilan(): Response<ResponsApi<MonitoringPengambilanModel>>
+
     @GET("matakuliah")
-    suspend fun ambilDaftarMatakuliah(): Response<ResponsApi<List<MatakuliahModel>>>
+    suspend fun ambilDaftarMatakuliah(
+        @Query("q") q: String? = null
+    ): Response<ResponsApi<List<MatakuliahModel>>>
+
+    @POST("matakuliah")
+    suspend fun tambahMatakuliah(
+        @Body request: TambahMatakuliahRequest
+    ): Response<ResponsApi<MatakuliahModel>>
+
+    @PUT("matakuliah/{kode_mk}")
+    suspend fun ubahMatakuliah(
+        @Path("kode_mk") kodeMk: String,
+        @Body request: UbahMatakuliahRequest
+    ): Response<ResponsApi<MatakuliahModel>>
+
+    @DELETE("matakuliah/{kode_mk}")
+    suspend fun hapusMatakuliah(
+        @Path("kode_mk") kodeMk: String
+    ): Response<ResponsApi<JsonElement>>
+
+    @GET("periode")
+    suspend fun ambilDaftarPeriode(
+        @Query("q") q: String? = null
+    ): Response<ResponsApi<List<PeriodeModel>>>
+
+    @POST("periode")
+    suspend fun tambahPeriode(
+        @Body request: SimpanPeriodeRequest
+    ): Response<ResponsApi<PeriodeModel>>
+
+    @PUT("periode/{periode_id}")
+    suspend fun ubahPeriode(
+        @Path("periode_id") periodeId: String,
+        @Body request: SimpanPeriodeRequest
+    ): Response<ResponsApi<PeriodeModel>>
+
+    @DELETE("periode/{periode_id}")
+    suspend fun hapusPeriode(
+        @Path("periode_id") periodeId: String
+    ): Response<ResponsApi<JsonElement>>
 
     @GET("jadwal")
     suspend fun ambilDaftarJadwal(
-        @Query("q") q: String? = null
+        @Query("q") q: String? = null,
+        @Query("periode_id") periodeId: String? = null
     ): Response<ResponsApi<List<JadwalModel>>>
 
     @POST("jadwal")
@@ -153,7 +201,8 @@ interface ApiService {
     suspend fun hapusJadwal(
         @Path("uname") uname: String,
         @Path("hari") hari: String,
-        @Query("kode_mk") kodeMk: String? = null
+        @Query("kode_mk") kodeMk: String? = null,
+        @Query("periode_id") periodeId: String? = null
     ): Response<ResponsApi<JsonElement>>
 
     @GET("log")

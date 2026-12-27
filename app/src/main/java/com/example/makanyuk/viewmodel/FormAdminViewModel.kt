@@ -22,6 +22,7 @@ data class FormAdminUiState(
     val namaAdmin: String = "",
     val noTlpn: String = "",
     val alamat: String = "",
+    val status: String = "Aktif",
     val kesalahanField: Map<String, String> = emptyMap(),
     val sedangMemuatAwal: Boolean = false,
     val pesanGagalMuat: String? = null,
@@ -71,6 +72,7 @@ class FormAdminViewModel(
                                 namaAdmin = admin.nama_admin,
                                 noTlpn = admin.no_tlpn,
                                 alamat = admin.alamat,
+                                status = admin.status.ifBlank { "Aktif" },
                                 sedangMemuatAwal = false,
                                 pesanGagalMuat = null
                             )
@@ -130,6 +132,10 @@ class FormAdminViewModel(
         _uiState.update { it.copy(alamat = nilai, kesalahanField = it.kesalahanField - "alamat") }
     }
 
+    fun ubahStatus(nilai: String) {
+        _uiState.update { it.copy(status = nilai, kesalahanField = it.kesalahanField - "status") }
+    }
+
     fun simpan() {
         val state = _uiState.value
         if (state.sedangMenyimpan || state.sedangMemuatAwal) return
@@ -156,7 +162,8 @@ class FormAdminViewModel(
                     request = UbahAdminRequest(
                         nama_admin = state.namaAdmin.trim(),
                         no_tlpn = state.noTlpn.trim(),
-                        alamat = state.alamat.trim()
+                        alamat = state.alamat.trim(),
+                        status = state.status
                     )
                 )
             } else {
@@ -202,7 +209,7 @@ class FormAdminViewModel(
         }
 
         if ((hasil.kode == 400 || hasil.kode == 409) && hasil.kesalahan.isNotEmpty()) {
-            val fieldSah = setOf("uname", "password", "nama_admin", "no_tlpn", "alamat")
+            val fieldSah = setOf("uname", "password", "nama_admin", "no_tlpn", "alamat", "status")
             val errorKolom = hasil.kesalahan.filterKeys { it in fieldSah }
             val errorLain = hasil.kesalahan.filterKeys { it !in fieldSah }.values
             _uiState.update {

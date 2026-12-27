@@ -25,19 +25,26 @@ import com.example.makanyuk.uicontroller.route.DestinasiFormTambahAsisten
 import com.example.makanyuk.uicontroller.route.DestinasiFormTambahInstruktur
 import com.example.makanyuk.uicontroller.route.DestinasiFormTambahJadwal
 import com.example.makanyuk.uicontroller.route.DestinasiFormTambahLog
+import com.example.makanyuk.uicontroller.route.DestinasiFormTambahMatakuliah
+import com.example.makanyuk.uicontroller.route.DestinasiFormTambahPeriode
 import com.example.makanyuk.uicontroller.route.DestinasiFormUbahAdmin
 import com.example.makanyuk.uicontroller.route.DestinasiFormUbahAsisten
 import com.example.makanyuk.uicontroller.route.DestinasiFormUbahInstruktur
 import com.example.makanyuk.uicontroller.route.DestinasiFormUbahJadwal
 import com.example.makanyuk.uicontroller.route.DestinasiFormUbahLog
+import com.example.makanyuk.uicontroller.route.DestinasiFormUbahMatakuliah
+import com.example.makanyuk.uicontroller.route.DestinasiFormUbahPeriode
 import com.example.makanyuk.uicontroller.route.DestinasiImporCsv
 import com.example.makanyuk.uicontroller.route.DestinasiInformasi
 import com.example.makanyuk.uicontroller.route.DestinasiKelolaAdmin
 import com.example.makanyuk.uicontroller.route.DestinasiKelolaAsisten
 import com.example.makanyuk.uicontroller.route.DestinasiKelolaInstruktur
 import com.example.makanyuk.uicontroller.route.DestinasiKelolaJadwal
+import com.example.makanyuk.uicontroller.route.DestinasiKelolaMatakuliah
+import com.example.makanyuk.uicontroller.route.DestinasiKelolaPeriode
 import com.example.makanyuk.uicontroller.route.DestinasiLogBroadcast
 import com.example.makanyuk.uicontroller.route.DestinasiLogin
+import com.example.makanyuk.uicontroller.route.DestinasiMonitoringPengambilan
 import com.example.makanyuk.uicontroller.route.DestinasiQrHarian
 import com.example.makanyuk.uicontroller.route.DestinasiScanQr
 import com.example.makanyuk.view.BerandaAdminScreen
@@ -48,6 +55,8 @@ import com.example.makanyuk.view.FormAsistenScreen
 import com.example.makanyuk.view.FormInstrukturScreen
 import com.example.makanyuk.view.FormJadwalScreen
 import com.example.makanyuk.view.FormLogScreen
+import com.example.makanyuk.view.FormMatakuliahScreen
+import com.example.makanyuk.view.FormPeriodeScreen
 import com.example.makanyuk.view.ImporCsvScreen
 import com.example.makanyuk.view.IndikatorMuat
 import com.example.makanyuk.view.InformasiScreen
@@ -55,9 +64,12 @@ import com.example.makanyuk.view.KelolaAdminScreen
 import com.example.makanyuk.view.KelolaAsistenScreen
 import com.example.makanyuk.view.KelolaInstrukturScreen
 import com.example.makanyuk.view.KelolaJadwalScreen
+import com.example.makanyuk.view.KelolaMatakuliahScreen
+import com.example.makanyuk.view.KelolaPeriodeScreen
 import com.example.makanyuk.view.LatarKaca
 import com.example.makanyuk.view.LogBroadcastScreen
 import com.example.makanyuk.view.LoginScreen
+import com.example.makanyuk.view.MonitoringPengambilanScreen
 import com.example.makanyuk.view.QrHarianScreen
 import com.example.makanyuk.view.ScanQrScreen
 import com.example.makanyuk.viewmodel.PenyediaViewModel
@@ -173,6 +185,11 @@ fun PetaNavigasi(
                 onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
                 onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
                 onKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) },
+                onMonitoringPengambilan = {
+                    navController.navigate(DestinasiMonitoringPengambilan.route)
+                },
+                onKelolaMatakuliah = { navController.navigate(DestinasiKelolaMatakuliah.route) },
+                onKelolaPeriode = { navController.navigate(DestinasiKelolaPeriode.route) },
                 onQrHarian = { navController.navigate(DestinasiQrHarian.route) },
                 onBroadcast = { navController.navigate(DestinasiBroadcast.route) },
                 onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) }
@@ -189,6 +206,11 @@ fun PetaNavigasi(
                 onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
                 onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
                 onKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) },
+                onMonitoringPengambilan = {
+                    navController.navigate(DestinasiMonitoringPengambilan.route)
+                },
+                onKelolaMatakuliah = { navController.navigate(DestinasiKelolaMatakuliah.route) },
+                onKelolaPeriode = { navController.navigate(DestinasiKelolaPeriode.route) },
                 onQrHarian = { navController.navigate(DestinasiQrHarian.route) },
                 onBroadcast = { navController.navigate(DestinasiBroadcast.route) },
                 onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) }
@@ -291,8 +313,10 @@ fun PetaNavigasi(
             KelolaJadwalScreen(
                 onKembali = kembali,
                 onTambah = { navController.navigate(DestinasiFormTambahJadwal.route) },
-                onUbah = { uname, kodeMk ->
-                    navController.navigate(DestinasiFormUbahJadwal.buatRoute(uname, kodeMk))
+                onUbah = { uname, kodeMk, periodeId ->
+                    navController.navigate(
+                        DestinasiFormUbahJadwal.buatRoute(uname, kodeMk, periodeId)
+                    )
                 },
                 pesanSukses = pesanSukses,
                 onPesanSuksesDikonsumsi = {
@@ -307,6 +331,90 @@ fun PetaNavigasi(
 
         composable(DestinasiQrHarian.route) {
             QrHarianScreen(onKembali = kembali)
+        }
+
+        composable(DestinasiMonitoringPengambilan.route) {
+            MonitoringPengambilanScreen(onKembali = kembali)
+        }
+
+        composable(DestinasiKelolaMatakuliah.route) { entry ->
+            val pesanSukses by entry.savedStateHandle
+                .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
+                .collectAsState()
+            KelolaMatakuliahScreen(
+                onKembali = kembali,
+                onTambah = { navController.navigate(DestinasiFormTambahMatakuliah.route) },
+                onUbah = { kodeMk ->
+                    navController.navigate(DestinasiFormUbahMatakuliah.buatRoute(kodeMk))
+                },
+                pesanSukses = pesanSukses,
+                onPesanSuksesDikonsumsi = {
+                    entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
+                }
+            )
+        }
+
+        composable(DestinasiFormTambahMatakuliah.route) {
+            FormMatakuliahScreen(
+                judul = stringResource(DestinasiFormTambahMatakuliah.titleRes),
+                isUbah = false,
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
+            )
+        }
+
+        composable(
+            route = DestinasiFormUbahMatakuliah.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiFormUbahMatakuliah.ARG_KODE_MK) { type = NavType.StringType }
+            )
+        ) {
+            FormMatakuliahScreen(
+                judul = stringResource(DestinasiFormUbahMatakuliah.titleRes),
+                isUbah = true,
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
+            )
+        }
+
+        composable(DestinasiKelolaPeriode.route) { entry ->
+            val pesanSukses by entry.savedStateHandle
+                .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
+                .collectAsState()
+            KelolaPeriodeScreen(
+                onKembali = kembali,
+                onTambah = { navController.navigate(DestinasiFormTambahPeriode.route) },
+                onUbah = { periodeId ->
+                    navController.navigate(DestinasiFormUbahPeriode.buatRoute(periodeId))
+                },
+                pesanSukses = pesanSukses,
+                onPesanSuksesDikonsumsi = {
+                    entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
+                }
+            )
+        }
+
+        composable(DestinasiFormTambahPeriode.route) {
+            FormPeriodeScreen(
+                judul = stringResource(DestinasiFormTambahPeriode.titleRes),
+                isUbah = false,
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
+            )
+        }
+
+        composable(
+            route = DestinasiFormUbahPeriode.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiFormUbahPeriode.ARG_PERIODE_ID) { type = NavType.StringType }
+            )
+        ) {
+            FormPeriodeScreen(
+                judul = stringResource(DestinasiFormUbahPeriode.titleRes),
+                isUbah = true,
+                onKembali = kembali,
+                onBerhasil = kembaliDenganPesan
+            )
         }
 
         composable(DestinasiLogBroadcast.route) { entry ->
@@ -406,7 +514,8 @@ fun PetaNavigasi(
             route = DestinasiFormUbahJadwal.routeDenganArgumen,
             arguments = listOf(
                 navArgument(DestinasiFormUbahJadwal.ARG_UNAME) { type = NavType.StringType },
-                navArgument(DestinasiFormUbahJadwal.ARG_KODE_MK) { type = NavType.StringType }
+                navArgument(DestinasiFormUbahJadwal.ARG_KODE_MK) { type = NavType.StringType },
+                navArgument(DestinasiFormUbahJadwal.ARG_PERIODE_ID) { type = NavType.StringType }
             )
         ) {
             FormJadwalScreen(

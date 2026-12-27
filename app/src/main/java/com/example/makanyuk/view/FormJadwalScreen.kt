@@ -105,7 +105,11 @@ fun FormJadwalScreen(
         return
     }
 
-    val siapSimpan = isUbah || (uiState.daftarOpsi.isNotEmpty() && uiState.daftarMatakuliah.isNotEmpty())
+    val siapSimpan = isUbah || (
+        uiState.daftarOpsi.isNotEmpty() &&
+            uiState.daftarMatakuliah.isNotEmpty() &&
+            uiState.daftarPeriode.isNotEmpty()
+        )
 
     KerangkaForm(
         judul = judul,
@@ -125,10 +129,46 @@ fun FormJadwalScreen(
                 label = stringResource(R.string.label_jenis)
             )
             KolomBacaSaja(
-                nilai = uiState.matakuliahBacaSaja,
-                label = stringResource(R.string.label_matakuliah)
+                nilai = uiState.periodeBacaSaja,
+                label = stringResource(R.string.label_periode)
+            )
+            DropdownPilihan(
+                label = stringResource(R.string.label_matakuliah),
+                pilihan = uiState.daftarMatakuliah.map { it.label },
+                terpilih = uiState.labelMkTerpilih,
+                onPilih = viewModel::pilihMatakuliah,
+                enabled = !uiState.sedangMenyimpan && uiState.daftarMatakuliah.isNotEmpty(),
+                pesanError = uiState.kesalahanField["kode_mk"]
             )
         } else {
+            DropdownPilihan(
+                label = stringResource(R.string.label_periode),
+                pilihan = uiState.daftarPeriode.map { it.label },
+                terpilih = uiState.labelPeriodeTerpilih,
+                onPilih = viewModel::pilihPeriode,
+                enabled = !uiState.sedangMenyimpan && uiState.daftarPeriode.isNotEmpty(),
+                pesanError = uiState.kesalahanField["periode_id"]
+            )
+            if (uiState.daftarPeriode.isEmpty()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(
+                        dimensionResource(R.dimen.padding_extra_small)
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
+                    )
+                    Text(
+                        text = stringResource(R.string.pesan_belum_ada_periode),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             DropdownPilihan(
                 label = stringResource(R.string.label_asisten_atau_instruktur),
                 pilihan = uiState.daftarOpsi.map { it.label },

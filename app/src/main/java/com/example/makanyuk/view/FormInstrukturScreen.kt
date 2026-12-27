@@ -141,5 +141,19 @@ fun FormInstrukturScreen(
             enabled = !uiState.sedangMenyimpan,
             pesanError = uiState.kesalahanField["id_tele"]
         )
+        if (isUbah) {
+            val opsiStatus = listOf(
+                stringResource(R.string.status_aktif),
+                stringResource(R.string.status_nonaktif)
+            )
+            DropdownPilihan(
+                label = stringResource(R.string.label_status),
+                pilihan = opsiStatus,
+                terpilih = uiState.status,
+                onPilih = viewModel::ubahStatus,
+                enabled = !uiState.sedangMenyimpan,
+                pesanError = uiState.kesalahanField["status"]
+            )
+        }
     }
 }

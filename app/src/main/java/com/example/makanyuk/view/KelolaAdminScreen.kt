@@ -216,15 +216,30 @@ fun KelolaAdminScreen(
                                                 onUbah = { onUbah(admin.uname) },
                                                 onHapus = { viewModel.mintaHapus(admin) },
                                                 chipSamping = {
+                                                    val teksBadge = if (admin.status.equals("Aktif", ignoreCase = true)) {
+                                                        admin.peran
+                                                    } else {
+                                                        stringResource(R.string.status_nonaktif)
+                                                    }
+                                                    val warnaContainer = if (admin.status.equals("Aktif", ignoreCase = true)) {
+                                                        MaterialTheme.colorScheme.primaryContainer
+                                                    } else {
+                                                        WarnaMakanYuk.statusPendingContainer
+                                                    }
+                                                    val warnaKonten = if (admin.status.equals("Aktif", ignoreCase = true)) {
+                                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onTertiaryContainer
+                                                    }
                                                     Surface(
                                                         shape = RoundedCornerShape(
                                                             dimensionResource(R.dimen.radius_small)
                                                         ),
-                                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                                        color = warnaContainer,
+                                                        contentColor = warnaKonten
                                                     ) {
                                                         Text(
-                                                            text = admin.peran,
+                                                            text = teksBadge,
                                                             style = MaterialTheme.typography.labelMedium,
                                                             maxLines = 1,
                                                             overflow = TextOverflow.Ellipsis,

@@ -25,10 +25,13 @@ import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.CoPresent
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LunchDining
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -83,6 +86,9 @@ fun BerandaAdminScreen(
     onKelolaAsisten: () -> Unit,
     onKelolaInstruktur: () -> Unit,
     onKelolaJadwal: () -> Unit,
+    onMonitoringPengambilan: () -> Unit,
+    onKelolaMatakuliah: () -> Unit,
+    onKelolaPeriode: () -> Unit,
     onQrHarian: () -> Unit,
     onBroadcast: () -> Unit,
     onLogBroadcast: () -> Unit,
@@ -144,6 +150,33 @@ fun BerandaAdminScreen(
                 containerIkon = secondaryContainer,
                 tintIkon = onSecondaryContainer,
                 onClick = onKelolaJadwal
+            )
+        )
+        add(
+            ItemMenuGrupAdmin(
+                judul = stringResource(R.string.judul_monitoring_pengambilan),
+                ikon = Icons.Outlined.FactCheck,
+                containerIkon = secondaryContainer,
+                tintIkon = onSecondaryContainer,
+                onClick = onMonitoringPengambilan
+            )
+        )
+        add(
+            ItemMenuGrupAdmin(
+                judul = stringResource(R.string.judul_kelola_matakuliah),
+                ikon = Icons.Outlined.MenuBook,
+                containerIkon = neutralContainer,
+                tintIkon = neutralContent,
+                onClick = onKelolaMatakuliah
+            )
+        )
+        add(
+            ItemMenuGrupAdmin(
+                judul = stringResource(R.string.judul_kelola_periode),
+                ikon = Icons.Outlined.DateRange,
+                containerIkon = neutralContainer,
+                tintIkon = neutralContent,
+                onClick = onKelolaPeriode
             )
         )
         add(
@@ -285,7 +318,7 @@ fun BerandaAdminScreen(
                                         }
                                     }
 
-                                    KartuRingkasan {
+                                    KartuRingkasan(onClick = onMonitoringPengambilan) {
                                         Column(
                                             modifier = Modifier.fillMaxWidth(),
                                             verticalArrangement = Arrangement.spacedBy(paddingSmall)
@@ -349,10 +382,47 @@ fun BerandaAdminScreen(
                                             }
 
                                             Text(
-                                                text = stringResource(R.string.beranda_ringkasan_keterangan),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                text = stringResource(
+                                                    R.string.format_ringkasan_ambil,
+                                                    ringkasan?.sudah_mengambil ?: 0,
+                                                    ringkasan?.belum_mengambil ?: 0
+                                                ),
+                                                style = MaterialTheme.typography.titleSmall.copy(
+                                                    fontFeatureSettings = "tnum"
+                                                ),
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
+
+                                            val infoPeriode = if (
+                                                !ringkasan?.semester.isNullOrBlank() &&
+                                                !ringkasan?.tahun_ajaran.isNullOrBlank()
+                                            ) {
+                                                stringResource(
+                                                    R.string.format_periode,
+                                                    ringkasan?.semester.orEmpty(),
+                                                    ringkasan?.tahun_ajaran.orEmpty()
+                                                )
+                                            } else {
+                                                stringResource(R.string.beranda_ringkasan_keterangan)
+                                            }
+
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = infoPeriode,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Text(
+                                                    text = stringResource(R.string.aksi_lihat_rincian),
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = WarnaMakanYuk.primaryText
+                                                )
+                                            }
                                         }
                                     }
 

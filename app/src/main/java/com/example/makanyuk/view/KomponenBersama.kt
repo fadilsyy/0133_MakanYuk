@@ -296,12 +296,14 @@ fun KartuMenu(
 @Composable
 fun KartuRingkasan(
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     KartuKaca(
         modifier = modifier,
         fluted = false,
         penonjolan = true,
+        onClick = onClick,
         content = content
     )
 }

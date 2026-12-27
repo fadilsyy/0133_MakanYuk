@@ -114,8 +114,13 @@ class KelolaAdminViewModel(
                 is HasilApi.Gagal -> {
                     _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
                     if (hasil.kode != 401) {
-                        _pesan.value = hasil.pesan.ifBlank {
+                        val pesanDasar = hasil.pesan.ifBlank {
                             konteks.getString(R.string.pesan_kesalahan_umum)
+                        }
+                        _pesan.value = if (hasil.kode == 422) {
+                            konteks.getString(R.string.pesan_saran_nonaktifkan_akun, pesanDasar)
+                        } else {
+                            pesanDasar
                         }
                         if (hasil.kode == 404) muatDaftar()
                     }

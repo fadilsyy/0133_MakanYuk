@@ -510,13 +510,34 @@ fun ScanQrScreen(
                 )
             },
             text = {
-                Text(
-                    text = hasil.pesan,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(
+                        dimensionResource(R.dimen.padding_small)
+                    )
+                ) {
+                    Text(
+                        text = hasil.pesan,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    if (hasil.berhasil && !hasil.pengambilanId.isNullOrBlank() && !hasil.waktuAmbil.isNullOrBlank()) {
+                        Text(
+                            text = stringResource(
+                                R.string.format_bukti_scan,
+                                hasil.pengambilanId,
+                                hasil.waktuAmbil
+                            ),
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontFeatureSettings = "tnum"
+                            ),
+                            color = WarnaMakanYuk.statusSuccess,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
             },
             dismissButton = {
                 TombolTeks(

@@ -5,8 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.makanyuk.R
 import com.example.makanyuk.modeldata.JadwalModel
+import com.example.makanyuk.modeldata.PeriodeModel
 import com.example.makanyuk.repositori.HasilApi
 import com.example.makanyuk.repositori.JadwalRepository
+import com.example.makanyuk.repositori.MasterRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,11 +23,16 @@ data class JadwalPenggunaItem(
     val jenis: String,
     val kodeMk: String,
     val namaMatakuliah: String,
-    val daftarHari: List<String>
+    val periodeId: String,
+    val labelPeriode: String,
+    val daftarHari: List<String>,
+    val daftarCreatedAt: List<String>
 )
 
 data class KelolaJadwalUiState(
     val daftarJadwal: List<JadwalPenggunaItem> = emptyList(),
+    val daftarPeriode: List<PeriodeModel> = emptyList(),
+    val periodeTerpilih: String? = null,
     val kueri: String = "",
     val sedangMemuat: Boolean = true,
     val pesanGagalMuat: String? = null,
@@ -35,6 +42,7 @@ data class KelolaJadwalUiState(
 
 class KelolaJadwalViewModel(
     private val jadwalRepository: JadwalRepository,
+    private val masterRepository: MasterRepository,
     private val konteks: Context
 ) : ViewModel() {
     private val urutanHari = listOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu")
@@ -56,7 +64,29 @@ class KelolaJadwalViewModel(
         jobMuat?.cancel()
         jobMuat = viewModelScope.launch {
             _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
-            when (val hasil = jadwalRepository.ambilDaftar(_uiState.value.kueri.trim())) {
+            if (_uiState.value.daftarPeriode.isEmpty()) {
+                when (val hasilPeriode = masterRepository.ambilDaftarPeriode()) {
+                    is HasilApi.Sukses -> {
+                        val aktif = hasilPeriode.data.firstOrNull { it.aktif }
+                            ?: hasilPeriode.data.firstOrNull()
+                        _uiState.update { state ->
+                            state.copy(
+                                daftarPeriode = hasilPeriode.data,
+                                periodeTerpilih = state.periodeTerpilih ?: aktif?.periode_id
+                            )
+                        }
+                    }
+
+                    else -> Unit
+                }
+            }
+            val state = _uiState.value
+            when (
+                val hasil = jadwalRepository.ambilDaftar(
+                    q = state.kueri.trim(),
+                    periodeId = state.periodeTerpilih
+                )
+            ) {
                 is HasilApi.Sukses -> {
                     _uiState.update {
                         it.copy(
@@ -90,6 +120,12 @@ class KelolaJadwalViewModel(
         }
     }
 
+    fun pilihPeriode(periodeId: String) {
+        if (_uiState.value.periodeTerpilih == periodeId) return
+        _uiState.update { it.copy(periodeTerpilih = periodeId) }
+        muatDaftar()
+    }
+
     fun ubahKueri(nilai: String) {
         _uiState.update { it.copy(kueri = nilai) }
         jobCari?.cancel()
@@ -100,6 +136,13 @@ class KelolaJadwalViewModel(
     }
 
     fun mintaHapus(jadwal: JadwalPenggunaItem) {
+        val adaBelumSetahun = jadwal.daftarCreatedAt.any {
+            it.isNotBlank() && !Validasi.sudahBerusiaDuaBelasBulan(it)
+        }
+        if (adaBelumSetahun) {
+            _pesan.value = konteks.getString(R.string.pesan_retensi_jadwal_12_bulan)
+            return
+        }
         _uiState.update { it.copy(targetHapus = jadwal) }
     }
 
@@ -119,7 +162,14 @@ class KelolaJadwalViewModel(
             var pesan404Terakhir = ""
 
             for (hari in target.daftarHari) {
-                when (val hasil = jadwalRepository.hapus(target.uname, hari, target.kodeMk)) {
+                when (
+                    val hasil = jadwalRepository.hapus(
+                        uname = target.uname,
+                        hari = hari,
+                        kodeMk = target.kodeMk,
+                        periodeId = target.periodeId
+                    )
+                ) {
                     is HasilApi.Sukses -> {
                         if (hasil.pesan.isNotBlank()) pesanTerakhir = hasil.pesan
                     }
@@ -164,7 +214,7 @@ class KelolaJadwalViewModel(
     }
 
     private fun kelompokkanJadwal(daftar: List<JadwalModel>): List<JadwalPenggunaItem> =
-        daftar.groupBy { it.uname to it.kode_mk }
+        daftar.groupBy { Triple(it.uname, it.kode_mk, it.periode_id) }
             .values
             .map { baris ->
                 val contoh = baris.first()
@@ -174,13 +224,21 @@ class KelolaJadwalViewModel(
                         val indeks = urutanHari.indexOf(hari)
                         if (indeks >= 0) indeks else Int.MAX_VALUE
                     }
+                val labelPeriode = if (contoh.tahun_ajaran.isNotBlank() && contoh.semester.isNotBlank()) {
+                    konteks.getString(R.string.format_periode, contoh.semester, contoh.tahun_ajaran)
+                } else {
+                    contoh.periode_id
+                }
                 JadwalPenggunaItem(
                     uname = contoh.uname,
                     nama = contoh.nama,
                     jenis = contoh.jenis,
                     kodeMk = contoh.kode_mk,
                     namaMatakuliah = contoh.nama_matakuliah,
-                    daftarHari = daftarHariUrut
+                    periodeId = contoh.periode_id,
+                    labelPeriode = labelPeriode,
+                    daftarHari = daftarHariUrut,
+                    daftarCreatedAt = baris.map { it.created_at }
                 )
             }
             .sortedWith(compareBy({ it.nama.lowercase() }, { it.namaMatakuliah.lowercase() }))

@@ -21,6 +21,7 @@ data class FormAnggotaUiState(
     val password: String = "",
     val nama: String = "",
     val idTele: String = "",
+    val status: String = "Aktif",
     val kesalahanField: Map<String, String> = emptyMap(),
     val sedangMemuatAwal: Boolean = false,
     val pesanGagalMuat: String? = null,
@@ -69,6 +70,7 @@ class FormAsistenViewModel(
                                 uname = asisten.uname,
                                 nama = asisten.nama,
                                 idTele = asisten.id_tele,
+                                status = asisten.status.ifBlank { "Aktif" },
                                 sedangMemuatAwal = false,
                                 pesanGagalMuat = null
                             )
@@ -122,6 +124,10 @@ class FormAsistenViewModel(
         _uiState.update { it.copy(idTele = nilai, kesalahanField = it.kesalahanField - "id_tele") }
     }
 
+    fun ubahStatus(nilai: String) {
+        _uiState.update { it.copy(status = nilai, kesalahanField = it.kesalahanField - "status") }
+    }
+
     fun simpan() {
         val state = _uiState.value
         if (state.sedangMenyimpan || state.sedangMemuatAwal) return
@@ -154,7 +160,8 @@ class FormAsistenViewModel(
                     uname = state.uname,
                     request = UbahAnggotaRequest(
                         nama = state.nama.trim(),
-                        id_tele = idTeleNormal
+                        id_tele = idTeleNormal,
+                        status = state.status
                     )
                 )
             } else {
@@ -199,7 +206,7 @@ class FormAsistenViewModel(
         }
 
         if ((hasil.kode == 400 || hasil.kode == 409) && hasil.kesalahan.isNotEmpty()) {
-            val fieldSah = setOf("uname", "password", "nama", "id_tele")
+            val fieldSah = setOf("uname", "password", "nama", "id_tele", "status")
             val errorKolom = hasil.kesalahan.filterKeys { it in fieldSah }
             val errorLain = hasil.kesalahan.filterKeys { it !in fieldSah }.values
             _uiState.update {

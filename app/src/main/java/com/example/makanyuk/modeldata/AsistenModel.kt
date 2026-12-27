@@ -21,7 +21,8 @@ data class TambahAnggotaRequest(
 @Serializable
 data class UbahAnggotaRequest(
     val nama: String,
-    val id_tele: String
+    val id_tele: String,
+    val status: String? = null
 )
 
 @Serializable

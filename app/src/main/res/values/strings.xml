@@ -26,6 +26,13 @@
     <string name="judul_qr_harian">QR Harian</string>
     <string name="judul_scan_qr">Scan QR</string>
     <string name="tab_scan">Scan</string>
+    <string name="judul_monitoring_pengambilan">Monitoring Pengambilan</string>
+    <string name="judul_kelola_matakuliah">Kelola Mata Kuliah</string>
+    <string name="judul_tambah_matakuliah">Tambah Mata Kuliah</string>
+    <string name="judul_ubah_matakuliah">Ubah Mata Kuliah</string>
+    <string name="judul_kelola_periode">Kelola Periode Akademik</string>
+    <string name="judul_tambah_periode">Tambah Periode</string>
+    <string name="judul_ubah_periode">Ubah Periode</string>
 
     <!-- Login -->
     <string name="login_subjudul">Pengambilan MBG Asisten &amp; Instruktur</string>
@@ -78,6 +85,14 @@
     <string name="filter_1_bulan">1 bulan</string>
     <string name="filter_2_bulan">2 bulan</string>
     <string name="filter_3_bulan">3 bulan</string>
+    <string name="filter_6_bulan">6 bulan</string>
+    <string name="filter_12_bulan">12 bulan</string>
+    <string name="filter_24_bulan">24 bulan</string>
+    <string name="filter_semua">Semua</string>
+    <string name="filter_belum_ambil">Belum ambil</string>
+    <string name="filter_sudah_ambil">Sudah ambil</string>
+    <string name="pencarian_matakuliah">Cari kode atau nama mata kuliah</string>
+    <string name="pencarian_periode">Cari tahun ajaran atau semester</string>
 
     <!-- Impor CSV -->
     <string name="impor_format_berkas">Format berkas</string>
@@ -113,16 +128,31 @@
     <string name="label_waktu_kirim">Waktu kirim</string>
     <string name="label_keterangan">Keterangan</string>
     <string name="label_matakuliah">Mata kuliah</string>
+    <string name="label_kode_mk">Kode mata kuliah</string>
+    <string name="label_nama_mk">Nama mata kuliah</string>
+    <string name="label_periode">Periode akademik</string>
+    <string name="label_tahun_ajaran">Tahun ajaran</string>
+    <string name="label_semester">Semester</string>
+    <string name="semester_ganjil">Ganjil</string>
+    <string name="semester_genap">Genap</string>
     <string name="label_berlaku_hingga">Berlaku hingga</string>
     <string name="label_jumlah_makan_siang">Makan siang hari ini</string>
     <string name="format_jumlah_porsi">%1$d porsi</string>
     <string name="format_waktu_wib">%1$s WIB</string>
+    <string name="format_ringkasan_ambil">Sudah ambil: %1$d • Belum: %2$d</string>
+    <string name="format_monitoring_rasio">%1$d / %2$d sudah ambil</string>
+    <string name="format_periode">%1$s %2$s</string>
+    <string name="format_bukti_scan">%1$s • %2$s WIB</string>
+    <string name="aksi_lihat_rincian">Lihat rincian</string>
     <string name="info_peran_otomatis_admin">Peran akun otomatis Admin</string>
 
     <!-- Status -->
     <string name="status_ya">Ya</string>
     <string name="status_tidak">Tidak</string>
+    <string name="status_aktif">Aktif</string>
     <string name="status_nonaktif">Nonaktif</string>
+    <string name="status_sudah_ambil_ringkas">Sudah ambil</string>
+    <string name="status_belum_ambil_ringkas">Belum ambil</string>
     <string name="status_belum_mengambil">Belum ambil makan siang</string>
     <string name="status_sudah_mengambil">Sudah ambil makan siang</string>
     <string name="status_tidak_ada_jadwal">Tidak ada jadwal hari ini</string>
@@ -177,6 +207,18 @@
     <string name="validasi_id_tele_maks">ID Telegram maksimal 20 karakter</string>
     <string name="validasi_id_tele_format">ID Telegram harus berupa 5-20 digit angka atau username Telegram valid</string>
     <string name="validasi_kode_mk_wajib">Mata kuliah wajib dipilih</string>
+    <string name="validasi_kode_mk_isi">Kode mata kuliah wajib diisi</string>
+    <string name="validasi_kode_mk_min">Kode mata kuliah minimal 2 karakter</string>
+    <string name="validasi_kode_mk_maks">Kode mata kuliah maksimal 15 karakter</string>
+    <string name="validasi_kode_mk_format">Kode mata kuliah hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung tanpa -- atau ..</string>
+    <string name="validasi_nama_mk_wajib">Nama mata kuliah wajib diisi</string>
+    <string name="validasi_nama_mk_min">Nama mata kuliah minimal 2 karakter</string>
+    <string name="validasi_nama_mk_maks">Nama mata kuliah maksimal 100 karakter</string>
+    <string name="validasi_nama_mk_format">Nama mata kuliah memuat karakter yang tidak diizinkan</string>
+    <string name="validasi_tahun_ajaran_wajib">Tahun ajaran wajib diisi</string>
+    <string name="validasi_tahun_ajaran_format">Tahun ajaran harus berformat YYYY/YYYY berurutan (contoh: 2026/2027)</string>
+    <string name="validasi_semester_wajib">Semester wajib dipilih</string>
+    <string name="validasi_semester_format">Semester harus bernilai Ganjil atau Genap</string>
     <string name="validasi_hari_wajib">Hari wajib diisi</string>
     <string name="validasi_waktu_kirim_wajib">Waktu kirim wajib diisi</string>
     <string name="validasi_waktu_kirim_format">Waktu kirim harus berformat YYYY-MM-DD HH:mm:ss dengan tanggal valid</string>
@@ -191,6 +233,8 @@
     <string name="dialog_hapus_instruktur_pesan">Hapus instruktur %1$s (%2$s)?</string>
     <string name="dialog_hapus_jadwal_pesan">Hapus jadwal %1$s (%2$s) pada hari %3$s?</string>
     <string name="dialog_hapus_log_pesan">Hapus log untuk %1$s (%2$s)?</string>
+    <string name="dialog_hapus_matakuliah_pesan">Hapus mata kuliah %1$s (%2$s)?</string>
+    <string name="dialog_hapus_periode_pesan">Hapus periode %1$s %2$s?</string>
     <string name="dialog_reset_password_judul">Reset Password</string>
     <string name="dialog_reset_password_pesan">Masukkan password baru untuk %1$s (%2$s).</string>
     <string name="dialog_ganti_password_judul">Ganti Password</string>
@@ -235,4 +279,16 @@
     <string name="pesan_kamera_gagal_judul">Kamera tidak dapat dibuka</string>
     <string name="pesan_kamera_gagal_keterangan">Pastikan kamera perangkat tersedia dan tidak sedang dipakai aplikasi lain.</string>
     <string name="pesan_scan_berhasil_default">Pengambilan makan siang berhasil dicatat</string>
+    <string name="pesan_saran_nonaktifkan_akun">%1$s Anda dapat menonaktifkan akun melalui menu Ubah.</string>
+    <string name="pesan_retensi_jadwal_12_bulan">Data penugasan berusia kurang dari 12 bulan tidak dapat dihapus.</string>
+    <string name="pesan_retensi_log_12_bulan">Log berusia kurang dari 12 bulan tidak dapat dihapus.</string>
+    <string name="pesan_kosong_monitoring_judul">Belum ada jadwal hari ini</string>
+    <string name="pesan_kosong_monitoring_keterangan">Tidak ada Asisten atau Instruktur terjadwal untuk hari ini.</string>
+    <string name="pesan_kosong_monitoring_filter_judul">Tidak ada data sesuai filter</string>
+    <string name="pesan_kosong_monitoring_filter_keterangan">Coba pilih filter status lainnya.</string>
+    <string name="pesan_kosong_matakuliah_judul">Belum ada mata kuliah</string>
+    <string name="pesan_kosong_matakuliah_keterangan">Tambahkan mata kuliah baru dengan tombol Tambah.</string>
+    <string name="pesan_kosong_periode_judul">Belum ada periode akademik</string>
+    <string name="pesan_kosong_periode_keterangan">Tambahkan periode akademik baru dengan tombol Tambah.</string>
+    <string name="pesan_belum_ada_periode">Belum ada data periode akademik</string>
 </resources>

@@ -157,7 +157,20 @@ fun FormAdminScreen(
             enabled = !uiState.sedangMenyimpan,
             pesanError = uiState.kesalahanField["alamat"]
         )
-        if (!isUbah) {
+        if (isUbah) {
+            val opsiStatus = listOf(
+                stringResource(R.string.status_aktif),
+                stringResource(R.string.status_nonaktif)
+            )
+            DropdownPilihan(
+                label = stringResource(R.string.label_status),
+                pilihan = opsiStatus,
+                terpilih = uiState.status,
+                onPilih = viewModel::ubahStatus,
+                enabled = !uiState.sedangMenyimpan,
+                pesanError = uiState.kesalahanField["status"]
+            )
+        } else {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
