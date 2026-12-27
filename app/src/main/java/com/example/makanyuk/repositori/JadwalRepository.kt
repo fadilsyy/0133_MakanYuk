@@ -1,6 +1,8 @@
 package com.example.makanyuk.repositori
 
 import com.example.makanyuk.apiservice.ApiService
+import com.example.makanyuk.modeldata.DetailJadwalModel
+import com.example.makanyuk.modeldata.HapusBanyakJadwalRequest
 import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.MatakuliahModel
 import com.example.makanyuk.modeldata.MonitoringPengambilanModel
@@ -20,6 +22,14 @@ class JadwalRepository(
         panggilApi(apiService, json) {
             it.ambilDaftarJadwal(
                 q = q?.takeIf { kueri -> kueri.isNotBlank() },
+                periodeId = periodeId?.takeIf { id -> id.isNotBlank() }
+            )
+        }
+
+    suspend fun ambilDetail(uname: String, periodeId: String? = null): HasilApi<DetailJadwalModel> =
+        panggilApi(apiService, json) {
+            it.ambilDetailJadwal(
+                uname = uname,
                 periodeId = periodeId?.takeIf { id -> id.isNotBlank() }
             )
         }
@@ -75,6 +85,11 @@ class JadwalRepository(
                 kodeMk?.takeIf { k -> k.isNotBlank() },
                 periodeId?.takeIf { id -> id.isNotBlank() }
             )
+        }
+
+    suspend fun hapusBanyak(daftarPenugasanId: List<String>): HasilApi<Unit> =
+        panggilApiTanpaData(apiService, json) {
+            it.hapusBanyakJadwal(HapusBanyakJadwalRequest(penugasan_id = daftarPenugasanId))
         }
 
     suspend fun ambilRingkasan(): HasilApi<RingkasanModel> =

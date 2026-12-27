@@ -1,6 +1,8 @@
 package com.example.makanyuk.repositori
 
 import com.example.makanyuk.apiservice.ApiService
+import com.example.makanyuk.modeldata.HapusBanyakMatakuliahRequest
+import com.example.makanyuk.modeldata.HapusBanyakPeriodeRequest
 import com.example.makanyuk.modeldata.MatakuliahModel
 import com.example.makanyuk.modeldata.PeriodeModel
 import com.example.makanyuk.modeldata.SimpanPeriodeRequest
@@ -29,6 +31,11 @@ class MasterRepository(
     suspend fun hapusMatakuliah(kodeMk: String): HasilApi<Unit> =
         panggilApiTanpaData(apiService, json) { it.hapusMatakuliah(kodeMk) }
 
+    suspend fun hapusBanyakMatakuliah(daftarKodeMk: List<String>): HasilApi<Unit> =
+        panggilApiTanpaData(apiService, json) {
+            it.hapusBanyakMatakuliah(HapusBanyakMatakuliahRequest(kode_mk = daftarKodeMk))
+        }
+
     suspend fun ambilDaftarPeriode(q: String? = null): HasilApi<List<PeriodeModel>> =
         panggilApi(apiService, json) {
             it.ambilDaftarPeriode(q?.takeIf { kueri -> kueri.isNotBlank() })
@@ -45,4 +52,9 @@ class MasterRepository(
 
     suspend fun hapusPeriode(periodeId: String): HasilApi<Unit> =
         panggilApiTanpaData(apiService, json) { it.hapusPeriode(periodeId) }
+
+    suspend fun hapusBanyakPeriode(daftarPeriodeId: List<String>): HasilApi<Unit> =
+        panggilApiTanpaData(apiService, json) {
+            it.hapusBanyakPeriode(HapusBanyakPeriodeRequest(periode_id = daftarPeriodeId))
+        }
 }

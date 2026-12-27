@@ -80,6 +80,13 @@ class SesiRepository(private val konteks: Context) {
         }
     }
 
+    suspend fun perbaruiToken(accessToken: String, refreshToken: String) {
+        konteks.dataStoreSesi.edit { pref ->
+            pref[Kunci.ACCESS_TOKEN] = accessToken
+            pref[Kunci.REFRESH_TOKEN] = refreshToken
+        }
+    }
+
     suspend fun hapusSesi(berakhir: Boolean = false) {
         konteks.dataStoreSesi.edit { it.clear() }
         if (berakhir) {

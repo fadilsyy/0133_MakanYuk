@@ -2,6 +2,7 @@ package com.example.makanyuk.repositori
 
 import com.example.makanyuk.apiservice.ApiService
 import com.example.makanyuk.modeldata.AsistenModel
+import com.example.makanyuk.modeldata.HapusBanyakUnameRequest
 import com.example.makanyuk.modeldata.InstrukturModel
 import com.example.makanyuk.modeldata.ResetPasswordRequest
 import com.example.makanyuk.modeldata.TambahAnggotaRequest
@@ -26,6 +27,11 @@ class AnggotaRepository(
     suspend fun hapusAsisten(uname: String): HasilApi<Unit> =
         panggilApiTanpaData(apiService, json) { it.hapusAsisten(uname) }
 
+    suspend fun hapusBanyakAsisten(daftarUname: List<String>): HasilApi<Unit> =
+        panggilApiTanpaData(apiService, json) {
+            it.hapusBanyakAsisten(HapusBanyakUnameRequest(uname = daftarUname))
+        }
+
     suspend fun resetPasswordAsisten(uname: String, passwordBaru: String): HasilApi<Unit> =
         panggilApiTanpaData(apiService, json) {
             it.resetPasswordAsisten(uname, ResetPasswordRequest(password_baru = passwordBaru))
@@ -44,6 +50,11 @@ class AnggotaRepository(
 
     suspend fun hapusInstruktur(uname: String): HasilApi<Unit> =
         panggilApiTanpaData(apiService, json) { it.hapusInstruktur(uname) }
+
+    suspend fun hapusBanyakInstruktur(daftarUname: List<String>): HasilApi<Unit> =
+        panggilApiTanpaData(apiService, json) {
+            it.hapusBanyakInstruktur(HapusBanyakUnameRequest(uname = daftarUname))
+        }
 
     suspend fun resetPasswordInstruktur(uname: String, passwordBaru: String): HasilApi<Unit> =
         panggilApiTanpaData(apiService, json) {

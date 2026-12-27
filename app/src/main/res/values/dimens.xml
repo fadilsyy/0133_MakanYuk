@@ -51,6 +51,7 @@
     <dimen name="size_flute">14dp</dimen>
     <dimen name="size_glow">280dp</dimen>
     <dimen name="offset_glow">96dp</dimen>
+    <dimen name="offset_pull_refresh">72dp</dimen>
     <dimen name="width_content_max">480dp</dimen>
     <dimen name="size_progress">40dp</dimen>
     <dimen name="size_progress_small">20dp</dimen>

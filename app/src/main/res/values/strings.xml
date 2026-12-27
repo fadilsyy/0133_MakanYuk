@@ -33,6 +33,8 @@
     <string name="judul_kelola_periode">Kelola Periode Akademik</string>
     <string name="judul_tambah_periode">Tambah Periode</string>
     <string name="judul_ubah_periode">Ubah Periode</string>
+    <string name="judul_detail_admin">Detail Admin</string>
+    <string name="judul_detail_jadwal">Detail Jadwal</string>
 
     <!-- Login -->
     <string name="login_subjudul">Pengambilan MBG Asisten &amp; Instruktur</string>
@@ -133,6 +135,10 @@
     <string name="label_periode">Periode akademik</string>
     <string name="label_tahun_ajaran">Tahun ajaran</string>
     <string name="label_semester">Semester</string>
+    <string name="label_id_personel">ID personel</string>
+    <string name="label_daftar_matakuliah">Daftar mata kuliah</string>
+    <string name="label_hari_mengajar">Hari mengajar</string>
+    <string name="format_jumlah_matakuliah">%1$d mata kuliah</string>
     <string name="semester_ganjil">Ganjil</string>
     <string name="semester_genap">Genap</string>
     <string name="label_berlaku_hingga">Berlaku hingga</string>
@@ -235,8 +241,17 @@
     <string name="dialog_hapus_log_pesan">Hapus log untuk %1$s (%2$s)?</string>
     <string name="dialog_hapus_banyak_log_pesan">Hapus %1$d log broadcast terpilih? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="aksi_pilih_semua">Pilih semua (%1$d)</string>
+    <string name="aksi_pilih_semua_ringkas">Pilih semua</string>
+    <string name="aksi_batal_semua">Batal semua</string>
+    <string name="aksi_lihat_detail">Lihat detail</string>
+    <string name="aksi_hapus_semua_jadwal">Hapus semua jadwal</string>
+    <string name="cd_tutup_mode_pilih">Keluar dari mode pilih</string>
     <string name="format_terpilih">%1$d dipilih</string>
     <string name="aksi_hapus_terpilih">Hapus (%1$d)</string>
+    <string name="dialog_hapus_banyak_data_pesan">Hapus %1$d data terpilih? Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="pesan_tidak_dapat_dihapus_akun">Akun ini masih memiliki riwayat transaksi aktif dan tidak dapat dihapus</string>
+    <string name="pesan_tidak_dapat_dihapus_matakuliah">Mata kuliah ini masih digunakan pada jadwal dan tidak dapat dihapus</string>
+    <string name="pesan_tidak_dapat_dihapus_periode">Periode ini masih digunakan pada jadwal atau pengambilan dan tidak dapat dihapus</string>
     <string name="dialog_hapus_matakuliah_pesan">Hapus mata kuliah %1$s (%2$s)?</string>
     <string name="dialog_hapus_periode_pesan">Hapus periode %1$s %2$s?</string>
     <string name="dialog_reset_password_judul">Reset Password</string>

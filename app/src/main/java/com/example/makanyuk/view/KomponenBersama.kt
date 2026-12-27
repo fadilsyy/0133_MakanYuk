@@ -2,13 +2,17 @@ package com.example.makanyuk.view
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +44,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
@@ -47,6 +52,7 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Home
@@ -63,6 +69,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -93,6 +100,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,7 +116,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -194,6 +208,191 @@ fun AppBarKelola(
         ),
         scrollBehavior = scrollBehavior
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WadahTarikSegar(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val state = rememberPullToRefreshState()
+    val maxOffsetPx = with(LocalDensity.current) {
+        dimensionResource(R.dimen.offset_pull_refresh).toPx()
+    }
+    val targetFraksi = if (isRefreshing) {
+        0.55f
+    } else {
+        val raw = state.distanceFraction.coerceAtLeast(0f)
+        // Kurva resistansi elastis agar tarikan terasa membal alami
+        raw / (1f + raw * 0.65f)
+    }
+    val fraksiHalus by animateFloatAsState(
+        targetValue = targetFraksi.coerceIn(0f, 1.15f),
+        animationSpec = if (state.distanceFraction > 0f && !isRefreshing) {
+            spring(stiffness = Spring.StiffnessHigh)
+        } else {
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        },
+        label = "pull_refresh_rubber"
+    )
+
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        state = state,
+        modifier = modifier,
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = state,
+                isRefreshing = isRefreshing,
+                modifier = Modifier.align(Alignment.TopCenter),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    translationY = fraksiHalus * maxOffsetPx
+                }
+        ) {
+            content()
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppBarModePilih(
+    jumlahTerpilih: Int,
+    semuaTerpilih: Boolean,
+    onBatal: () -> Unit,
+    onTogglePilihSemua: () -> Unit,
+    modifier: Modifier = Modifier,
+    sedangMemuat: Boolean = false
+) {
+    val touchMin = dimensionResource(R.dimen.size_touch_min)
+
+    TopAppBar(
+        title = {
+            Text(
+                text = stringResource(R.string.format_terpilih, jumlahTerpilih),
+                style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        modifier = modifier,
+        navigationIcon = {
+            IconButton(
+                onClick = onBatal,
+                enabled = !sedangMemuat,
+                modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.cd_tutup_mode_pilih)
+                )
+            }
+        },
+        actions = {
+            TextButton(
+                onClick = onTogglePilihSemua,
+                enabled = !sedangMemuat
+            ) {
+                Text(
+                    text = stringResource(
+                        if (semuaTerpilih) {
+                            R.string.aksi_batal_semua
+                        } else {
+                            R.string.aksi_pilih_semua_ringkas
+                        }
+                    ),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        },
+        expandedHeight = dimensionResource(R.dimen.height_app_bar),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            actionIconContentColor = MaterialTheme.colorScheme.primary
+        )
+    )
+}
+
+@Composable
+fun BarBawahHapus(
+    jumlahTerpilih: Int,
+    sedangMenghapus: Boolean,
+    onHapus: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val paddingMedium = dimensionResource(R.dimen.padding_medium)
+    val paddingSmall = dimensionResource(R.dimen.padding_small)
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(
+            dimensionResource(R.dimen.border_width),
+            MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = paddingMedium, vertical = paddingSmall),
+            contentAlignment = Alignment.Center
+        ) {
+            Button(
+                onClick = onHapus,
+                enabled = jumlahTerpilih > 0 && !sedangMenghapus,
+                modifier = Modifier
+                    .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                    .fillMaxWidth()
+                    .heightIn(min = dimensionResource(R.dimen.height_button)),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                    disabledContainerColor = if (sedangMenghapus) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        WarnaMakanYuk.stateDisabledContainer
+                    },
+                    disabledContentColor = if (sedangMenghapus) {
+                        MaterialTheme.colorScheme.onError
+                    } else {
+                        WarnaMakanYuk.stateDisabledContent
+                    }
+                )
+            ) {
+                if (sedangMenghapus) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(dimensionResource(R.dimen.size_progress_small)),
+                        color = MaterialTheme.colorScheme.onError,
+                        strokeWidth = dimensionResource(R.dimen.stroke_progress)
+                    )
+                } else {
+                    IsiTombol(
+                        teks = stringResource(R.string.aksi_hapus_terpilih, jumlahTerpilih),
+                        ikon = Icons.Outlined.DeleteOutline
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Suppress("UNUSED_PARAMETER")
@@ -478,20 +677,54 @@ fun BarisDaftarKelola(
     onResetPassword: (() -> Unit)? = null,
     chipSamping: (@Composable () -> Unit)? = null,
     containerAvatar: Color = MaterialTheme.colorScheme.primaryContainer,
-    contentAvatar: Color = MaterialTheme.colorScheme.onPrimaryContainer
+    contentAvatar: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    bolehHapus: Boolean = true,
+    modePilihAktif: Boolean = false,
+    terpilih: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    onTogglePilih: (() -> Unit)? = null,
+    teksUbah: String? = null,
+    teksHapus: String? = null
 ) {
     val shape = bentukItemGrup(index = index, total = total)
     val borderWidth = dimensionResource(R.dimen.border_width)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
     val touchMin = dimensionResource(R.dimen.size_touch_min)
+    val haptic = LocalHapticFeedback.current
     var menuTerbuka by remember { mutableStateOf(false) }
 
+    val warnaKartu = if (terpilih) {
+        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    }
+    val labelUbah = teksUbah ?: stringResource(R.string.aksi_ubah)
+    val labelHapus = teksHapus ?: stringResource(R.string.aksi_hapus)
+
     Surface(
-        onClick = onKlikBaris,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .combinedClickable(
+                onClick = {
+                    if (modePilihAktif) {
+                        if (bolehHapus) onTogglePilih?.invoke()
+                    } else {
+                        onKlikBaris()
+                    }
+                },
+                onLongClick = if (onLongClick != null && !modePilihAktif) {
+                    {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onLongClick()
+                    }
+                } else {
+                    null
+                }
+            ),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        color = warnaKartu,
         border = BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
@@ -499,14 +732,22 @@ fun BarisDaftarKelola(
                 .fillMaxWidth()
                 .heightIn(min = dimensionResource(R.dimen.height_list_row_min))
                 .padding(
-                    start = paddingMedium,
+                    start = if (modePilihAktif && bolehHapus) paddingSmall else paddingMedium,
                     end = paddingSmall,
                     top = dimensionResource(R.dimen.padding_row_vertical),
                     bottom = dimensionResource(R.dimen.padding_row_vertical)
                 ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(paddingMedium)
+            horizontalArrangement = Arrangement.spacedBy(
+                if (modePilihAktif && bolehHapus) paddingSmall else paddingMedium
+            )
         ) {
+            if (modePilihAktif && bolehHapus) {
+                Checkbox(
+                    checked = terpilih,
+                    onCheckedChange = { onTogglePilih?.invoke() }
+                )
+            }
             AvatarInisial(
                 nama = nama,
                 containerColor = containerAvatar,
@@ -555,87 +796,91 @@ fun BarisDaftarKelola(
                     )
                 }
             }
-            Box {
-                IconButton(
-                    onClick = { menuTerbuka = true },
-                    modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.MoreVert,
-                        contentDescription = stringResource(R.string.cd_aksi_lainnya),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                DropdownMenu(
-                    expanded = menuTerbuka,
-                    onDismissRequest = { menuTerbuka = false },
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
-                    border = BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(R.string.aksi_ubah),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Edit,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        },
-                        onClick = {
-                            menuTerbuka = false
-                            onUbah()
-                        }
-                    )
-                    if (onResetPassword != null) {
+            if (!modePilihAktif) {
+                Box {
+                    IconButton(
+                        onClick = { menuTerbuka = true },
+                        modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = stringResource(R.string.cd_aksi_lainnya),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuTerbuka,
+                        onDismissRequest = { menuTerbuka = false },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                        border = BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    text = stringResource(R.string.aksi_reset_password),
+                                    text = labelUbah,
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.LockReset,
+                                    imageVector = Icons.Outlined.Edit,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
                             onClick = {
                                 menuTerbuka = false
-                                onResetPassword()
+                                onUbah()
                             }
                         )
-                    }
-                    HorizontalDivider(thickness = borderWidth, color = WarnaMakanYuk.divider)
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(R.string.aksi_hapus),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = WarnaMakanYuk.errorText
+                        if (onResetPassword != null) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(R.string.aksi_reset_password),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LockReset,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                },
+                                onClick = {
+                                    menuTerbuka = false
+                                    onResetPassword()
+                                }
                             )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Delete,
-                                contentDescription = null,
-                                tint = WarnaMakanYuk.errorText
-                            )
-                        },
-                        onClick = {
-                            menuTerbuka = false
-                            onHapus()
                         }
-                    )
+                        if (bolehHapus) {
+                            HorizontalDivider(thickness = borderWidth, color = WarnaMakanYuk.divider)
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = labelHapus,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = WarnaMakanYuk.errorText
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Delete,
+                                        contentDescription = null,
+                                        tint = WarnaMakanYuk.errorText
+                                    )
+                                },
+                                onClick = {
+                                    menuTerbuka = false
+                                    onHapus()
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }

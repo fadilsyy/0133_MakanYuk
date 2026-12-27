@@ -19,3 +19,9 @@ data class GantiPasswordRequest(
     val password_lama: String,
     val password_baru: String
 )
+
+@Serializable
+data class TokenBaruResponse(
+    val access_token: String,
+    val refresh_token: String
+)

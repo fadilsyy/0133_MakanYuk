@@ -7,7 +7,8 @@ data class AsistenModel(
     val uname: String,
     val nama: String,
     val id_tele: String,
-    val status: String = "Aktif"
+    val status: String = "Aktif",
+    val boleh_hapus: Boolean = false
 )
 
 @Serializable

@@ -26,3 +26,8 @@ data class RefreshRequest(
 data class RefreshResponse(
     val access_token: String
 )
+
+@Serializable
+data class LogoutRequest(
+    val refresh_token: String? = null
+)

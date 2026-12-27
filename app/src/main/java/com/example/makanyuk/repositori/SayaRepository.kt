@@ -3,6 +3,7 @@ package com.example.makanyuk.repositori
 import com.example.makanyuk.apiservice.ApiService
 import com.example.makanyuk.modeldata.GantiPasswordRequest
 import com.example.makanyuk.modeldata.SayaModel
+import com.example.makanyuk.modeldata.TokenBaruResponse
 import kotlinx.serialization.json.Json
 
 class SayaRepository(
@@ -12,8 +13,11 @@ class SayaRepository(
     suspend fun ambilSaya(): HasilApi<SayaModel> =
         panggilApi(apiService, json) { it.ambilSaya() }
 
-    suspend fun gantiPassword(passwordLama: String, passwordBaru: String): HasilApi<Unit> =
-        panggilApiTanpaData(apiService, json) {
+    suspend fun gantiPassword(
+        passwordLama: String,
+        passwordBaru: String
+    ): HasilApi<TokenBaruResponse> =
+        panggilApi(apiService, json) {
             it.gantiPassword(
                 GantiPasswordRequest(
                     password_lama = passwordLama,

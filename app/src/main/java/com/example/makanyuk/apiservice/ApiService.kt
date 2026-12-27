@@ -2,8 +2,13 @@ package com.example.makanyuk.apiservice
 
 import com.example.makanyuk.modeldata.AdminModel
 import com.example.makanyuk.modeldata.AsistenModel
+import com.example.makanyuk.modeldata.DetailJadwalModel
 import com.example.makanyuk.modeldata.GantiPasswordRequest
+import com.example.makanyuk.modeldata.HapusBanyakJadwalRequest
 import com.example.makanyuk.modeldata.HapusBanyakLogRequest
+import com.example.makanyuk.modeldata.HapusBanyakMatakuliahRequest
+import com.example.makanyuk.modeldata.HapusBanyakPeriodeRequest
+import com.example.makanyuk.modeldata.HapusBanyakUnameRequest
 import com.example.makanyuk.modeldata.InstrukturModel
 import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.LogBroadcastModel
@@ -72,6 +77,16 @@ interface ApiService {
         @Query("q") q: String? = null
     ): Response<ResponsApi<List<AdminModel>>>
 
+    @GET("admin/{uname}")
+    suspend fun ambilDetailAdmin(
+        @Path("uname") uname: String
+    ): Response<ResponsApi<AdminModel>>
+
+    @POST("admin/hapus-banyak")
+    suspend fun hapusBanyakAdmin(
+        @Body request: HapusBanyakUnameRequest
+    ): Response<ResponsApi<JsonElement>>
+
     @POST("admin")
     suspend fun tambahAdmin(
         @Body request: TambahAdminRequest
@@ -99,6 +114,11 @@ interface ApiService {
         @Query("q") q: String? = null
     ): Response<ResponsApi<List<AsistenModel>>>
 
+    @POST("asisten/hapus-banyak")
+    suspend fun hapusBanyakAsisten(
+        @Body request: HapusBanyakUnameRequest
+    ): Response<ResponsApi<JsonElement>>
+
     @POST("asisten")
     suspend fun tambahAsisten(
         @Body request: TambahAnggotaRequest
@@ -125,6 +145,11 @@ interface ApiService {
     suspend fun ambilDaftarInstruktur(
         @Query("q") q: String? = null
     ): Response<ResponsApi<List<InstrukturModel>>>
+
+    @POST("instruktur/hapus-banyak")
+    suspend fun hapusBanyakInstruktur(
+        @Body request: HapusBanyakUnameRequest
+    ): Response<ResponsApi<JsonElement>>
 
     @POST("instruktur")
     suspend fun tambahInstruktur(
@@ -172,6 +197,11 @@ interface ApiService {
         @Path("kode_mk") kodeMk: String
     ): Response<ResponsApi<JsonElement>>
 
+    @POST("matakuliah/hapus-banyak")
+    suspend fun hapusBanyakMatakuliah(
+        @Body request: HapusBanyakMatakuliahRequest
+    ): Response<ResponsApi<JsonElement>>
+
     @GET("periode")
     suspend fun ambilDaftarPeriode(
         @Query("q") q: String? = null
@@ -193,11 +223,27 @@ interface ApiService {
         @Path("periode_id") periodeId: String
     ): Response<ResponsApi<JsonElement>>
 
+    @POST("periode/hapus-banyak")
+    suspend fun hapusBanyakPeriode(
+        @Body request: HapusBanyakPeriodeRequest
+    ): Response<ResponsApi<JsonElement>>
+
     @GET("jadwal")
     suspend fun ambilDaftarJadwal(
         @Query("q") q: String? = null,
         @Query("periode_id") periodeId: String? = null
     ): Response<ResponsApi<List<JadwalModel>>>
+
+    @GET("jadwal/{uname}")
+    suspend fun ambilDetailJadwal(
+        @Path("uname") uname: String,
+        @Query("periode_id") periodeId: String? = null
+    ): Response<ResponsApi<DetailJadwalModel>>
+
+    @POST("jadwal/hapus-banyak")
+    suspend fun hapusBanyakJadwal(
+        @Body request: HapusBanyakJadwalRequest
+    ): Response<ResponsApi<JsonElement>>
 
     @POST("jadwal")
     suspend fun tambahJadwal(
