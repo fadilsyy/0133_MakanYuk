@@ -1,49 +1,38 @@
 package com.example.makanyuk.view
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -52,6 +41,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,6 +71,7 @@ fun LogBroadcastScreen(
     val pesan by viewModel.pesan.collectAsState()
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val haptic = LocalHapticFeedback.current
 
     LaunchedEffect(Unit) {
         viewModel.muatDaftar()
@@ -94,6 +86,15 @@ fun LogBroadcastScreen(
         }
     }
 
+    val modePilihAktif = uiState.idTerpilih.isNotEmpty()
+    val daftarBolehHapus = uiState.daftarLog.filter { it.boleh_hapus }
+    val semuaTerpilih = daftarBolehHapus.isNotEmpty() &&
+        daftarBolehHapus.all { it.id_log in uiState.idTerpilih }
+
+    BackHandler(enabled = modePilihAktif) {
+        viewModel.keluarModePilih()
+    }
+
     val daftarFilter = listOf(
         FilterLogBroadcast.SEMUA to stringResource(R.string.filter_semua),
         FilterLogBroadcast.SATU_BULAN to stringResource(R.string.filter_1_bulan),
@@ -103,14 +104,9 @@ fun LogBroadcastScreen(
         FilterLogBroadcast.LEBIH_DUA_BELAS_BULAN to stringResource(R.string.filter_lebih_12_bulan)
     )
 
-    val daftarBolehHapus = uiState.daftarLog.filter { it.boleh_hapus }
-    val semuaTerpilih = daftarBolehHapus.isNotEmpty() &&
-        daftarBolehHapus.all { it.id_log in uiState.idTerpilih }
-
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
     val paddingExtraSmall = dimensionResource(R.dimen.padding_extra_small)
-    val touchMin = dimensionResource(R.dimen.size_touch_min)
     val statusTampilan = when {
         uiState.sedangMemuat && uiState.daftarLog.isEmpty() -> StatusTampilanLogBroadcast.MEMUAT
         uiState.pesanGagalMuat != null && uiState.daftarLog.isEmpty() -> StatusTampilanLogBroadcast.GAGAL
@@ -122,11 +118,30 @@ fun LogBroadcastScreen(
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
-                AppBarKelola(
-                    judul = stringResource(R.string.judul_log_broadcast),
-                    onKembali = onKembali,
-                    isScrolled = listState.canScrollBackward
-                )
+                if (modePilihAktif) {
+                    AppBarModePilih(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        semuaTerpilih = semuaTerpilih,
+                        sedangMemuat = uiState.sedangMenghapus,
+                        onBatal = viewModel::keluarModePilih,
+                        onTogglePilihSemua = viewModel::togglePilihSemua
+                    )
+                } else {
+                    AppBarKelola(
+                        judul = stringResource(R.string.judul_log_broadcast),
+                        onKembali = onKembali,
+                        isScrolled = listState.canScrollBackward
+                    )
+                }
+            },
+            bottomBar = {
+                if (modePilihAktif) {
+                    BarBawahHapus(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        sedangMenghapus = uiState.sedangMenghapus,
+                        onHapus = viewModel::mintaHapusBanyak
+                    )
+                }
             },
             snackbarHost = {
                 PesanHost(hostState = snackbarHostState)
@@ -167,80 +182,7 @@ fun LogBroadcastScreen(
                         }
                     }
 
-                    if (daftarBolehHapus.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = paddingExtraSmall),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_small)))
-                                    .clickable(enabled = !uiState.sedangMenghapus) {
-                                        viewModel.togglePilihSemua()
-                                    }
-                                    .heightIn(min = touchMin)
-                                    .padding(end = paddingSmall),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Checkbox(
-                                    checked = semuaTerpilih,
-                                    onCheckedChange = { viewModel.togglePilihSemua() },
-                                    enabled = !uiState.sedangMenghapus
-                                )
-                                Text(
-                                    text = if (uiState.idTerpilih.isNotEmpty()) {
-                                        stringResource(
-                                            R.string.format_terpilih,
-                                            uiState.idTerpilih.size
-                                        )
-                                    } else {
-                                        stringResource(
-                                            R.string.aksi_pilih_semua,
-                                            daftarBolehHapus.size
-                                        )
-                                    },
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        fontFeatureSettings = "tnum"
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            if (uiState.idTerpilih.isNotEmpty()) {
-                                FilledTonalButton(
-                                    onClick = viewModel::mintaHapusBanyak,
-                                    enabled = !uiState.sedangMenghapus,
-                                    colors = ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                    )
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.DeleteOutline,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(
-                                            dimensionResource(R.dimen.size_icon_small)
-                                        )
-                                    )
-                                    Spacer(modifier = Modifier.width(paddingSmall))
-                                    Text(
-                                        text = stringResource(
-                                            R.string.aksi_hapus_terpilih,
-                                            uiState.idTerpilih.size
-                                        ),
-                                        style = MaterialTheme.typography.labelLarge.copy(
-                                            fontFeatureSettings = "tnum"
-                                        )
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    PullToRefreshBox(
+                    WadahTarikSegar(
                         isRefreshing = uiState.sedangMemuat && uiState.daftarLog.isNotEmpty(),
                         onRefresh = viewModel::muatDaftar,
                         modifier = Modifier
@@ -306,7 +248,7 @@ fun LogBroadcastScreen(
                                         state = listState,
                                         modifier = Modifier.fillMaxSize(),
                                         contentPadding = PaddingValues(
-                                            top = paddingSmall,
+                                            top = paddingMedium,
                                             bottom = paddingMedium
                                         ),
                                         verticalArrangement = Arrangement.spacedBy(paddingExtraSmall)
@@ -318,6 +260,7 @@ fun LogBroadcastScreen(
                                             val penerima = log.nama?.takeIf { it.isNotBlank() }
                                                 ?: log.uname
                                             val terpilih = log.id_log in uiState.idTerpilih
+                                            val tampilCheckbox = modePilihAktif && log.boleh_hapus
                                             val shape = bentukItemGrup(
                                                 index = index,
                                                 total = uiState.daftarLog.size
@@ -329,7 +272,35 @@ fun LogBroadcastScreen(
                                             } else {
                                                 MaterialTheme.colorScheme.surfaceContainerLowest
                                             }
-                                            val kontenBaris: @Composable () -> Unit = {
+
+                                            Surface(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(shape)
+                                                    .combinedClickable(
+                                                        onClick = {
+                                                            if (modePilihAktif && log.boleh_hapus) {
+                                                                viewModel.togglePilihLog(log)
+                                                            }
+                                                        },
+                                                        onLongClick = if (!modePilihAktif) {
+                                                            {
+                                                                haptic.performHapticFeedback(
+                                                                    HapticFeedbackType.LongPress
+                                                                )
+                                                                viewModel.mulaiPilih(log)
+                                                            }
+                                                        } else {
+                                                            null
+                                                        }
+                                                    ),
+                                                shape = shape,
+                                                color = warnaKartu,
+                                                border = BorderStroke(
+                                                    dimensionResource(R.dimen.border_width),
+                                                    MaterialTheme.colorScheme.outlineVariant
+                                                )
+                                            ) {
                                                 Row(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
@@ -339,12 +310,12 @@ fun LogBroadcastScreen(
                                                             )
                                                         )
                                                         .padding(
-                                                            start = if (log.boleh_hapus) {
+                                                            start = if (tampilCheckbox) {
                                                                 paddingSmall
                                                             } else {
                                                                 paddingMedium
                                                             },
-                                                            end = paddingSmall,
+                                                            end = paddingMedium,
                                                             top = dimensionResource(
                                                                 R.dimen.padding_row_vertical
                                                             ),
@@ -354,10 +325,14 @@ fun LogBroadcastScreen(
                                                         ),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(
-                                                        paddingSmall
+                                                        if (tampilCheckbox) {
+                                                            paddingSmall
+                                                        } else {
+                                                            paddingMedium
+                                                        }
                                                     )
                                                 ) {
-                                                    if (log.boleh_hapus) {
+                                                    if (tampilCheckbox) {
                                                         Checkbox(
                                                             checked = terpilih,
                                                             onCheckedChange = {
@@ -372,9 +347,7 @@ fun LogBroadcastScreen(
                                                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                                                     )
                                                     Column(
-                                                        modifier = Modifier
-                                                            .weight(1f)
-                                                            .padding(start = paddingExtraSmall),
+                                                        modifier = Modifier.weight(1f),
                                                         verticalArrangement = Arrangement.spacedBy(
                                                             paddingExtraSmall
                                                         )
@@ -405,56 +378,7 @@ fun LogBroadcastScreen(
                                                             )
                                                         }
                                                     }
-                                                    IconButton(
-                                                        onClick = { viewModel.mintaHapus(log) },
-                                                        enabled = log.boleh_hapus &&
-                                                            uiState.idTerpilih.isEmpty() &&
-                                                            !uiState.sedangMenghapus,
-                                                        modifier = Modifier.sizeIn(
-                                                            minWidth = touchMin,
-                                                            minHeight = touchMin
-                                                        ),
-                                                        colors = IconButtonDefaults.iconButtonColors(
-                                                            contentColor = MaterialTheme.colorScheme.error,
-                                                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                                                alpha = 0.38f
-                                                            )
-                                                        )
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = Icons.Outlined.DeleteOutline,
-                                                            contentDescription = stringResource(
-                                                                R.string.aksi_hapus
-                                                            )
-                                                        )
-                                                    }
                                                 }
-                                            }
-
-                                            if (log.boleh_hapus) {
-                                                Surface(
-                                                    onClick = { viewModel.togglePilihLog(log) },
-                                                    enabled = !uiState.sedangMenghapus,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    shape = shape,
-                                                    color = warnaKartu,
-                                                    border = BorderStroke(
-                                                        dimensionResource(R.dimen.border_width),
-                                                        MaterialTheme.colorScheme.outlineVariant
-                                                    ),
-                                                    content = kontenBaris
-                                                )
-                                            } else {
-                                                Surface(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    shape = shape,
-                                                    color = warnaKartu,
-                                                    border = BorderStroke(
-                                                        dimensionResource(R.dimen.border_width),
-                                                        MaterialTheme.colorScheme.outlineVariant
-                                                    ),
-                                                    content = kontenBaris
-                                                )
                                             }
                                         }
                                     }
@@ -465,23 +389,6 @@ fun LogBroadcastScreen(
                 }
             }
         }
-    }
-
-    uiState.targetHapus?.let { target ->
-        val penerima = target.nama?.takeIf { it.isNotBlank() } ?: target.uname
-        DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
-            pesan = stringResource(
-                R.string.dialog_hapus_log_pesan,
-                penerima,
-                target.waktu_kirim
-            ),
-            teksKonfirmasi = stringResource(R.string.aksi_hapus),
-            onKonfirmasi = viewModel::konfirmasiHapus,
-            onBatal = viewModel::batalHapus,
-            destruktif = true,
-            sedangMemuat = uiState.sedangMenghapus
-        )
     }
 
     if (uiState.konfirmasiHapusBanyak) {

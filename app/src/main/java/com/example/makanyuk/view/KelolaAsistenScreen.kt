@@ -1,5 +1,6 @@
 package com.example.makanyuk.view
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -28,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -92,6 +92,15 @@ fun KelolaAsistenScreen(
     val touchMin = dimensionResource(R.dimen.size_touch_min)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val modePilihAktif = uiState.idTerpilih.isNotEmpty()
+    val daftarBolehHapus = uiState.daftarAsisten.filter { it.boleh_hapus }
+    val semuaTerpilih = daftarBolehHapus.isNotEmpty() &&
+        daftarBolehHapus.all { it.uname in uiState.idTerpilih }
+
+    BackHandler(enabled = modePilihAktif) {
+        viewModel.keluarModePilih()
+    }
+
     val statusTampilan = when {
         uiState.sedangMemuat && uiState.daftarAsisten.isEmpty() -> StatusTampilanKelolaAsisten.MEMUAT
         uiState.pesanGagalMuat != null && uiState.daftarAsisten.isEmpty() -> StatusTampilanKelolaAsisten.GAGAL
@@ -103,28 +112,49 @@ fun KelolaAsistenScreen(
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
-                AppBarKelola(
-                    judul = stringResource(R.string.judul_kelola_asisten),
-                    onKembali = onKembali,
-                    isScrolled = listState.canScrollBackward,
-                    actions = {
-                        IconButton(
-                            onClick = onImporCsv,
-                            modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.UploadFile,
-                                contentDescription = stringResource(R.string.cd_impor_csv)
-                            )
+                if (modePilihAktif) {
+                    AppBarModePilih(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        semuaTerpilih = semuaTerpilih,
+                        sedangMemuat = uiState.sedangMenghapus,
+                        onBatal = viewModel::keluarModePilih,
+                        onTogglePilihSemua = viewModel::togglePilihSemua
+                    )
+                } else {
+                    AppBarKelola(
+                        judul = stringResource(R.string.judul_kelola_asisten),
+                        onKembali = onKembali,
+                        isScrolled = listState.canScrollBackward,
+                        actions = {
+                            IconButton(
+                                onClick = onImporCsv,
+                                modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.UploadFile,
+                                    contentDescription = stringResource(R.string.cd_impor_csv)
+                                )
+                            }
                         }
-                    }
-                )
+                    )
+                }
+            },
+            bottomBar = {
+                if (modePilihAktif) {
+                    BarBawahHapus(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        sedangMenghapus = uiState.sedangMenghapus,
+                        onHapus = viewModel::mintaHapusBanyak
+                    )
+                }
             },
             snackbarHost = {
                 PesanHost(hostState = snackbarHostState)
             },
             floatingActionButton = {
-                TombolTambah(onClick = onTambah)
+                if (!modePilihAktif) {
+                    TombolTambah(onClick = onTambah)
+                }
             }
         ) { innerPadding ->
             Box(
@@ -146,7 +176,7 @@ fun KelolaAsistenScreen(
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
-                    PullToRefreshBox(
+                    WadahTarikSegar(
                         isRefreshing = uiState.sedangMemuat && uiState.daftarAsisten.isNotEmpty(),
                         onRefresh = viewModel::muatDaftar,
                         modifier = Modifier
@@ -229,6 +259,11 @@ fun KelolaAsistenScreen(
                                                 onUbah = { onUbah(asisten.uname) },
                                                 onResetPassword = { viewModel.mintaResetPassword(asisten) },
                                                 onHapus = { viewModel.mintaHapus(asisten) },
+                                                bolehHapus = asisten.boleh_hapus,
+                                                modePilihAktif = modePilihAktif,
+                                                terpilih = asisten.uname in uiState.idTerpilih,
+                                                onLongClick = { viewModel.mulaiPilih(asisten) },
+                                                onTogglePilih = { viewModel.togglePilih(asisten) },
                                                 chipSamping = if (!asisten.status.equals("Aktif", ignoreCase = true)) {
                                                     {
                                                         ChipStatus(
@@ -263,6 +298,21 @@ fun KelolaAsistenScreen(
             ),
             teksKonfirmasi = stringResource(R.string.aksi_hapus),
             onKonfirmasi = viewModel::konfirmasiHapus,
+            onBatal = viewModel::batalHapus,
+            destruktif = true,
+            sedangMemuat = uiState.sedangMenghapus
+        )
+    }
+
+    if (uiState.konfirmasiHapusBanyak) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_hapus_judul),
+            pesan = stringResource(
+                R.string.dialog_hapus_banyak_data_pesan,
+                uiState.idTerpilih.size
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_hapus),
+            onKonfirmasi = viewModel::konfirmasiHapusBanyak,
             onBatal = viewModel::batalHapus,
             destruktif = true,
             sedangMemuat = uiState.sedangMenghapus

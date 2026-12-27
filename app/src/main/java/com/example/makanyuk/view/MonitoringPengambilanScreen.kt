@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -166,7 +165,7 @@ fun MonitoringPengambilanScreen(
                         )
                     }
 
-                    PullToRefreshBox(
+                    WadahTarikSegar(
                         isRefreshing = uiState.sedangMemuat && uiState.data != null,
                         onRefresh = viewModel::muatData,
                         modifier = Modifier

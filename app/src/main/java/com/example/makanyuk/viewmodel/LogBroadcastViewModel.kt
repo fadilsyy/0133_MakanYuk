@@ -32,7 +32,6 @@ data class LogBroadcastUiState(
     val konfirmasiHapusBanyak: Boolean = false,
     val sedangMemuat: Boolean = true,
     val pesanGagalMuat: String? = null,
-    val targetHapus: LogBroadcastModel? = null,
     val sedangMenghapus: Boolean = false
 )
 
@@ -114,6 +113,15 @@ class LogBroadcastViewModel(
         muatDaftar()
     }
 
+    fun mulaiPilih(log: LogBroadcastModel) {
+        if (_uiState.value.sedangMenghapus) return
+        if (!log.boleh_hapus) {
+            _pesan.value = konteks.getString(R.string.pesan_retensi_log_12_bulan)
+            return
+        }
+        _uiState.update { it.copy(idTerpilih = setOf(log.id_log)) }
+    }
+
     fun togglePilihLog(log: LogBroadcastModel) {
         if (_uiState.value.sedangMenghapus) return
         if (!log.boleh_hapus) {
@@ -146,12 +154,10 @@ class LogBroadcastViewModel(
         }
     }
 
-    fun mintaHapus(log: LogBroadcastModel) {
-        if (!log.boleh_hapus) {
-            _pesan.value = konteks.getString(R.string.pesan_retensi_log_12_bulan)
-            return
+    fun keluarModePilih() {
+        if (!_uiState.value.sedangMenghapus) {
+            _uiState.update { it.copy(idTerpilih = emptySet()) }
         }
-        _uiState.update { it.copy(targetHapus = log) }
     }
 
     fun mintaHapusBanyak() {
@@ -166,44 +172,7 @@ class LogBroadcastViewModel(
 
     fun batalHapus() {
         if (!_uiState.value.sedangMenghapus) {
-            _uiState.update { it.copy(targetHapus = null, konfirmasiHapusBanyak = false) }
-        }
-    }
-
-    fun konfirmasiHapus() {
-        val target = _uiState.value.targetHapus ?: return
-        if (_uiState.value.sedangMenghapus) return
-
-        viewModelScope.launch {
-            _uiState.update { it.copy(sedangMenghapus = true) }
-            when (val hasil = logRepository.hapus(target.id_log)) {
-                is HasilApi.Sukses -> {
-                    _uiState.update {
-                        it.copy(
-                            targetHapus = null,
-                            idTerpilih = it.idTerpilih - target.id_log,
-                            sedangMenghapus = false
-                        )
-                    }
-                    if (hasil.pesan.isNotBlank()) _pesan.value = hasil.pesan
-                    muatDaftar()
-                }
-
-                is HasilApi.Gagal -> {
-                    _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
-                    if (hasil.kode != 401) {
-                        _pesan.value = hasil.pesan.ifBlank {
-                            konteks.getString(R.string.pesan_kesalahan_umum)
-                        }
-                        if (hasil.kode == 404) muatDaftar()
-                    }
-                }
-
-                HasilApi.TidakTerhubung -> {
-                    _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
-                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
-                }
-            }
+            _uiState.update { it.copy(konfirmasiHapusBanyak = false) }
         }
     }
 
