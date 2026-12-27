@@ -20,6 +20,8 @@ import com.example.makanyuk.uicontroller.route.DestinasiBerandaAsisten
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaInstruktur
 import com.example.makanyuk.uicontroller.route.DestinasiBerandaSuperAdmin
 import com.example.makanyuk.uicontroller.route.DestinasiBroadcast
+import com.example.makanyuk.uicontroller.route.DestinasiDetailAdmin
+import com.example.makanyuk.uicontroller.route.DestinasiDetailJadwal
 import com.example.makanyuk.uicontroller.route.DestinasiFormTambahAdmin
 import com.example.makanyuk.uicontroller.route.DestinasiFormTambahAsisten
 import com.example.makanyuk.uicontroller.route.DestinasiFormTambahInstruktur
@@ -48,6 +50,8 @@ import com.example.makanyuk.uicontroller.route.DestinasiScanQr
 import com.example.makanyuk.view.BerandaAdminScreen
 import com.example.makanyuk.view.BerandaPenggunaScreen
 import com.example.makanyuk.view.BroadcastScreen
+import com.example.makanyuk.view.DetailAdminScreen
+import com.example.makanyuk.view.DetailJadwalScreen
 import com.example.makanyuk.view.FormAdminScreen
 import com.example.makanyuk.view.FormAsistenScreen
 import com.example.makanyuk.view.FormInstrukturScreen
@@ -257,7 +261,30 @@ fun PetaNavigasi(
             KelolaAdminScreen(
                 onKembali = kembali,
                 onTambah = { navController.navigate(DestinasiFormTambahAdmin.route) },
+                onDetail = { uname ->
+                    navController.navigate(DestinasiDetailAdmin.buatRoute(uname))
+                },
                 onUbah = { uname -> navController.navigate(DestinasiFormUbahAdmin.buatRoute(uname)) },
+                pesanSukses = pesanSukses,
+                onPesanSuksesDikonsumsi = {
+                    entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
+                }
+            )
+        }
+
+        composable(
+            route = DestinasiDetailAdmin.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiDetailAdmin.ARG_UNAME) { type = NavType.StringType }
+            )
+        ) { entry ->
+            val pesanSukses by entry.savedStateHandle
+                .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
+                .collectAsState()
+            DetailAdminScreen(
+                onKembali = kembali,
+                onUbah = { uname -> navController.navigate(DestinasiFormUbahAdmin.buatRoute(uname)) },
+                onBerhasilHapus = kembaliDenganPesan,
                 pesanSukses = pesanSukses,
                 onPesanSuksesDikonsumsi = {
                     entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
@@ -310,11 +337,35 @@ fun PetaNavigasi(
             KelolaJadwalScreen(
                 onKembali = kembali,
                 onTambah = { navController.navigate(DestinasiFormTambahJadwal.route) },
-                onUbah = { uname, kodeMk, periodeId ->
-                    navController.navigate(
-                        DestinasiFormUbahJadwal.buatRoute(uname, kodeMk, periodeId)
-                    )
+                onDetail = { uname, periodeId ->
+                    navController.navigate(DestinasiDetailJadwal.buatRoute(uname, periodeId))
                 },
+                onUbah = { uname, periodeId ->
+                    navController.navigate(DestinasiFormUbahJadwal.buatRoute(uname, periodeId))
+                },
+                pesanSukses = pesanSukses,
+                onPesanSuksesDikonsumsi = {
+                    entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
+                }
+            )
+        }
+
+        composable(
+            route = DestinasiDetailJadwal.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiDetailJadwal.ARG_UNAME) { type = NavType.StringType },
+                navArgument(DestinasiDetailJadwal.ARG_PERIODE_ID) { type = NavType.StringType }
+            )
+        ) { entry ->
+            val pesanSukses by entry.savedStateHandle
+                .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
+                .collectAsState()
+            DetailJadwalScreen(
+                onKembali = kembali,
+                onUbah = { uname, periodeId ->
+                    navController.navigate(DestinasiFormUbahJadwal.buatRoute(uname, periodeId))
+                },
+                onBerhasilHapus = kembaliDenganPesan,
                 pesanSukses = pesanSukses,
                 onPesanSuksesDikonsumsi = {
                     entry.savedStateHandle.remove<String>(KUNCI_PESAN_SUKSES)
@@ -500,7 +551,6 @@ fun PetaNavigasi(
             route = DestinasiFormUbahJadwal.routeDenganArgumen,
             arguments = listOf(
                 navArgument(DestinasiFormUbahJadwal.ARG_UNAME) { type = NavType.StringType },
-                navArgument(DestinasiFormUbahJadwal.ARG_KODE_MK) { type = NavType.StringType },
                 navArgument(DestinasiFormUbahJadwal.ARG_PERIODE_ID) { type = NavType.StringType }
             )
         ) {

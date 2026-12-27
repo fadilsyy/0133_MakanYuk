@@ -1,5 +1,6 @@
 package com.example.makanyuk.view
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -26,7 +27,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -54,7 +54,8 @@ private enum class StatusTampilanKelolaJadwal {
 fun KelolaJadwalScreen(
     onKembali: () -> Unit,
     onTambah: () -> Unit,
-    onUbah: (String, String, String) -> Unit,
+    onDetail: (String, String) -> Unit,
+    onUbah: (String, String) -> Unit,
     modifier: Modifier = Modifier,
     pesanSukses: String? = null,
     onPesanSuksesDikonsumsi: () -> Unit = {},
@@ -88,7 +89,17 @@ fun KelolaJadwalScreen(
 
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val paddingExtraSmall = dimensionResource(R.dimen.padding_extra_small)
     val instrukturLabel = stringResource(R.string.peran_instruktur)
+    val modePilihAktif = uiState.idTerpilih.isNotEmpty()
+    val daftarBolehHapus = uiState.daftarJadwal.filter { it.bolehHapus }
+    val semuaTerpilih = daftarBolehHapus.isNotEmpty() &&
+        daftarBolehHapus.all { it.kunci in uiState.idTerpilih }
+
+    BackHandler(enabled = modePilihAktif) {
+        viewModel.keluarModePilih()
+    }
+
     val statusTampilan = when {
         uiState.sedangMemuat && uiState.daftarJadwal.isEmpty() -> StatusTampilanKelolaJadwal.MEMUAT
         uiState.pesanGagalMuat != null && uiState.daftarJadwal.isEmpty() -> StatusTampilanKelolaJadwal.GAGAL
@@ -100,17 +111,38 @@ fun KelolaJadwalScreen(
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
-                AppBarKelola(
-                    judul = stringResource(R.string.judul_kelola_jadwal),
-                    onKembali = onKembali,
-                    isScrolled = listState.canScrollBackward
-                )
+                if (modePilihAktif) {
+                    AppBarModePilih(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        semuaTerpilih = semuaTerpilih,
+                        sedangMemuat = uiState.sedangMenghapus,
+                        onBatal = viewModel::keluarModePilih,
+                        onTogglePilihSemua = viewModel::togglePilihSemua
+                    )
+                } else {
+                    AppBarKelola(
+                        judul = stringResource(R.string.judul_kelola_jadwal),
+                        onKembali = onKembali,
+                        isScrolled = listState.canScrollBackward
+                    )
+                }
+            },
+            bottomBar = {
+                if (modePilihAktif) {
+                    BarBawahHapus(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        sedangMenghapus = uiState.sedangMenghapus,
+                        onHapus = viewModel::mintaHapusBanyak
+                    )
+                }
             },
             snackbarHost = {
                 PesanHost(hostState = snackbarHostState)
             },
             floatingActionButton = {
-                TombolTambah(onClick = onTambah)
+                if (!modePilihAktif) {
+                    TombolTambah(onClick = onTambah)
+                }
             }
         ) { innerPadding ->
             Box(
@@ -154,7 +186,7 @@ fun KelolaJadwalScreen(
                         }
                     }
 
-                    PullToRefreshBox(
+                    WadahTarikSegar(
                         isRefreshing = uiState.sedangMemuat && uiState.daftarJadwal.isNotEmpty(),
                         onRefresh = viewModel::muatDaftar,
                         modifier = Modifier
@@ -222,56 +254,66 @@ fun KelolaJadwalScreen(
                                             top = paddingMedium,
                                             bottom = dimensionResource(R.dimen.padding_list_bottom)
                                         ),
-                                        verticalArrangement = Arrangement.spacedBy(
-                                            dimensionResource(R.dimen.padding_extra_small)
-                                        )
+                                        verticalArrangement = Arrangement.spacedBy(paddingExtraSmall)
                                     ) {
                                         itemsIndexed(
                                             items = uiState.daftarJadwal,
-                                            key = { _, jadwal ->
-                                                "${jadwal.uname}|${jadwal.kodeMk}|${jadwal.periodeId}"
-                                            }
+                                            key = { _, jadwal -> jadwal.kunci }
                                         ) { index, jadwal ->
                                             val varianJenis = if (jadwal.jenis == instrukturLabel) {
                                                 VarianStatusChip.INSTRUKTUR
                                             } else {
                                                 VarianStatusChip.ASISTEN
                                             }
-                                            val teksHari = jadwal.daftarHari.joinToString(", ")
-                                            val labelMk = when {
-                                                jadwal.namaMatakuliah.isNotBlank() && jadwal.kodeMk.isNotBlank() ->
-                                                    "${jadwal.namaMatakuliah} (${jadwal.kodeMk})"
-                                                jadwal.kodeMk.isNotBlank() -> jadwal.kodeMk
-                                                else -> ""
-                                            }
+                                            val isAktif = jadwal.status.equals("Aktif", ignoreCase = true)
                                             BarisDaftarKelola(
                                                 nama = jadwal.nama,
-                                                barisPendukung = labelMk.ifBlank { teksHari },
-                                                barisTambahan = if (labelMk.isNotBlank()) teksHari else null,
+                                                barisPendukung = stringResource(
+                                                    R.string.format_jumlah_matakuliah,
+                                                    jadwal.jumlahMatakuliah
+                                                ),
+                                                barisTambahan = jadwal.daftarHari.joinToString(", "),
                                                 onKlikBaris = {
-                                                    onUbah(jadwal.uname, jadwal.kodeMk, jadwal.periodeId)
+                                                    onDetail(jadwal.uname, jadwal.periodeId)
+                                                },
+                                                onDetail = {
+                                                    onDetail(jadwal.uname, jadwal.periodeId)
                                                 },
                                                 onUbah = {
-                                                    onUbah(jadwal.uname, jadwal.kodeMk, jadwal.periodeId)
+                                                    onUbah(jadwal.uname, jadwal.periodeId)
                                                 },
                                                 onHapus = { viewModel.mintaHapus(jadwal) },
+                                                teksHapus = stringResource(R.string.aksi_hapus_semua_jadwal),
                                                 chipSamping = {
-                                                    if (!jadwal.status.equals("Aktif", ignoreCase = true)) {
-                                                        ChipStatus(
-                                                            teks = stringResource(R.string.status_nonaktif),
-                                                            varian = VarianStatusChip.MENUNGGU
-                                                        )
-                                                    } else {
+                                                    Row(
+                                                        horizontalArrangement = Arrangement.spacedBy(
+                                                            paddingExtraSmall
+                                                        ),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
                                                         ChipStatus(
                                                             teks = jadwal.jenis,
                                                             varian = varianJenis
                                                         )
+                                                        if (!isAktif) {
+                                                            ChipStatus(
+                                                                teks = stringResource(
+                                                                    R.string.status_nonaktif
+                                                                ),
+                                                                varian = VarianStatusChip.MENUNGGU
+                                                            )
+                                                        }
                                                     }
                                                 },
                                                 containerAvatar = MaterialTheme.colorScheme.secondaryContainer,
                                                 contentAvatar = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 index = index,
-                                                total = uiState.daftarJadwal.size
+                                                total = uiState.daftarJadwal.size,
+                                                bolehHapus = jadwal.bolehHapus,
+                                                modePilihAktif = modePilihAktif,
+                                                terpilih = jadwal.kunci in uiState.idTerpilih,
+                                                onLongClick = { viewModel.mulaiPilih(jadwal) },
+                                                onTogglePilih = { viewModel.togglePilih(jadwal) }
                                             )
                                         }
                                     }
@@ -290,12 +332,27 @@ fun KelolaJadwalScreen(
             pesan = stringResource(
                 R.string.dialog_hapus_jadwal_pesan,
                 target.nama,
-                target.namaMatakuliah.ifBlank { target.kodeMk },
+                stringResource(R.string.format_jumlah_matakuliah, target.jumlahMatakuliah),
                 target.daftarHari.joinToString(", ")
             ),
             teksKonfirmasi = stringResource(R.string.aksi_hapus),
             onKonfirmasi = viewModel::konfirmasiHapus,
             onBatal = viewModel::batalHapus,
+            destruktif = true,
+            sedangMemuat = uiState.sedangMenghapus
+        )
+    }
+
+    if (uiState.konfirmasiHapusBanyak) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_hapus_judul),
+            pesan = stringResource(
+                R.string.dialog_hapus_banyak_data_pesan,
+                uiState.idTerpilih.size
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_hapus),
+            onKonfirmasi = viewModel::konfirmasiHapusBanyak,
+            onBatal = viewModel::batalHapusBanyak,
             destruktif = true,
             sedangMemuat = uiState.sedangMenghapus
         )
