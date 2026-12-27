@@ -18,6 +18,8 @@ import kotlinx.coroutines.launch
 data class KelolaInstrukturUiState(
     val daftarInstruktur: List<InstrukturModel> = emptyList(),
     val kueri: String = "",
+    val idTerpilih: Set<String> = emptySet(),
+    val konfirmasiHapusBanyak: Boolean = false,
     val sedangMemuat: Boolean = true,
     val pesanGagalMuat: String? = null,
     val targetHapus: InstrukturModel? = null,
@@ -52,9 +54,11 @@ class KelolaInstrukturViewModel(
             _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
             when (val hasil = anggotaRepository.ambilDaftarInstruktur(_uiState.value.kueri.trim())) {
                 is HasilApi.Sukses -> {
+                    val idSah = hasil.data.filter { it.boleh_hapus }.map { it.uname }.toSet()
                     _uiState.update {
                         it.copy(
                             daftarInstruktur = hasil.data,
+                            idTerpilih = it.idTerpilih intersect idSah,
                             sedangMemuat = false,
                             pesanGagalMuat = null
                         )
@@ -85,7 +89,7 @@ class KelolaInstrukturViewModel(
     }
 
     fun ubahKueri(nilai: String) {
-        _uiState.update { it.copy(kueri = nilai) }
+        _uiState.update { it.copy(kueri = nilai, idTerpilih = emptySet()) }
         jobCari?.cancel()
         jobCari = viewModelScope.launch {
             delay(500L)
@@ -93,13 +97,74 @@ class KelolaInstrukturViewModel(
         }
     }
 
+    fun mulaiPilih(instruktur: InstrukturModel) {
+        if (_uiState.value.sedangMenghapus) return
+        if (!instruktur.boleh_hapus) {
+            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_akun)
+            return
+        }
+        _uiState.update { it.copy(idTerpilih = setOf(instruktur.uname)) }
+    }
+
+    fun togglePilih(instruktur: InstrukturModel) {
+        if (_uiState.value.sedangMenghapus) return
+        if (!instruktur.boleh_hapus) {
+            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_akun)
+            return
+        }
+        _uiState.update { state ->
+            val baru = if (instruktur.uname in state.idTerpilih) {
+                state.idTerpilih - instruktur.uname
+            } else {
+                state.idTerpilih + instruktur.uname
+            }
+            state.copy(idTerpilih = baru)
+        }
+    }
+
+    fun togglePilihSemua() {
+        val state = _uiState.value
+        if (state.sedangMenghapus) return
+        val semuaBolehHapus = state.daftarInstruktur.filter { it.boleh_hapus }.map { it.uname }.toSet()
+        if (semuaBolehHapus.isEmpty()) return
+        _uiState.update {
+            it.copy(
+                idTerpilih = if (it.idTerpilih.containsAll(semuaBolehHapus)) {
+                    emptySet()
+                } else {
+                    semuaBolehHapus
+                }
+            )
+        }
+    }
+
+    fun keluarModePilih() {
+        if (!_uiState.value.sedangMenghapus) {
+            _uiState.update { it.copy(idTerpilih = emptySet()) }
+        }
+    }
+
     fun mintaHapus(instruktur: InstrukturModel) {
+        if (!instruktur.boleh_hapus) {
+            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_akun)
+            return
+        }
         _uiState.update { it.copy(targetHapus = instruktur) }
+    }
+
+    fun mintaHapusBanyak() {
+        val state = _uiState.value
+        val idSah = state.daftarInstruktur.filter { it.boleh_hapus }.map { it.uname }.toSet()
+        val terpilihSah = state.idTerpilih intersect idSah
+        if (terpilihSah.isEmpty()) return
+        _uiState.update {
+            it.copy(idTerpilih = terpilihSah, konfirmasiHapusBanyak = true)
+        }
     }
 
     fun batalHapus() {
         if (!_uiState.value.sedangMenghapus) {
-            _uiState.update { it.copy(targetHapus = null) }
+            _uiState.update { it.copy(targetHapus = null, konfirmasiHapusBanyak = false) }
         }
     }
 
@@ -111,7 +176,13 @@ class KelolaInstrukturViewModel(
             _uiState.update { it.copy(sedangMenghapus = true) }
             when (val hasil = anggotaRepository.hapusInstruktur(target.uname)) {
                 is HasilApi.Sukses -> {
-                    _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
+                    _uiState.update {
+                        it.copy(
+                            targetHapus = null,
+                            idTerpilih = it.idTerpilih - target.uname,
+                            sedangMenghapus = false
+                        )
+                    }
                     if (hasil.pesan.isNotBlank()) _pesan.value = hasil.pesan
                     muatDaftar()
                 }
@@ -127,12 +198,62 @@ class KelolaInstrukturViewModel(
                         } else {
                             pesanDasar
                         }
-                        if (hasil.kode == 404) muatDaftar()
+                        if (hasil.kode == 404 || hasil.kode == 422) muatDaftar()
                     }
                 }
 
                 HasilApi.TidakTerhubung -> {
                     _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
+                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                }
+            }
+        }
+    }
+
+    fun konfirmasiHapusBanyak() {
+        val state = _uiState.value
+        val daftarUname = state.idTerpilih.toList()
+        if (daftarUname.isEmpty() || state.sedangMenghapus) {
+            _uiState.update { it.copy(konfirmasiHapusBanyak = false) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenghapus = true) }
+            when (val hasil = anggotaRepository.hapusBanyakInstruktur(daftarUname)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            idTerpilih = emptySet(),
+                            konfirmasiHapusBanyak = false,
+                            sedangMenghapus = false
+                        )
+                    }
+                    if (hasil.pesan.isNotBlank()) _pesan.value = hasil.pesan
+                    muatDaftar()
+                }
+
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(konfirmasiHapusBanyak = false, sedangMenghapus = false)
+                    }
+                    if (hasil.kode != 401) {
+                        val pesanDasar = hasil.pesan.ifBlank {
+                            konteks.getString(R.string.pesan_kesalahan_umum)
+                        }
+                        _pesan.value = if (hasil.kode == 422) {
+                            konteks.getString(R.string.pesan_saran_nonaktifkan_akun, pesanDasar)
+                        } else {
+                            pesanDasar
+                        }
+                        if (hasil.kode == 404 || hasil.kode == 422) muatDaftar()
+                    }
+                }
+
+                HasilApi.TidakTerhubung -> {
+                    _uiState.update {
+                        it.copy(konfirmasiHapusBanyak = false, sedangMenghapus = false)
+                    }
                     _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
                 }
             }

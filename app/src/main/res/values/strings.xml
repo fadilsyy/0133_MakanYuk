@@ -137,7 +137,6 @@
     <string name="label_semester">Semester</string>
     <string name="label_id_personel">ID personel</string>
     <string name="label_daftar_matakuliah">Daftar mata kuliah</string>
-    <string name="label_hari_mengajar">Hari mengajar</string>
     <string name="format_jumlah_matakuliah">%1$d mata kuliah</string>
     <string name="semester_ganjil">Ganjil</string>
     <string name="semester_genap">Genap</string>

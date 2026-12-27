@@ -1,5 +1,6 @@
 package com.example.makanyuk.view
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -23,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -85,6 +85,15 @@ fun KelolaPeriodeScreen(
 
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val modePilihAktif = uiState.idTerpilih.isNotEmpty()
+    val daftarBolehHapus = uiState.daftar.filter { it.boleh_hapus }
+    val semuaTerpilih = daftarBolehHapus.isNotEmpty() &&
+        daftarBolehHapus.all { it.periode_id in uiState.idTerpilih }
+
+    BackHandler(enabled = modePilihAktif) {
+        viewModel.keluarModePilih()
+    }
+
     val statusTampilan = when {
         uiState.sedangMemuat && uiState.daftar.isEmpty() -> StatusTampilanKelolaPeriode.MEMUAT
         uiState.pesanGagalMuat != null && uiState.daftar.isEmpty() -> StatusTampilanKelolaPeriode.GAGAL
@@ -96,17 +105,38 @@ fun KelolaPeriodeScreen(
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
-                AppBarKelola(
-                    judul = stringResource(R.string.judul_kelola_periode),
-                    onKembali = onKembali,
-                    isScrolled = listState.canScrollBackward
-                )
+                if (modePilihAktif) {
+                    AppBarModePilih(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        semuaTerpilih = semuaTerpilih,
+                        sedangMemuat = uiState.sedangMenghapus,
+                        onBatal = viewModel::keluarModePilih,
+                        onTogglePilihSemua = viewModel::togglePilihSemua
+                    )
+                } else {
+                    AppBarKelola(
+                        judul = stringResource(R.string.judul_kelola_periode),
+                        onKembali = onKembali,
+                        isScrolled = listState.canScrollBackward
+                    )
+                }
+            },
+            bottomBar = {
+                if (modePilihAktif) {
+                    BarBawahHapus(
+                        jumlahTerpilih = uiState.idTerpilih.size,
+                        sedangMenghapus = uiState.sedangMenghapus,
+                        onHapus = viewModel::mintaHapusBanyak
+                    )
+                }
             },
             snackbarHost = {
                 PesanHost(hostState = snackbarHostState)
             },
             floatingActionButton = {
-                TombolTambah(onClick = onTambah)
+                if (!modePilihAktif) {
+                    TombolTambah(onClick = onTambah)
+                }
             }
         ) { innerPadding ->
             Box(
@@ -128,7 +158,7 @@ fun KelolaPeriodeScreen(
                         modifier = Modifier.padding(top = paddingSmall)
                     )
 
-                    PullToRefreshBox(
+                    WadahTarikSegar(
                         isRefreshing = uiState.sedangMemuat && uiState.daftar.isNotEmpty(),
                         onRefresh = viewModel::muatDaftar,
                         modifier = Modifier
@@ -213,6 +243,11 @@ fun KelolaPeriodeScreen(
                                                 onKlikBaris = { onUbah(item.periode_id) },
                                                 onUbah = { onUbah(item.periode_id) },
                                                 onHapus = { viewModel.mintaHapus(item) },
+                                                bolehHapus = item.boleh_hapus,
+                                                modePilihAktif = modePilihAktif,
+                                                terpilih = item.periode_id in uiState.idTerpilih,
+                                                onLongClick = { viewModel.mulaiPilih(item) },
+                                                onTogglePilih = { viewModel.togglePilih(item) },
                                                 chipSamping = if (item.aktif) {
                                                     {
                                                         ChipStatus(
@@ -249,6 +284,21 @@ fun KelolaPeriodeScreen(
             ),
             teksKonfirmasi = stringResource(R.string.aksi_hapus),
             onKonfirmasi = viewModel::konfirmasiHapus,
+            onBatal = viewModel::batalHapus,
+            destruktif = true,
+            sedangMemuat = uiState.sedangMenghapus
+        )
+    }
+
+    if (uiState.konfirmasiHapusBanyak) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_hapus_judul),
+            pesan = stringResource(
+                R.string.dialog_hapus_banyak_data_pesan,
+                uiState.idTerpilih.size
+            ),
+            teksKonfirmasi = stringResource(R.string.aksi_hapus),
+            onKonfirmasi = viewModel::konfirmasiHapusBanyak,
             onBatal = viewModel::batalHapus,
             destruktif = true,
             sedangMemuat = uiState.sedangMenghapus

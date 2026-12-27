@@ -18,6 +18,8 @@ import kotlinx.coroutines.launch
 data class KelolaPeriodeUiState(
     val daftar: List<PeriodeModel> = emptyList(),
     val kueri: String = "",
+    val idTerpilih: Set<String> = emptySet(),
+    val konfirmasiHapusBanyak: Boolean = false,
     val sedangMemuat: Boolean = true,
     val pesanGagalMuat: String? = null,
     val targetHapus: PeriodeModel? = null,
@@ -47,9 +49,11 @@ class KelolaPeriodeViewModel(
             _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
             when (val hasil = masterRepository.ambilDaftarPeriode(_uiState.value.kueri.trim())) {
                 is HasilApi.Sukses -> {
+                    val idSah = hasil.data.filter { it.boleh_hapus }.map { it.periode_id }.toSet()
                     _uiState.update {
                         it.copy(
                             daftar = hasil.data,
+                            idTerpilih = it.idTerpilih intersect idSah,
                             sedangMemuat = false,
                             pesanGagalMuat = null
                         )
@@ -80,7 +84,7 @@ class KelolaPeriodeViewModel(
     }
 
     fun ubahKueri(nilai: String) {
-        _uiState.update { it.copy(kueri = nilai) }
+        _uiState.update { it.copy(kueri = nilai, idTerpilih = emptySet()) }
         jobCari?.cancel()
         jobCari = viewModelScope.launch {
             delay(500L)
@@ -88,13 +92,74 @@ class KelolaPeriodeViewModel(
         }
     }
 
+    fun mulaiPilih(item: PeriodeModel) {
+        if (_uiState.value.sedangMenghapus) return
+        if (!item.boleh_hapus) {
+            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_periode)
+            return
+        }
+        _uiState.update { it.copy(idTerpilih = setOf(item.periode_id)) }
+    }
+
+    fun togglePilih(item: PeriodeModel) {
+        if (_uiState.value.sedangMenghapus) return
+        if (!item.boleh_hapus) {
+            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_periode)
+            return
+        }
+        _uiState.update { state ->
+            val baru = if (item.periode_id in state.idTerpilih) {
+                state.idTerpilih - item.periode_id
+            } else {
+                state.idTerpilih + item.periode_id
+            }
+            state.copy(idTerpilih = baru)
+        }
+    }
+
+    fun togglePilihSemua() {
+        val state = _uiState.value
+        if (state.sedangMenghapus) return
+        val semuaBolehHapus = state.daftar.filter { it.boleh_hapus }.map { it.periode_id }.toSet()
+        if (semuaBolehHapus.isEmpty()) return
+        _uiState.update {
+            it.copy(
+                idTerpilih = if (it.idTerpilih.containsAll(semuaBolehHapus)) {
+                    emptySet()
+                } else {
+                    semuaBolehHapus
+                }
+            )
+        }
+    }
+
+    fun keluarModePilih() {
+        if (!_uiState.value.sedangMenghapus) {
+            _uiState.update { it.copy(idTerpilih = emptySet()) }
+        }
+    }
+
     fun mintaHapus(item: PeriodeModel) {
+        if (!item.boleh_hapus) {
+            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_periode)
+            return
+        }
         _uiState.update { it.copy(targetHapus = item) }
+    }
+
+    fun mintaHapusBanyak() {
+        val state = _uiState.value
+        val idSah = state.daftar.filter { it.boleh_hapus }.map { it.periode_id }.toSet()
+        val terpilihSah = state.idTerpilih intersect idSah
+        if (terpilihSah.isEmpty()) return
+        _uiState.update {
+            it.copy(idTerpilih = terpilihSah, konfirmasiHapusBanyak = true)
+        }
     }
 
     fun batalHapus() {
         if (!_uiState.value.sedangMenghapus) {
-            _uiState.update { it.copy(targetHapus = null) }
+            _uiState.update { it.copy(targetHapus = null, konfirmasiHapusBanyak = false) }
         }
     }
 
@@ -106,7 +171,13 @@ class KelolaPeriodeViewModel(
             _uiState.update { it.copy(sedangMenghapus = true) }
             when (val hasil = masterRepository.hapusPeriode(target.periode_id)) {
                 is HasilApi.Sukses -> {
-                    _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
+                    _uiState.update {
+                        it.copy(
+                            targetHapus = null,
+                            idTerpilih = it.idTerpilih - target.periode_id,
+                            sedangMenghapus = false
+                        )
+                    }
                     if (hasil.pesan.isNotBlank()) _pesan.value = hasil.pesan
                     muatDaftar()
                 }
@@ -117,12 +188,57 @@ class KelolaPeriodeViewModel(
                         _pesan.value = hasil.pesan.ifBlank {
                             konteks.getString(R.string.pesan_kesalahan_umum)
                         }
-                        if (hasil.kode == 404) muatDaftar()
+                        if (hasil.kode == 404 || hasil.kode == 422) muatDaftar()
                     }
                 }
 
                 HasilApi.TidakTerhubung -> {
                     _uiState.update { it.copy(targetHapus = null, sedangMenghapus = false) }
+                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                }
+            }
+        }
+    }
+
+    fun konfirmasiHapusBanyak() {
+        val state = _uiState.value
+        val daftarId = state.idTerpilih.toList()
+        if (daftarId.isEmpty() || state.sedangMenghapus) {
+            _uiState.update { it.copy(konfirmasiHapusBanyak = false) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenghapus = true) }
+            when (val hasil = masterRepository.hapusBanyakPeriode(daftarId)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            idTerpilih = emptySet(),
+                            konfirmasiHapusBanyak = false,
+                            sedangMenghapus = false
+                        )
+                    }
+                    if (hasil.pesan.isNotBlank()) _pesan.value = hasil.pesan
+                    muatDaftar()
+                }
+
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(konfirmasiHapusBanyak = false, sedangMenghapus = false)
+                    }
+                    if (hasil.kode != 401) {
+                        _pesan.value = hasil.pesan.ifBlank {
+                            konteks.getString(R.string.pesan_kesalahan_umum)
+                        }
+                        if (hasil.kode == 404 || hasil.kode == 422) muatDaftar()
+                    }
+                }
+
+                HasilApi.TidakTerhubung -> {
+                    _uiState.update {
+                        it.copy(konfirmasiHapusBanyak = false, sedangMenghapus = false)
+                    }
                     _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
                 }
             }
