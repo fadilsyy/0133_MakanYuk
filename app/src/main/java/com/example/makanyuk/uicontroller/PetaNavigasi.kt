@@ -44,6 +44,7 @@ import com.example.makanyuk.uicontroller.route.DestinasiKelolaMatakuliah
 import com.example.makanyuk.uicontroller.route.DestinasiKelolaPeriode
 import com.example.makanyuk.uicontroller.route.DestinasiLogBroadcast
 import com.example.makanyuk.uicontroller.route.DestinasiLogin
+import com.example.makanyuk.uicontroller.route.DestinasiPengambilanHariIni
 import com.example.makanyuk.uicontroller.route.DestinasiQrHarian
 import com.example.makanyuk.uicontroller.route.DestinasiScanQr
 import com.example.makanyuk.view.BerandaAdminScreen
@@ -69,6 +70,7 @@ import com.example.makanyuk.view.KelolaPeriodeScreen
 import com.example.makanyuk.view.LatarKaca
 import com.example.makanyuk.view.LogBroadcastScreen
 import com.example.makanyuk.view.LoginScreen
+import com.example.makanyuk.view.PengambilanHariIniScreen
 import com.example.makanyuk.view.QrHarianScreen
 import com.example.makanyuk.view.ScanQrScreen
 import com.example.makanyuk.viewmodel.PenyediaViewModel
@@ -184,6 +186,7 @@ fun PetaNavigasi(
                 onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
                 onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
                 onKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) },
+                onPengambilanHariIni = { navController.navigate(DestinasiPengambilanHariIni.route) },
                 onKelolaMatakuliah = { navController.navigate(DestinasiKelolaMatakuliah.route) },
                 onKelolaPeriode = { navController.navigate(DestinasiKelolaPeriode.route) },
                 onQrHarian = { navController.navigate(DestinasiQrHarian.route) },
@@ -202,6 +205,7 @@ fun PetaNavigasi(
                 onKelolaAsisten = { navController.navigate(DestinasiKelolaAsisten.route) },
                 onKelolaInstruktur = { navController.navigate(DestinasiKelolaInstruktur.route) },
                 onKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) },
+                onPengambilanHariIni = { navController.navigate(DestinasiPengambilanHariIni.route) },
                 onKelolaMatakuliah = { navController.navigate(DestinasiKelolaMatakuliah.route) },
                 onKelolaPeriode = { navController.navigate(DestinasiKelolaPeriode.route) },
                 onQrHarian = { navController.navigate(DestinasiQrHarian.route) },
@@ -320,6 +324,10 @@ fun PetaNavigasi(
 
         composable(DestinasiImporCsv.route) {
             ImporCsvScreen(onKembali = kembali)
+        }
+
+        composable(DestinasiPengambilanHariIni.route) {
+            PengambilanHariIniScreen(onKembali = kembali)
         }
 
         composable(DestinasiKelolaJadwal.route) { entry ->

@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LockReset
@@ -87,6 +89,7 @@ fun BerandaAdminScreen(
     onKelolaAsisten: () -> Unit,
     onKelolaInstruktur: () -> Unit,
     onKelolaJadwal: () -> Unit,
+    onPengambilanHariIni: () -> Unit,
     onKelolaMatakuliah: () -> Unit,
     onKelolaPeriode: () -> Unit,
     onQrHarian: () -> Unit,
@@ -161,6 +164,15 @@ fun BerandaAdminScreen(
                 containerIkon = secondaryContainer,
                 tintIkon = onSecondaryContainer,
                 onClick = onKelolaJadwal
+            )
+        )
+        add(
+            ItemMenuGrupAdmin(
+                judul = stringResource(R.string.judul_pengambilan_hari_ini),
+                ikon = Icons.Outlined.FactCheck,
+                containerIkon = secondaryContainer,
+                tintIkon = onSecondaryContainer,
+                onClick = onPengambilanHariIni
             )
         )
         add(
@@ -332,7 +344,7 @@ fun BerandaAdminScreen(
                                         }
                                     }
 
-                                    KartuRingkasan {
+                                    KartuRingkasan(onClick = onPengambilanHariIni) {
                                         Column(
                                             modifier = Modifier.fillMaxWidth(),
                                             verticalArrangement = Arrangement.spacedBy(paddingSmall)
@@ -395,17 +407,32 @@ fun BerandaAdminScreen(
                                                 )
                                             }
 
-                                            Text(
-                                                text = stringResource(
-                                                    R.string.format_ringkasan_ambil,
-                                                    ringkasan?.sudah_mengambil ?: 0,
-                                                    ringkasan?.belum_mengambil ?: 0
-                                                ),
-                                                style = MaterialTheme.typography.titleSmall.copy(
-                                                    fontFeatureSettings = "tnum"
-                                                ),
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                                            )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Text(
+                                                    text = stringResource(
+                                                        R.string.format_ringkasan_ambil,
+                                                        ringkasan?.sudah_mengambil ?: 0,
+                                                        ringkasan?.belum_mengambil ?: 0
+                                                    ),
+                                                    style = MaterialTheme.typography.titleSmall.copy(
+                                                        fontFeatureSettings = "tnum"
+                                                    ),
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    modifier = Modifier.size(
+                                                        dimensionResource(R.dimen.size_icon_small)
+                                                    )
+                                                )
+                                            }
 
                                             if (
                                                 !ringkasan?.semester.isNullOrBlank() &&

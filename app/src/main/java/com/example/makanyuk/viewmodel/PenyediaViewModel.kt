@@ -195,6 +195,13 @@ object PenyediaViewModel {
                 konteks = container.konteks
             )
         }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            PengambilanHariIniViewModel(
+                jadwalRepository = container.jadwalRepository,
+                konteks = container.konteks
+            )
+        }
     }
 }
 

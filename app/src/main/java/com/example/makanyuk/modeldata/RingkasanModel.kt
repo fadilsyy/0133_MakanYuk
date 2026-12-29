@@ -3,6 +3,15 @@ package com.example.makanyuk.modeldata
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class PenerimaHariIniModel(
+    val uname: String,
+    val nama: String,
+    val jenis: String,
+    val sudah_mengambil: Boolean = false,
+    val waktu_ambil: String? = null
+)
+
+@Serializable
 data class RingkasanModel(
     val hari: String,
     val tanggal: String = "",
@@ -11,5 +20,6 @@ data class RingkasanModel(
     val belum_mengambil: Int = 0,
     val periode_id: String? = null,
     val tahun_ajaran: String? = null,
-    val semester: String? = null
+    val semester: String? = null,
+    val daftar_penerima: List<PenerimaHariIniModel> = emptyList()
 )

@@ -15,6 +15,7 @@
     <string name="judul_ubah_instruktur">Ubah Instruktur</string>
     <string name="judul_impor_csv">Impor CSV</string>
     <string name="judul_kelola_jadwal">Jadwal Mengajar</string>
+    <string name="judul_pengambilan_hari_ini">Pengambilan Hari Ini</string>
     <string name="judul_tambah_jadwal">Tambah Jadwal</string>
     <string name="judul_ubah_jadwal">Ubah Jadwal</string>
     <string name="judul_broadcast">Broadcast Makan Siang</string>
@@ -77,6 +78,9 @@
     <string name="filter_12_bulan">12 bulan</string>
     <string name="filter_lebih_12_bulan">&gt; 12 bulan</string>
     <string name="filter_semua">Semua</string>
+    <string name="format_filter_semua">Semua (%1$d)</string>
+    <string name="format_filter_belum_ambil">Belum ambil (%1$d)</string>
+    <string name="format_filter_sudah_ambil">Sudah ambil (%1$d)</string>
     <string name="pencarian_matakuliah">Cari kode atau nama mata kuliah</string>
     <string name="pencarian_periode">Cari tahun ajaran atau semester</string>
 
@@ -154,6 +158,8 @@
     <string name="status_tidak">Tidak</string>
     <string name="status_aktif">Aktif</string>
     <string name="status_nonaktif">Nonaktif</string>
+    <string name="status_sudah_ambil_ringkas">Sudah</string>
+    <string name="status_belum_ambil_ringkas">Belum</string>
     <string name="status_belum_mengambil">Belum ambil makan siang</string>
     <string name="status_sudah_mengambil">Sudah ambil makan siang</string>
     <string name="status_tidak_ada_jadwal">Tidak ada jadwal hari ini</string>
@@ -279,6 +285,9 @@
     <string name="pesan_kosong_asisten_judul">Belum ada Asisten</string>
     <string name="pesan_kosong_instruktur_judul">Belum ada Instruktur</string>
     <string name="pesan_kosong_jadwal_judul">Belum ada jadwal</string>
+    <string name="pesan_kosong_pengambilan_judul">Belum ada penerima hari ini</string>
+    <string name="pesan_kosong_belum_ambil_judul">Semua sudah mengambil</string>
+    <string name="pesan_kosong_sudah_ambil_judul">Belum ada yang mengambil</string>
     <string name="pesan_kosong_log_judul">Belum ada log broadcast</string>
     <string name="pesan_kosong_pencarian_judul">Data tidak ditemukan</string>
     <string name="pesan_kosong_pencarian_keterangan">Ubah kata kunci atau filter.</string>
