@@ -100,7 +100,16 @@
     <string name="aksi_unduh_template_csv">Unduh Template CSV</string>
     <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
     <string name="impor_belum_ada_berkas">Belum ada berkas dipilih</string>
+    <string name="format_impor_berkas_terpilih">%1$s (%2$d baris data)</string>
     <string name="aksi_impor">Impor</string>
+    <string name="impor_hasil_judul">Impor berhasil</string>
+    <string name="format_impor_hasil_rincian">%1$d akun ditambahkan (%2$d Asisten, %3$d Instruktur).</string>
+    <string name="impor_gagal_judul">Impor dibatalkan</string>
+    <string name="pesan_template_csv_tersimpan">Template CSV berhasil disimpan</string>
+    <string name="pesan_template_csv_gagal_simpan">Gagal menyimpan template CSV</string>
+    <string name="pesan_berkas_csv_gagal_baca">Gagal membaca berkas CSV</string>
+    <string name="pesan_berkas_csv_kosong">Berkas CSV kosong</string>
+    <string name="pesan_berkas_csv_terlalu_besar">Ukuran berkas CSV melebihi batas 450 KB</string>
 
     <!-- Broadcast -->
     <string name="broadcast_penjelasan">Kirim pengumuman bahwa makan siang sudah tersedia. Pengingat otomatis dikirim tiap 1 jam kepada yang belum mengambil.</string>

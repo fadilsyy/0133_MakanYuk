@@ -3,9 +3,12 @@ package com.example.makanyuk.repositori
 import com.example.makanyuk.apiservice.ApiService
 import com.example.makanyuk.modeldata.AsistenModel
 import com.example.makanyuk.modeldata.HapusBanyakUnameRequest
+import com.example.makanyuk.modeldata.HasilImporCsvModel
+import com.example.makanyuk.modeldata.ImporCsvRequest
 import com.example.makanyuk.modeldata.InstrukturModel
 import com.example.makanyuk.modeldata.ResetPasswordRequest
 import com.example.makanyuk.modeldata.TambahAnggotaRequest
+import com.example.makanyuk.modeldata.TemplateCsvModel
 import com.example.makanyuk.modeldata.UbahAnggotaRequest
 import kotlinx.serialization.json.Json
 
@@ -60,4 +63,10 @@ class AnggotaRepository(
         panggilApiTanpaData(apiService, json) {
             it.resetPasswordInstruktur(uname, ResetPasswordRequest(password_baru = passwordBaru))
         }
+
+    suspend fun ambilTemplateCsv(): HasilApi<TemplateCsvModel> =
+        panggilApi(apiService, json) { it.ambilTemplateCsv() }
+
+    suspend fun imporCsv(kontenCsv: String): HasilApi<HasilImporCsvModel> =
+        panggilApi(apiService, json) { it.imporCsvAnggota(ImporCsvRequest(csv = kontenCsv)) }
 }

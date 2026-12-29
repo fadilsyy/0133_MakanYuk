@@ -9,6 +9,8 @@ import com.example.makanyuk.modeldata.HapusBanyakLogRequest
 import com.example.makanyuk.modeldata.HapusBanyakMatakuliahRequest
 import com.example.makanyuk.modeldata.HapusBanyakPeriodeRequest
 import com.example.makanyuk.modeldata.HapusBanyakUnameRequest
+import com.example.makanyuk.modeldata.HasilImporCsvModel
+import com.example.makanyuk.modeldata.ImporCsvRequest
 import com.example.makanyuk.modeldata.InstrukturModel
 import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.LogBroadcastModel
@@ -31,6 +33,7 @@ import com.example.makanyuk.modeldata.TambahAdminRequest
 import com.example.makanyuk.modeldata.TambahAnggotaRequest
 import com.example.makanyuk.modeldata.TambahJadwalRequest
 import com.example.makanyuk.modeldata.TambahMatakuliahRequest
+import com.example.makanyuk.modeldata.TemplateCsvModel
 import com.example.makanyuk.modeldata.TokenBaruResponse
 import com.example.makanyuk.modeldata.UbahAdminRequest
 import com.example.makanyuk.modeldata.UbahAnggotaRequest
@@ -107,6 +110,14 @@ interface ApiService {
         @Path("uname") uname: String,
         @Body request: ResetPasswordRequest
     ): Response<ResponsApi<JsonElement>>
+
+    @GET("anggota/template-csv")
+    suspend fun ambilTemplateCsv(): Response<ResponsApi<TemplateCsvModel>>
+
+    @POST("anggota/impor-csv")
+    suspend fun imporCsvAnggota(
+        @Body request: ImporCsvRequest
+    ): Response<ResponsApi<HasilImporCsvModel>>
 
     @GET("asisten")
     suspend fun ambilDaftarAsisten(

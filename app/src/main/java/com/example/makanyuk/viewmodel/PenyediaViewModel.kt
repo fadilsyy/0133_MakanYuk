@@ -179,6 +179,13 @@ object PenyediaViewModel {
                 konteks = container.konteks
             )
         }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            ImporCsvViewModel(
+                anggotaRepository = container.anggotaRepository,
+                konteks = container.konteks
+            )
+        }
     }
 }
 
