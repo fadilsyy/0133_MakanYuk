@@ -135,13 +135,6 @@ object PenyediaViewModel {
         }
         initializer {
             val container = aplikasiMakanYuk().container
-            MonitoringPengambilanViewModel(
-                jadwalRepository = container.jadwalRepository,
-                konteks = container.konteks
-            )
-        }
-        initializer {
-            val container = aplikasiMakanYuk().container
             KelolaMatakuliahViewModel(
                 masterRepository = container.masterRepository,
                 konteks = container.konteks

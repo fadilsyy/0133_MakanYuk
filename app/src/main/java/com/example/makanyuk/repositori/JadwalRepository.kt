@@ -5,7 +5,6 @@ import com.example.makanyuk.modeldata.DetailJadwalModel
 import com.example.makanyuk.modeldata.HapusBanyakJadwalRequest
 import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.MatakuliahModel
-import com.example.makanyuk.modeldata.MonitoringPengambilanModel
 import com.example.makanyuk.modeldata.RingkasanModel
 import com.example.makanyuk.modeldata.TambahJadwalRequest
 import com.example.makanyuk.modeldata.UbahJadwalRequest
@@ -94,7 +93,4 @@ class JadwalRepository(
 
     suspend fun ambilRingkasan(): HasilApi<RingkasanModel> =
         panggilApi(apiService, json) { it.ambilRingkasan() }
-
-    suspend fun ambilMonitoringPengambilan(): HasilApi<MonitoringPengambilanModel> =
-        panggilApi(apiService, json) { it.ambilMonitoringPengambilan() }
 }

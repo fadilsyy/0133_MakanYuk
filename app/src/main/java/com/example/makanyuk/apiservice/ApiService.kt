@@ -15,7 +15,6 @@ import com.example.makanyuk.modeldata.LogBroadcastModel
 import com.example.makanyuk.modeldata.LoginRequest
 import com.example.makanyuk.modeldata.LogoutRequest
 import com.example.makanyuk.modeldata.MatakuliahModel
-import com.example.makanyuk.modeldata.MonitoringPengambilanModel
 import com.example.makanyuk.modeldata.PeriodeModel
 import com.example.makanyuk.modeldata.QrHarianModel
 import com.example.makanyuk.modeldata.RefreshRequest
@@ -172,9 +171,6 @@ interface ApiService {
         @Path("uname") uname: String,
         @Body request: ResetPasswordRequest
     ): Response<ResponsApi<JsonElement>>
-
-    @GET("monitoring-pengambilan")
-    suspend fun ambilMonitoringPengambilan(): Response<ResponsApi<MonitoringPengambilanModel>>
 
     @GET("matakuliah")
     suspend fun ambilDaftarMatakuliah(

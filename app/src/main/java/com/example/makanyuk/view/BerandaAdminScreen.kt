@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LockReset
@@ -88,7 +87,6 @@ fun BerandaAdminScreen(
     onKelolaAsisten: () -> Unit,
     onKelolaInstruktur: () -> Unit,
     onKelolaJadwal: () -> Unit,
-    onMonitoringPengambilan: () -> Unit,
     onKelolaMatakuliah: () -> Unit,
     onKelolaPeriode: () -> Unit,
     onQrHarian: () -> Unit,
@@ -163,15 +161,6 @@ fun BerandaAdminScreen(
                 containerIkon = secondaryContainer,
                 tintIkon = onSecondaryContainer,
                 onClick = onKelolaJadwal
-            )
-        )
-        add(
-            ItemMenuGrupAdmin(
-                judul = stringResource(R.string.judul_monitoring_pengambilan),
-                ikon = Icons.Outlined.FactCheck,
-                containerIkon = secondaryContainer,
-                tintIkon = onSecondaryContainer,
-                onClick = onMonitoringPengambilan
             )
         )
         add(
@@ -343,7 +332,7 @@ fun BerandaAdminScreen(
                                         }
                                     }
 
-                                    KartuRingkasan(onClick = onMonitoringPengambilan) {
+                                    KartuRingkasan {
                                         Column(
                                             modifier = Modifier.fillMaxWidth(),
                                             verticalArrangement = Arrangement.spacedBy(paddingSmall)
@@ -431,23 +420,11 @@ fun BerandaAdminScreen(
                                                 stringResource(R.string.beranda_ringkasan_keterangan)
                                             }
 
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(
-                                                    text = infoPeriode,
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                Text(
-                                                    text = stringResource(R.string.aksi_lihat_rincian),
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    color = WarnaMakanYuk.primaryText
-                                                )
-                                            }
+                                            Text(
+                                                text = infoPeriode,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
                                     }
 
