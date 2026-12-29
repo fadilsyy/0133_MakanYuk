@@ -7,7 +7,7 @@ Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jat
 | Peran | Hak Akses & Fitur |
 | :--- | :--- |
 | **Super Admin** | Satu akun, kontrol penuh; satu-satunya yang dapat membuat dan mengelola akun Admin; juga dapat melakukan semua fitur Admin. |
-| **Admin** | Boleh lebih dari satu; mengelola akun Asisten dan Instruktur (manual atau impor CSV, unduh template CSV, reset password), mengelola jadwal mengajar, mengirim broadcast makan siang, mengelola log broadcast. Tidak dapat membuat akun Admin. |
+| **Admin** | Boleh lebih dari satu; mengelola akun Asisten dan Instruktur (manual atau impor CSV, unduh template CSV, reset password), mengelola mata kuliah, periode akademik, dan jadwal mengajar, menampilkan QR harian, mengirim broadcast makan siang, serta mengelola log broadcast. Tidak dapat membuat akun Admin. |
 | **Asisten dan Instruktur** | Login, memindai QR untuk mengambil makan siang, melihat informasi sendiri (nama, jenis, hari mengajar, status pengambilan hari ini), mengganti password, menerima notifikasi makan siang. |
 
 > **Catatan:** Akun Asisten dan Instruktur tidak dapat mendaftar sendiri; akun dibuat oleh Super Admin atau Admin.
@@ -16,11 +16,11 @@ Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jat
 
 1. Hak pengambilan ditentukan oleh hari mengajar pada jadwal (Senin-Sabtu; hari Minggu tidak ada makan siang).
 2. Satu jatah per orang per hari, walaupun mengajar lebih dari satu mata kuliah/kelas.
-3. QR Code dibuat otomatis oleh sistem setiap pukul 07.00 (Senin sampai Sabtu), satu QR bersama, berlaku 24 jam sejak dibuat, lalu kedaluwarsa otomatis. QR tidak disimpan di database.
-4. Jumlah makan siang mengikuti jumlah Asisten dan Instruktur yang berjadwal pada hari itu.
+3. QR Code dibuat otomatis oleh sistem setiap pukul 07.00 WIB (Senin sampai Sabtu), satu QR bersama, berlaku pukul 07.00–19.00 WIB lalu kedaluwarsa otomatis. QR tidak disimpan di database.
+4. Jumlah makan siang mengikuti jumlah Asisten dan Instruktur berstatus Aktif yang berjadwal pada hari itu pada periode aktif.
 5. Scan ditolak dengan pesan "QR tidak valid", "Hari ini bukan jadwal Anda", atau pesan jika sudah mengambil hari ini.
-6. Broadcast makan siang dikirim manual oleh Admin/Super Admin, lalu sistem mengirim notifikasi Firebase setiap 1 jam hanya kepada yang berjadwal hari itu dan belum mengambil; berhenti jika QR kedaluwarsa atau tidak ada penerima.
-7. Log broadcast dapat dicari berdasarkan nama atau hari, difilter 1/2/3 bulan, ditambah, diubah keterangannya, dan dihapus.
+6. Broadcast makan siang dikirim manual oleh Admin/Super Admin, lalu sistem mengirim notifikasi Firebase setiap 1 jam hanya kepada yang berjadwal hari itu dan belum mengambil; berhenti otomatis saat QR kedaluwarsa (19.00 WIB) atau tidak ada lagi penerima.
+7. Log broadcast tercatat otomatis saat notifikasi terkirim (read-only), dapat dicari berdasarkan nama atau hari, difilter 1/2/3/6/12/> 12 bulan, dan dihapus (satuan atau massal) setelah melewati retensi 12 bulan.
 
 ## 3. Repositori
 
@@ -40,17 +40,18 @@ Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jat
 | **Serialisasi JSON** | kotlinx serialization |
 | **Penyimpanan Token Lokal** | DataStore Preferences |
 | **Autentikasi** | JWT: access token + refresh token |
+| **QR Code & Kamera** | ZXing Core (pembuatan QR), CameraX dan ML Kit Barcode Scanning (pemindaian QR) |
 | **Backend** | Express (Node.js), REST API, JSON |
 | **Database** | MySQL (Room tidak digunakan) |
-| **Notifikasi** | Firebase Cloud Messaging (direncanakan) |
+| **Notifikasi** | Firebase Cloud Messaging (FCM) |
 | **Min SDK** | API 24 |
-| **Compile / Target SDK** | API 37 |
+| **Compile / Target SDK** | Compile API 37 / Target API 36 |
 | **Kotlin** | 2.2.10 |
 | **Android Gradle Plugin (AGP)** | 9.5.3 |
 
 ## 5. Struktur Data
 
-Struktur data sistem mencakup entitas **Akun**, **Admin**, **Asisten**, dan **Jadwal** (detail ERD ada di dokumen SRS Appendix B). Log dikelola sebagai fitur CRUDS tetapi bukan entitas ERD.
+Struktur data di sisi backend MySQL terdiri dari 7 tabel: `person` (Super Admin, Admin, Asisten Dosen, Instruktur), `periode_akademik`, `matakuliah`, `penugasan`, `pengambilan_harian`, `perangkat` (token FCM), dan `log_broadcast`.
 
 ## 6. Struktur Folder
 
@@ -60,31 +61,32 @@ Folder di dalam `app/src/main/java/com/example/makanyuk`:
 | :--- | :--- |
 | `apiservice` | `KonfigurasiApi` (alamat `BASE_URL`), `ApiService`, `PenyisipToken`, dan `PembaruToken` |
 | `modeldata` | Data class `@Serializable` untuk permintaan/respons API dan `ResponsApi` |
-| `repositori` | `AplikasiMakanYuk`, `AppContainer`, `HasilApi`, dan 7 repository (`Sesi`, `Auth`, `Admin`, `Anggota`, `Jadwal`, `Log`, `Saya`) |
+| `notifikasi` | `PengelolaNotifikasi` (kanal & tampilan notifikasi) dan `LayananNotifikasiMakanYuk` (`FirebaseMessagingService`) |
+| `repositori` | `AplikasiMakanYuk`, `AppContainer`, `HasilApi`, dan 10 repository (`Sesi`, `Auth`, `Admin`, `Anggota`, `Jadwal`, `Log`, `Saya`, `Qr`, `Master`, `Broadcast`) |
 | `ui/theme` | Warna (Warm Culinary Daylight), tema Material 3, dan tipografi (Plus Jakarta Sans) |
 | `uicontroller` | `DestinasiNavigasi` dan `PetaNavigasi` (NavHost dan pengarah sesi) |
-| `uicontroller/route` | Satu object untuk tiap rute (23 rute beserta argumen navigasi) |
-| `view` | Layar Compose dan komponen bersama (`KomponenBersama`) |
+| `uicontroller/route` | Satu object untuk tiap rute (31 rute beserta argumen navigasi) |
+| `view` | Layar Compose, komponen bersama (`KomponenBersama`), dan generator bitmap QR (`PembuatBitmapQr`) |
 | `viewmodel` | Seluruh ViewModel layar (sesi, login, beranda, informasi, daftar, form), `PenyediaViewModel`, dan `Validasi` |
 
 ## 7. Status Fitur
 
 Legenda status: ⬜ belum | 🔄 dikerjakan | ✅ selesai
 
-Autentikasi, ringkasan beranda, seluruh CRUDS inti, reset password, informasi, dan ganti password sudah terhubung ke REST API. Layar Impor CSV dan Broadcast sudah tersedia sebagai placeholder (`"Belum tersedia"`), sedangkan QR Harian, Scan QR, dan notifikasi Firebase dijadwalkan pada Minggu 5–6.
+Seluruh fitur utama (autentikasi, ringkasan beranda, CRUDS inti & master data, impor CSV, reset/ganti password, informasi, QR Harian, Scan QR, Broadcast FCM berkala, dan Log Broadcast read-only dengan retensi 12 bulan) telah terhubung ke REST API.
 
 | No | Fitur | Status |
 | :---: | :--- | :---: |
 | 1 | Setup proyek, struktur MVVM, Navigation Compose, tema Material 3 (Warm Culinary Daylight v2), dan antarmuka seluruh layar | ✅ |
-| 2 | Autentikasi (login satu pintu, logout, JWT access token + refresh token) | ✅ |
-| 3 | Kelola Akun Admin (CRUDS, khusus Super Admin) | ✅ |
-| 4 | Kelola Akun Asisten dan Instruktur (CRUDS & reset password selesai; impor CSV dan unduh template CSV belum) | 🔄 |
-| 5 | Kelola Jadwal Mengajar (CRUDS) | ✅ |
-| 6 | Log Broadcast (CRUDS, cari dengan filter 1/2/3 bulan dan nama/hari) | ✅ |
-| 7 | QR Code harian otomatis | ⬜ |
-| 8 | Scan QR dan pencatatan pengambilan otomatis | ⬜ |
-| 9 | Broadcast makan siang dan notifikasi berkala (Firebase) | ⬜ |
-| 10 | Informasi Asisten/Instruktur dan ganti password | ✅ |
+| 2 | Autentikasi (login satu pintu, logout pencabutan token, JWT access token + refresh token) | ✅ |
+| 3 | Kelola Akun Admin (CRUDS, detail, reset password, khusus Super Admin) | ✅ |
+| 4 | Kelola Akun Asisten dan Instruktur (CRUDS, reset password, impor CSV & unduh template CSV) | ✅ |
+| 5 | Kelola Mata Kuliah, Periode Akademik (persiapan & aktivasi), dan Jadwal Mengajar (CRUDS) | ✅ |
+| 6 | Log Broadcast (read-only, cari nama/hari, filter 1/2/3/6/12/> 12 bulan, retensi 12 bulan & hapus massal) | ✅ |
+| 7 | QR Code harian otomatis (07.00–19.00 WIB, Senin–Sabtu) | ✅ |
+| 8 | Scan QR dan pencatatan pengambilan otomatis | ✅ |
+| 9 | Broadcast makan siang dan notifikasi berkala (Firebase Cloud Messaging) | ✅ |
+| 10 | Informasi Asisten/Instruktur dan ganti password (semua peran) | ✅ |
 
 ## 8. Progress Mingguan
 
@@ -119,20 +121,21 @@ Autentikasi, ringkasan beranda, seluruh CRUDS inti, reset password, informasi, d
 - **Ringkasan beranda, profil pengguna, dan ganti password** (`644afd4`): Menghubungkan ringkasan beranda Admin/Super Admin, beranda Asisten/Instruktur, layar Informasi, serta fitur ganti password ke API.
 - **Redesign UI ke Material 3 Warm Culinary Daylight v2** (`9a195c0`, `8c4dc0d`, `c57a461`): Merombak tampilan dari tema gelap ke tema terang Warm Culinary Daylight dengan tipografi Plus Jakarta Sans, pembaruan tata letak, state muat/kosong/gagal, copywriting, dan perbaikan badge peran admin.
 
-### Minggu 5 (21 Desember 2026 - 27 Desember 2026 — Sedang Berjalan)
-**Sudah dikerjakan:**
+### Minggu 5 (21 Desember 2026 - 27 Desember 2026)
 - **Penambahan aset font Plus Jakarta Sans** (`02c3fb4`): Menyertakan berkas font `.ttf` Plus Jakarta Sans ke `app/src/main/res/font` untuk kelengkapan build.
+- **Penyelarasan manifest, jadwal mata kuliah, validasi, dan status anggota** (`faf8fb8`): Menghapus `usesCleartextTraffic` dari manifest utama, menambah izin `CAMERA`, mendukung pilihan `kode_mk` dan pengelompokan `(uname, kode_mk)` pada Kelola/Form Jadwal, memperbaiki normalisasi `id_tele` numerik serta aturan validasi agar selaras dengan backend revisi, dan menampilkan badge/filter status `Nonaktif` pada Asisten dan Instruktur. *(Backend: endpoint `GET /api/v1/matakuliah`.)*
+- **Fondasi dependensi, data layer QR, dan layar QR Harian** (`59cf61b`): Menambahkan dependensi ZXing Core, CameraX, dan ML Kit Barcode Scanning; membuat `QrModel`, `QrRepository`, endpoint `GET qr/harian` & `POST qr/scan` di `ApiService`, `DestinasiQrHarian`, `QrHarianViewModel`, `PembuatBitmapQr`, dan `QrHarianScreen`; serta menempatkan tombol **QR Harian** di Beranda Admin/Super Admin dan memindahkan Kelola Jadwal ke menu grup. *(Backend: `GET /api/v1/qr/harian` & `POST /api/v1/qr/scan` HMAC-SHA256 stateless dan transaksi atomik `pengambilan_harian`.)*
+- **Fitur Scan QR in-app, navigasi bawah 3 tab, dan pembaruan status otomatis** (`baf570b`): Membuat `DestinasiScanQr`, `ScanQrViewModel`, dan `ScanQrScreen` (izin kamera runtime, preview CameraX + ML Kit `QR_CODE`, tombol senter/torch, guard anti-double-scan, dialog hasil semantik `Ke Beranda`/`Scan Lagi`), memperbarui `NavigasiBawah` menjadi 3 tab (`Beranda · Scan · Informasi`), serta menambahkan muat ulang otomatis `GET /saya` saat `ON_RESUME` di Beranda dan Informasi.
+- **Mode tampilan QR penuh dan kecerahan layar otomatis** (`94a4ec6`): Menambahkan fitur perbesar QR fullscreen saat ikon extend atau gambar QR diketuk, serta kecerahan layar maksimal otomatis selama berada di layar QR Harian yang kembali ke pengaturan perangkat saat keluar.
 
-**Target selanjutnya (diprioritaskan, termasuk lanjutan pengujian dari Minggu 4):**
-- **[Prioritas 0]** Menyelesaikan verifikasi dan pengujian menyeluruh fitur berjalan (autentikasi, refresh token, CRUDS Admin/Asisten/Instruktur/Jadwal/Log, informasi, dan ganti password) bersama backend REST API.
-- **[Prioritas 1] QR Code harian otomatis:** Mengintegrasikan endpoint dan tampilan QR harian (otomatis pukul 07.00, Senin–Sabtu, berlaku 24 jam) pada sisi Admin/Super Admin.
-- **[Prioritas 1] Scan QR dan pencatatan pengambilan otomatis:** Mengintegrasikan pemindai QR di sisi Asisten/Instruktur, validasi jadwal dan jatah 1x/hari beserta pesan penolakan, serta pembaruan otomatis status pengambilan di Beranda dan Informasi.
-
-### Rencana Minggu 6 (28 Desember 2026 - 3 Januari 2027)
-- **[Prioritas 2] Impor CSV dan unduh template CSV:** Mengaktifkan unduh template, pemilihan berkas CSV, unggah ke API, dan pelaporan hasil/galat pada layar Impor CSV untuk menuntaskan fitur Kelola Asisten dan Instruktur (`🔄` → `✅`).
-- **[Prioritas 3] Broadcast makan siang dan notifikasi berkala (Firebase):** Menyiapkan Firebase Cloud Messaging, registrasi token perangkat, mengaktifkan layar Broadcast, dan memverifikasi pengingat berkala tiap 1 jam berhenti otomatis setelah pengguna scan atau QR kedaluwarsa.
-- **[Prioritas 4] Pengujian end-to-end dan finalisasi:** Menguji seluruh skenario 4 peran beserta kasus tepi (token kedaluwarsa, hari Minggu, scan ganda, koneksi terputus), memeriksa build release, dan menyelaraskan dokumentasi akhir.
+### Minggu 6 (28 Desember 2026 - 30 Desember 2026 — Finalisasi)
+- **Master data, retensi, dan status anggota** (`a7847dc`, `8368bdf`): Menambahkan CRUDS Mata Kuliah dan Periode Akademik (termasuk periode persiapan dan aktivasi periode aktif), aturan retensi 12 bulan, serta penanda status anggota.
+- **Log Broadcast read-only dan hapus massal** (`b4cf0a3`, `2cb75ed`, `da9babd`, `3b32754`): Mengubah Log Broadcast menjadi read-only dengan filter hingga `> 12 bulan` dan kunci retensi, serta menambahkan multi-select hapus massal (long-press) dan rubber pull-to-refresh.
+- **Perbaikan temuan audit keamanan non-DB** (`b91513e`): Menambahkan reset password Admin, ganti password Admin/Super Admin, pencabutan token saat logout, rate limit autentikasi, dan penyelarasan batas hari QR.
+- **Penyempurnaan detail dan pembersihan fitur** (`31e20bd`, `47102e3`, `4477848`, `ff9291f`): Menambahkan `DetailAdminScreen` dan `DetailJadwalScreen`, pencarian anggota/MK tanpa username, multi-pilih MK dengan chip, serta menghapus fitur Monitoring Pengambilan karena tidak ada di SRS.
+- **Impor CSV dan unduh template CSV** (`377682d`, `1784644`): Mengimplementasikan unduh template CSV dan pemilihan berkas lewat SAF, impor atomik dengan laporan galat per baris, penyederhanaan dialog hasil scan, serta penyesuaian target SDK ke API 36.
+- **Broadcast makan siang dan notifikasi berkala FCM** (`99e876a`): Mengintegrasikan Firebase Cloud Messaging (`POST_NOTIFICATIONS`, registrasi/hapus token otomatis saat login/logout Asisten dan Instruktur), mengaktifkan layar Broadcast dengan status harian, dan menyelaraskan jam operasional QR serta Broadcast ke `07.00–19.00 WIB`.
 
 ## 9. Cara Menjalankan
 
-Jalankan backend `0133_API_MakanYuk` dan database MySQL terlebih dahulu. Buka proyek ini di Android Studio terbaru yang mendukung AGP 9.5.3, tunggu Gradle sync selesai, lalu atur konstanta `BASE_URL` di `app/src/main/java/com/example/makanyuk/apiservice/KonfigurasiApi.kt` ke alamat server backend (misalnya `http://10.0.2.2:<port>/api/v1/` untuk emulator; build debug sudah mengizinkan HTTP cleartext lewat `app/src/debug/AndroidManifest.xml`, dan jangan meng-commit alamat server asli ke repositori). Jalankan aplikasi pada emulator/perangkat API 24 atau lebih tinggi, lalu login menggunakan akun yang terdaftar di backend. Fitur autentikasi, ringkasan beranda, seluruh CRUDS inti, reset password, informasi, dan ganti password sudah aktif; fitur QR harian, Scan QR, Impor CSV, dan Broadcast FCM dijadwalkan pada Minggu 5–6.
+Jalankan backend `0133_API_MakanYuk` dan database MySQL terlebih dahulu (pastikan `QR_HMAC_SECRET` dan `FIREBASE_SERVICE_ACCOUNT_PATH` terisi di `.env` backend; untuk pengujian cepat notifikasi berkala dapat mengatur `BROADCAST_INTERVAL_MS`). Tempatkan berkas `google-services.json` dari Firebase Console di `app/google-services.json` (**jangan di-commit ke repositori**). Buka proyek ini di Android Studio terbaru yang mendukung AGP 9.5.3, tunggu Gradle sync selesai, lalu atur konstanta `BASE_URL` di `app/src/main/java/com/example/makanyuk/apiservice/KonfigurasiApi.kt` ke alamat server backend (misalnya `http://10.0.2.2:<port>/api/v1/` untuk emulator; build debug sudah mengizinkan HTTP cleartext lewat `app/src/debug/AndroidManifest.xml`, dan kembalikan ke placeholder `<BASE-URL>` sebelum meng-commit ke repositori publik). Jalankan aplikasi pada emulator/perangkat API 24+ (gunakan image Google Play/Google APIs untuk FCM), lalu login menggunakan akun yang terdaftar di backend.
