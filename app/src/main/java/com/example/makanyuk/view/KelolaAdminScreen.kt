@@ -209,13 +209,11 @@ fun KelolaAdminScreen(
                                                     R.string.pesan_kosong_admin_judul
                                                 }
                                             ),
-                                            keterangan = stringResource(
-                                                if (adaKueri) {
-                                                    R.string.pesan_kosong_pencarian_keterangan
-                                                } else {
-                                                    R.string.pesan_kosong_admin_keterangan
-                                                }
-                                            )
+                                            keterangan = if (adaKueri) {
+                                                stringResource(R.string.pesan_kosong_pencarian_keterangan)
+                                            } else {
+                                                ""
+                                            }
                                         )
                                     }
                                 }

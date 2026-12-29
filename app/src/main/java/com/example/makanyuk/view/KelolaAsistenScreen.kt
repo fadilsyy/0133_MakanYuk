@@ -225,13 +225,11 @@ fun KelolaAsistenScreen(
                                                     R.string.pesan_kosong_asisten_judul
                                                 }
                                             ),
-                                            keterangan = stringResource(
-                                                if (adaKueri) {
-                                                    R.string.pesan_kosong_pencarian_keterangan
-                                                } else {
-                                                    R.string.pesan_kosong_asisten_keterangan
-                                                }
-                                            )
+                                            keterangan = if (adaKueri) {
+                                                stringResource(R.string.pesan_kosong_pencarian_keterangan)
+                                            } else {
+                                                ""
+                                            }
                                         )
                                     }
                                 }

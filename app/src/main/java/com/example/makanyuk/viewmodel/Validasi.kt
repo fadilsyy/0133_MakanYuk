@@ -2,15 +2,9 @@ package com.example.makanyuk.viewmodel
 
 import android.content.Context
 import com.example.makanyuk.R
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
-import java.util.TimeZone
 
 object Validasi {
     private val HARI_SAH = setOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu")
-    private val POLA_WAKTU = Regex("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$")
     private val POLA_UNAME = Regex("^[A-Za-z0-9._-]+$")
     private val POLA_UNAME_TERLARANG = Regex("--|\\.\\.")
     private val POLA_NAMA = Regex("^[\\p{L}][\\p{L}\\p{N} .,-]{1,49}$")
@@ -18,16 +12,10 @@ object Validasi {
     private val POLA_ALAMAT = Regex("^[\\p{L}\\p{N}][\\p{L}\\p{N} .,/()#-]{4,254}$")
     private val POLA_KOMENTAR_SQL = Regex("--|/\\*|\\*/")
     private val POLA_ID_TELE = Regex("^([0-9]{5,20}|@?[A-Za-z][A-Za-z0-9_]{4,19})$")
-    private val POLA_KETERANGAN_TERLARANG = Regex("[<>\"'`\\\\]|[\\u0000-\\u001F\\u007F]|--|/\\*|\\*/")
-    private val POLA_KETERANGAN_SKEMA = Regex("(javascript:|data:|vbscript:)", RegexOption.IGNORE_CASE)
-    private val POLA_KETERANGAN_AWALAN = Regex("^[=+@]")
     private val POLA_KODE_MK = Regex("^[A-Za-z0-9._-]+$")
     private val POLA_NAMA_MK = Regex("^[\\p{L}\\p{N}][\\p{L}\\p{N} .,&()/+-]{1,99}$")
     private val POLA_TAHUN_AJARAN = Regex("^(\\d{4})/(\\d{4})$")
     private val SEMESTER_SAH = setOf("Ganjil", "Genap")
-
-    private const val BATAS_WAKTU_LOG_MIN = "2024-01-01 00:00:00"
-    private const val BATAS_WAKTU_LOG_MAKS = "2100-12-31 23:59:59"
 
     fun uname(nilai: String, konteks: Context): String? {
         val bersih = nilai.trim()
@@ -109,9 +97,6 @@ object Validasi {
 
     fun normalisasiIdTele(nilai: String): String = nilai.trim()
 
-    fun pilihanMatakuliah(kodeMk: String, konteks: Context): String? =
-        if (kodeMk.trim().isEmpty()) konteks.getString(R.string.validasi_kode_mk_wajib) else null
-
     fun daftarMatakuliah(daftarKodeMk: Collection<String>, konteks: Context): String? =
         if (daftarKodeMk.isEmpty()) konteks.getString(R.string.validasi_kode_mk_wajib) else null
 
@@ -162,39 +147,6 @@ object Validasi {
         }
     }
 
-    fun sudahBerusiaDuaBelasBulan(teksWaktuWib: String): Boolean {
-        val bersih = teksWaktuWib.trim()
-        if (bersih.isEmpty()) return true
-        val normal = if (Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(bersih)) {
-            "$bersih 00:00:00"
-        } else {
-            bersih
-        }
-        val zonaWib = TimeZone.getTimeZone("GMT+07:00")
-        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
-            isLenient = false
-            timeZone = zonaWib
-        }
-        return try {
-            val waktu = format.parse(normal) ?: return true
-            val batas = Calendar.getInstance(zonaWib).apply {
-                add(Calendar.MONTH, -12)
-            }.time
-            !waktu.after(batas)
-        } catch (_: ParseException) {
-            true
-        }
-    }
-
-    fun hari(nilai: String, konteks: Context): String? {
-        val bersih = nilai.trim()
-        return if (bersih.isEmpty() || bersih !in HARI_SAH) {
-            konteks.getString(R.string.validasi_hari_wajib)
-        } else {
-            null
-        }
-    }
-
     fun daftarHari(nilai: Set<String>, konteks: Context): String? =
         if (nilai.isEmpty() || nilai.any { it !in HARI_SAH }) {
             konteks.getString(R.string.validasi_hari_wajib)
@@ -204,41 +156,4 @@ object Validasi {
 
     fun pilihanAnggota(uname: String, konteks: Context): String? =
         if (uname.trim().isEmpty()) konteks.getString(R.string.validasi_anggota_wajib) else null
-
-    fun waktuKirim(nilai: String, konteks: Context): String? {
-        val bersih = nilai.trim()
-        if (bersih.isEmpty()) {
-            return konteks.getString(R.string.validasi_waktu_kirim_wajib)
-        }
-        if (!POLA_WAKTU.matches(bersih)) {
-            return konteks.getString(R.string.validasi_waktu_kirim_format)
-        }
-        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
-            isLenient = false
-            timeZone = TimeZone.getTimeZone("GMT+07:00")
-        }
-        return try {
-            format.parse(bersih)
-            if (bersih < BATAS_WAKTU_LOG_MIN || bersih > BATAS_WAKTU_LOG_MAKS) {
-                konteks.getString(R.string.validasi_waktu_kirim_rentang)
-            } else {
-                null
-            }
-        } catch (_: ParseException) {
-            konteks.getString(R.string.validasi_waktu_kirim_format)
-        }
-    }
-
-    fun keterangan(nilai: String, konteks: Context): String? {
-        val bersih = nilai.trim()
-        if (bersih.isEmpty()) return null
-        return when {
-            bersih.length > 255 -> konteks.getString(R.string.validasi_keterangan_maks)
-            POLA_KETERANGAN_TERLARANG.containsMatchIn(bersih) ||
-                POLA_KETERANGAN_SKEMA.containsMatchIn(bersih) ||
-                POLA_KETERANGAN_AWALAN.containsMatchIn(bersih) ->
-                konteks.getString(R.string.validasi_keterangan_format)
-            else -> null
-        }
-    }
 }

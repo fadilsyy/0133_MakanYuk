@@ -232,13 +232,11 @@ fun LogBroadcastScreen(
                                                     R.string.pesan_kosong_log_judul
                                                 }
                                             ),
-                                            keterangan = stringResource(
-                                                if (adaFilter) {
-                                                    R.string.pesan_kosong_pencarian_keterangan
-                                                } else {
-                                                    R.string.pesan_kosong_log_keterangan
-                                                }
-                                            )
+                                            keterangan = if (adaFilter) {
+                                                stringResource(R.string.pesan_kosong_pencarian_keterangan)
+                                            } else {
+                                                ""
+                                            }
                                         )
                                     }
                                 }

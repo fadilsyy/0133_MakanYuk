@@ -2371,7 +2371,7 @@ fun NavigasiBawah(
 fun StatusKosong(
     ikon: ImageVector,
     judul: String,
-    keterangan: String,
+    keterangan: String = "",
     modifier: Modifier = Modifier,
     teksTombol: String? = null,
     onTombolClick: (() -> Unit)? = null
@@ -2406,12 +2406,14 @@ fun StatusKosong(
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
-        Text(
-            text = keterangan,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
+        if (keterangan.isNotBlank()) {
+            Text(
+                text = keterangan,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
         if (teksTombol != null && onTombolClick != null) {
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
             TombolUtama(

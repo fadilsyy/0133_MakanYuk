@@ -227,16 +227,6 @@ fun DetailAdminScreen(
 
                                     WadahDaftarGrup {
                                         BarisDetailAdmin(
-                                            label = stringResource(R.string.label_id_personel),
-                                            nilai = admin.person_id.ifBlank { "-" }
-                                        )
-                                        PemisahDetailAdmin()
-                                        BarisDetailAdmin(
-                                            label = stringResource(R.string.label_uname),
-                                            nilai = admin.uname
-                                        )
-                                        PemisahDetailAdmin()
-                                        BarisDetailAdmin(
                                             label = stringResource(R.string.label_no_tlpn),
                                             nilai = admin.no_tlpn
                                         )
@@ -244,11 +234,6 @@ fun DetailAdminScreen(
                                         BarisDetailAdmin(
                                             label = stringResource(R.string.label_alamat),
                                             nilai = admin.alamat
-                                        )
-                                        PemisahDetailAdmin()
-                                        BarisDetailAdmin(
-                                            label = stringResource(R.string.label_status),
-                                            nilai = admin.status
                                         )
                                     }
 

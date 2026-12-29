@@ -163,11 +163,6 @@ fun ImporCsvScreen(
                             verticalArrangement = Arrangement.spacedBy(paddingSmall)
                         ) {
                             Text(
-                                text = stringResource(R.string.impor_format_berkas),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
                                 text = stringResource(R.string.impor_penjelasan_format),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -221,25 +216,18 @@ fun ImporCsvScreen(
                         ikon = Icons.Outlined.UploadFile
                     )
 
-                    val teksBerkas = if (uiState.namaBerkas != null) {
-                        stringResource(
-                            R.string.format_impor_berkas_terpilih,
-                            uiState.namaBerkas.orEmpty(),
-                            uiState.perkiraanBaris
+                    if (uiState.namaBerkas != null) {
+                        Text(
+                            text = stringResource(
+                                R.string.format_impor_berkas_terpilih,
+                                uiState.namaBerkas.orEmpty(),
+                                uiState.perkiraanBaris
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = paddingSmall)
                         )
-                    } else {
-                        stringResource(R.string.impor_belum_ada_berkas)
                     }
-                    Text(
-                        text = teksBerkas,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (uiState.namaBerkas != null) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.padding(horizontal = paddingSmall)
-                    )
 
                     TombolUtama(
                         teks = stringResource(R.string.aksi_impor),

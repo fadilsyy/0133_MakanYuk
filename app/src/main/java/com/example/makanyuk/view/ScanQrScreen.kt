@@ -415,13 +415,6 @@ fun ScanQrScreen(
                                 }
                             }
 
-                            Text(
-                                text = stringResource(R.string.scan_petunjuk),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-
                             if (uiState.adaSenter) {
                                 TombolSekunder(
                                     teks = stringResource(

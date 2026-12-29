@@ -205,13 +205,11 @@ fun KelolaPeriodeScreen(
                                                     R.string.pesan_kosong_periode_judul
                                                 }
                                             ),
-                                            keterangan = stringResource(
-                                                if (adaKueri) {
-                                                    R.string.pesan_kosong_pencarian_keterangan
-                                                } else {
-                                                    R.string.pesan_kosong_periode_keterangan
-                                                }
-                                            )
+                                            keterangan = if (adaKueri) {
+                                                stringResource(R.string.pesan_kosong_pencarian_keterangan)
+                                            } else {
+                                                ""
+                                            }
                                         )
                                     }
                                 }
@@ -233,13 +231,8 @@ fun KelolaPeriodeScreen(
                                             key = { _, item -> item.periode_id }
                                         ) { index, item ->
                                             BarisDaftarKelola(
-                                                nama = stringResource(
-                                                    R.string.format_periode,
-                                                    item.semester,
-                                                    item.tahun_ajaran
-                                                ),
-                                                barisPendukung = item.periode_id,
-                                                barisPendukungTabular = true,
+                                                nama = item.tahun_ajaran,
+                                                barisPendukung = item.semester,
                                                 onKlikBaris = { onUbah(item.periode_id) },
                                                 onAktifkan = if (!item.aktif) {
                                                     { viewModel.mintaAktifkan(item) }

@@ -5,5 +5,5 @@ import com.example.makanyuk.uicontroller.DestinasiNavigasi
 
 object DestinasiBerandaAdmin : DestinasiNavigasi {
     override val route = "beranda_admin"
-    override val titleRes = R.string.judul_beranda_admin
+    override val titleRes = R.string.judul_beranda
 }

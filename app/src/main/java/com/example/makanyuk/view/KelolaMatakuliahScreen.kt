@@ -205,13 +205,11 @@ fun KelolaMatakuliahScreen(
                                                     R.string.pesan_kosong_matakuliah_judul
                                                 }
                                             ),
-                                            keterangan = stringResource(
-                                                if (adaKueri) {
-                                                    R.string.pesan_kosong_pencarian_keterangan
-                                                } else {
-                                                    R.string.pesan_kosong_matakuliah_keterangan
-                                                }
-                                            )
+                                            keterangan = if (adaKueri) {
+                                                stringResource(R.string.pesan_kosong_pencarian_keterangan)
+                                            } else {
+                                                ""
+                                            }
                                         )
                                     }
                                 }

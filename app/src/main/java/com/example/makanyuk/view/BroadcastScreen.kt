@@ -1,25 +1,19 @@
 package com.example.makanyuk.view
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -125,69 +119,27 @@ fun BroadcastScreen(
                                 ),
                             verticalArrangement = Arrangement.spacedBy(paddingMedium)
                         ) {
-                            KartuKaca {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(paddingMedium)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(dimensionResource(R.dimen.size_icon_container))
-                                            .background(
-                                                color = MaterialTheme.colorScheme.primaryContainer,
-                                                shape = RoundedCornerShape(
-                                                    dimensionResource(R.dimen.radius_icon_box)
-                                                )
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Campaign,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(dimensionResource(R.dimen.size_icon))
-                                        )
-                                    }
-                                    Text(
-                                        text = stringResource(R.string.broadcast_penjelasan),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
-
                             if (status != null) {
                                 KartuKaca {
                                     Column(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalArrangement = Arrangement.spacedBy(paddingSmall)
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.broadcast_status_judul),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            ChipStatus(
-                                                teks = stringResource(
-                                                    when {
-                                                        status.aktif -> R.string.broadcast_status_aktif
-                                                        !status.fcm_tersedia -> R.string.broadcast_status_fcm_mati
-                                                        !status.dalam_jam_operasional -> R.string.broadcast_status_di_luar_jam
-                                                        else -> R.string.broadcast_status_siap
-                                                    }
-                                                ),
-                                                varian = when {
-                                                    status.aktif -> VarianStatusChip.SUKSES
-                                                    !status.fcm_tersedia || !status.dalam_jam_operasional -> VarianStatusChip.GAGAL
-                                                    else -> VarianStatusChip.MENUNGGU
+                                        ChipStatus(
+                                            teks = stringResource(
+                                                when {
+                                                    status.aktif -> R.string.broadcast_status_aktif
+                                                    !status.fcm_tersedia -> R.string.broadcast_status_fcm_mati
+                                                    !status.dalam_jam_operasional -> R.string.broadcast_status_di_luar_jam
+                                                    else -> R.string.broadcast_status_siap
                                                 }
-                                            )
-                                        }
+                                            ),
+                                            varian = when {
+                                                status.aktif -> VarianStatusChip.SUKSES
+                                                !status.fcm_tersedia || !status.dalam_jam_operasional -> VarianStatusChip.GAGAL
+                                                else -> VarianStatusChip.MENUNGGU
+                                            }
+                                        )
 
                                         if (!status.fcm_tersedia) {
                                             Text(

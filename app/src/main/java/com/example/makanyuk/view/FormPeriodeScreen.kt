@@ -117,12 +117,6 @@ fun FormPeriodeScreen(
         sedangMemuat = uiState.sedangMenyimpan,
         snackbarHostState = snackbarHostState
     ) {
-        if (isUbah) {
-            KolomBacaSaja(
-                nilai = uiState.periodeId,
-                label = stringResource(R.string.label_periode)
-            )
-        }
         KolomTeks(
             nilai = uiState.tahunAjaran,
             onNilaiBerubah = viewModel::ubahTahunAjaran,
@@ -154,17 +148,13 @@ fun FormPeriodeScreen(
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Text(
-                    text = stringResource(
-                        if (uiState.sudahAktifAwal) {
-                            R.string.info_periode_sudah_aktif
-                        } else {
-                            R.string.info_periode_persiapan
-                        }
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (uiState.sudahAktifAwal) {
+                    Text(
+                        text = stringResource(R.string.info_periode_sudah_aktif),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             Switch(
                 checked = uiState.jadikanAktif,

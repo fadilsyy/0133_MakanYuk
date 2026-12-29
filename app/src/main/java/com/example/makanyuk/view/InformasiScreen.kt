@@ -363,7 +363,7 @@ fun InformasiScreen(
                                             pesanError = uiState.kesalahanField["password_baru"]
                                         )
                                         TombolUtama(
-                                            teks = stringResource(R.string.aksi_simpan_password),
+                                            teks = stringResource(R.string.aksi_simpan),
                                             onClick = viewModel::mintaGantiPassword,
                                             modifier = Modifier.fillMaxWidth(),
                                             sedangMemuat = uiState.sedangMenyimpan

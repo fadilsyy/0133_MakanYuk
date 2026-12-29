@@ -407,24 +407,20 @@ fun BerandaAdminScreen(
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
 
-                                            val infoPeriode = if (
+                                            if (
                                                 !ringkasan?.semester.isNullOrBlank() &&
                                                 !ringkasan?.tahun_ajaran.isNullOrBlank()
                                             ) {
-                                                stringResource(
-                                                    R.string.format_periode,
-                                                    ringkasan?.semester.orEmpty(),
-                                                    ringkasan?.tahun_ajaran.orEmpty()
+                                                Text(
+                                                    text = stringResource(
+                                                        R.string.format_periode,
+                                                        ringkasan?.semester.orEmpty(),
+                                                        ringkasan?.tahun_ajaran.orEmpty()
+                                                    ),
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
-                                            } else {
-                                                stringResource(R.string.beranda_ringkasan_keterangan)
                                             }
-
-                                            Text(
-                                                text = infoPeriode,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
                                         }
                                     }
 
@@ -485,7 +481,7 @@ fun BerandaAdminScreen(
     if (uiState.tampilDialogGantiPassword) {
         DialogKonfirmasi(
             judul = stringResource(R.string.dialog_ganti_password_judul),
-            pesan = stringResource(R.string.dialog_ganti_password_admin_pesan),
+            pesan = "",
             teksKonfirmasi = stringResource(R.string.aksi_simpan),
             onKonfirmasi = viewModel::simpanGantiPassword,
             onBatal = viewModel::tutupDialogGantiPassword,

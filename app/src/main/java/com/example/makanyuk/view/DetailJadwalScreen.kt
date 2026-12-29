@@ -281,67 +281,57 @@ fun DetailJadwalScreen(
                                         }
                                     }
 
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalArrangement = Arrangement.spacedBy(paddingSmall)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.label_daftar_matakuliah),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        WadahDaftarGrup {
-                                            uiState.daftarMk.forEachIndexed { index, mk ->
-                                                Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .padding(
-                                                            horizontal = paddingMedium,
-                                                            vertical = dimensionResource(
-                                                                R.dimen.padding_row_vertical
-                                                            )
-                                                        ),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(
-                                                        paddingMedium
+                                    WadahDaftarGrup {
+                                        uiState.daftarMk.forEachIndexed { index, mk ->
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(
+                                                        horizontal = paddingMedium,
+                                                        vertical = dimensionResource(
+                                                            R.dimen.padding_row_vertical
+                                                        )
+                                                    ),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(
+                                                    paddingMedium
+                                                )
+                                            ) {
+                                                AvatarInisial(
+                                                    nama = mk.namaMatakuliah.ifBlank { mk.kodeMk },
+                                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                                )
+                                                Column(
+                                                    modifier = Modifier.weight(1f),
+                                                    verticalArrangement = Arrangement.spacedBy(
+                                                        paddingExtraSmall
                                                     )
                                                 ) {
-                                                    AvatarInisial(
-                                                        nama = mk.namaMatakuliah.ifBlank { mk.kodeMk },
-                                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                                    Text(
+                                                        text = mk.namaMatakuliah.ifBlank { mk.kodeMk },
+                                                        style = MaterialTheme.typography.titleMedium,
+                                                        color = MaterialTheme.colorScheme.onSurface
                                                     )
-                                                    Column(
-                                                        modifier = Modifier.weight(1f),
-                                                        verticalArrangement = Arrangement.spacedBy(
-                                                            paddingExtraSmall
-                                                        )
-                                                    ) {
+                                                    if (mk.kodeMk.isNotBlank()) {
                                                         Text(
-                                                            text = mk.namaMatakuliah.ifBlank { mk.kodeMk },
-                                                            style = MaterialTheme.typography.titleMedium,
-                                                            color = MaterialTheme.colorScheme.onSurface
+                                                            text = mk.kodeMk,
+                                                            style = MaterialTheme.typography.bodyMedium,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
-                                                        if (mk.kodeMk.isNotBlank()) {
-                                                            Text(
-                                                                text = mk.kodeMk,
-                                                                style = MaterialTheme.typography.bodyMedium,
-                                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                            )
-                                                        }
                                                     }
                                                 }
-                                                if (index < uiState.daftarMk.lastIndex) {
-                                                    HorizontalDivider(
-                                                        modifier = Modifier.padding(
-                                                            horizontal = paddingMedium
-                                                        ),
-                                                        thickness = dimensionResource(
-                                                            R.dimen.border_width
-                                                        ),
-                                                        color = WarnaMakanYuk.divider
-                                                    )
-                                                }
+                                            }
+                                            if (index < uiState.daftarMk.lastIndex) {
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(
+                                                        horizontal = paddingMedium
+                                                    ),
+                                                    thickness = dimensionResource(
+                                                        R.dimen.border_width
+                                                    ),
+                                                    color = WarnaMakanYuk.divider
+                                                )
                                             }
                                         }
                                     }

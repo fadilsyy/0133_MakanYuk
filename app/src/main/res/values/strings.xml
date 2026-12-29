@@ -2,43 +2,36 @@
     <string name="app_name">MakanYuk</string>
 
     <!-- Judul layar -->
-    <string name="judul_beranda_super_admin">Beranda Super Admin</string>
-    <string name="judul_beranda_admin">Beranda Admin</string>
     <string name="judul_beranda">Beranda</string>
     <string name="judul_informasi">Informasi</string>
-    <string name="judul_kelola_admin">Kelola Admin</string>
+    <string name="judul_kelola_admin">Admin</string>
     <string name="judul_tambah_admin">Tambah Admin</string>
     <string name="judul_ubah_admin">Ubah Admin</string>
-    <string name="judul_kelola_asisten">Kelola Asisten</string>
+    <string name="judul_kelola_asisten">Asisten</string>
     <string name="judul_tambah_asisten">Tambah Asisten</string>
     <string name="judul_ubah_asisten">Ubah Asisten</string>
-    <string name="judul_kelola_instruktur">Kelola Instruktur</string>
+    <string name="judul_kelola_instruktur">Instruktur</string>
     <string name="judul_tambah_instruktur">Tambah Instruktur</string>
     <string name="judul_ubah_instruktur">Ubah Instruktur</string>
     <string name="judul_impor_csv">Impor CSV</string>
-    <string name="judul_kelola_jadwal">Kelola Jadwal Mengajar</string>
+    <string name="judul_kelola_jadwal">Jadwal Mengajar</string>
     <string name="judul_tambah_jadwal">Tambah Jadwal</string>
     <string name="judul_ubah_jadwal">Ubah Jadwal</string>
     <string name="judul_broadcast">Broadcast Makan Siang</string>
     <string name="judul_log_broadcast">Log Broadcast</string>
-    <string name="judul_tambah_log">Tambah Log</string>
-    <string name="judul_ubah_log">Ubah Log</string>
     <string name="judul_qr_harian">QR Harian</string>
     <string name="judul_scan_qr">Scan QR</string>
     <string name="tab_scan">Scan</string>
-    <string name="judul_kelola_matakuliah">Kelola Mata Kuliah</string>
+    <string name="judul_kelola_matakuliah">Mata Kuliah</string>
     <string name="judul_tambah_matakuliah">Tambah Mata Kuliah</string>
     <string name="judul_ubah_matakuliah">Ubah Mata Kuliah</string>
-    <string name="judul_kelola_periode">Kelola Periode Akademik</string>
+    <string name="judul_kelola_periode">Periode Akademik</string>
     <string name="judul_tambah_periode">Tambah Periode</string>
     <string name="judul_ubah_periode">Ubah Periode</string>
     <string name="judul_detail_admin">Detail Admin</string>
     <string name="judul_detail_jadwal">Detail Jadwal</string>
 
     <!-- Login -->
-    <string name="login_subjudul">Pengambilan MBG Asisten &amp; Instruktur</string>
-    <string name="login_masuk_sebagai">Masuk sebagai</string>
-    <string name="info_pengujian_tampilan">Hanya untuk pengujian tampilan</string>
     <string name="aksi_login">Login</string>
 
     <!-- Peran dan jenis -->
@@ -51,15 +44,12 @@
     <string name="format_sapaan">Halo, %1$s</string>
     <string name="beranda_makan_siang_judul">Makan siang hari ini</string>
     <string name="beranda_porsi">porsi</string>
-    <string name="beranda_ringkasan_keterangan">Asisten &amp; Instruktur terjadwal</string>
-    <string name="beranda_status_hari_ini">Status hari ini</string>
-    <string name="label_jadwal_hari_ini">Jadwal mengajar hari ini</string>
+    <string name="label_jadwal_hari_ini">Jadwal hari ini</string>
 
     <!-- Informasi dan Ganti Password -->
     <string name="informasi_ganti_password">Ganti Password</string>
     <string name="label_password_lama">Password lama</string>
     <string name="label_password_baru">Password baru</string>
-    <string name="aksi_simpan_password">Simpan Password</string>
 
     <!-- Aksi umum -->
     <string name="aksi_tambah">Tambah</string>
@@ -67,7 +57,6 @@
     <string name="aksi_hapus">Hapus</string>
     <string name="aksi_reset_password">Reset Password</string>
     <string name="aksi_broadcast">Broadcast</string>
-    <string name="aksi_jadwal">Jadwal</string>
     <string name="aksi_qr_harian">QR Harian</string>
     <string name="aksi_muat_ulang">Muat ulang</string>
     <string name="aksi_nyalakan_senter">Nyalakan Senter</string>
@@ -83,7 +72,6 @@
     <string name="pencarian_jadwal">Cari nama atau hari</string>
     <string name="pencarian_log">Cari nama atau hari</string>
     <string name="filter_1_bulan">1 bulan</string>
-    <string name="filter_2_bulan">2 bulan</string>
     <string name="filter_3_bulan">3 bulan</string>
     <string name="filter_6_bulan">6 bulan</string>
     <string name="filter_12_bulan">12 bulan</string>
@@ -93,12 +81,10 @@
     <string name="pencarian_periode">Cari tahun ajaran atau semester</string>
 
     <!-- Impor CSV -->
-    <string name="impor_format_berkas">Format berkas</string>
-    <string name="impor_penjelasan_format">Kolom wajib: username, password, nama, telegram, role (Asisten atau Instruktur).</string>
-    <string name="impor_catatan_batal">Jika satu baris gagal, seluruh impor dibatalkan</string>
+    <string name="impor_penjelasan_format">Kolom wajib: username, password, nama, telegram, role (Asisten/Instruktur).</string>
+    <string name="impor_catatan_batal">Jika ada baris gagal, seluruh impor dibatalkan.</string>
     <string name="aksi_unduh_template_csv">Unduh Template CSV</string>
     <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
-    <string name="impor_belum_ada_berkas">Belum ada berkas dipilih</string>
     <string name="format_impor_berkas_terpilih">%1$s (%2$d baris data)</string>
     <string name="aksi_impor">Impor</string>
     <string name="impor_hasil_judul">Impor berhasil</string>
@@ -111,10 +97,8 @@
     <string name="pesan_berkas_csv_terlalu_besar">Ukuran berkas CSV melebihi batas 450 KB</string>
 
     <!-- Broadcast -->
-    <string name="broadcast_penjelasan">Kirim pengumuman bahwa makan siang sudah tersedia. Pengingat otomatis dikirim tiap 1 jam kepada yang belum mengambil hingga pukul 19.00 WIB atau seluruhnya sudah mengambil.</string>
-    <string name="aksi_kirim_broadcast">Kirim Broadcast Makan Siang</string>
+    <string name="aksi_kirim_broadcast">Kirim Broadcast</string>
     <string name="aksi_kirim">Kirim</string>
-    <string name="broadcast_status_judul">Status hari ini</string>
     <string name="broadcast_status_aktif">Aktif</string>
     <string name="broadcast_status_siap">Siap kirim</string>
     <string name="broadcast_status_di_luar_jam">Di luar jam</string>
@@ -122,22 +106,21 @@
     <string name="format_broadcast_penerima">Belum ambil: %1$d orang (%2$d terdaftar notifikasi)</string>
     <string name="format_broadcast_putaran">Pengiriman ke-%1$d dimulai %2$s WIB</string>
     <string name="format_broadcast_berikutnya">Pengingat berikutnya: %1$s WIB</string>
-    <string name="format_broadcast_batas">%1$s • Berakhir otomatis %2$s WIB</string>
+    <string name="format_broadcast_batas">%1$s • Berakhir %2$s WIB</string>
     <string name="dialog_kirim_broadcast_judul">Kirim Broadcast</string>
-    <string name="dialog_kirim_broadcast_pesan">Mulai broadcast makan siang ke %1$d Asisten/Instruktur yang belum mengambil hari ini? Pengingat akan dikirim tiap 1 jam hingga pukul 19.00 WIB atau seluruhnya sudah mengambil.</string>
-    <string name="pesan_broadcast_fcm_belum_siap">Firebase belum dikonfigurasi di server. Isi FIREBASE_SERVICE_ACCOUNT_PATH untuk mengaktifkan broadcast.</string>
-    <string name="pesan_broadcast_di_luar_jam">Broadcast hanya dapat dikirim pukul 07.00–19.00 WIB pada hari Senin sampai Sabtu.</string>
-    <string name="pesan_broadcast_kosong">Tidak ada Asisten atau Instruktur yang belum mengambil makan siang hari ini.</string>
+    <string name="dialog_kirim_broadcast_pesan">Kirim notifikasi ke %1$d penerima yang belum mengambil? Pengingat otomatis tiap 1 jam hingga 19.00 WIB.</string>
+    <string name="pesan_broadcast_fcm_belum_siap">Layanan notifikasi belum aktif.</string>
+    <string name="pesan_broadcast_di_luar_jam">Broadcast hanya tersedia Senin–Sabtu, 07.00–19.00 WIB.</string>
+    <string name="pesan_broadcast_kosong">Semua penerima hari ini sudah mengambil makan siang.</string>
     <string name="notifikasi_kanal_nama">Broadcast Makan Siang</string>
     <string name="notifikasi_kanal_deskripsi">Pengumuman dan pengingat pengambilan makan siang harian</string>
     <string name="notifikasi_makan_siang_judul">Makan Siang Sudah Tersedia</string>
-    <string name="notifikasi_makan_siang_isi">Makan siang sudah tersedia. Silakan scan QR harian untuk mengambil jatah Anda.</string>
+    <string name="notifikasi_makan_siang_isi">Scan QR harian untuk mengambil makan siang.</string>
 
     <!-- Label umum -->
-    <string name="label_uname">Uname</string>
+    <string name="label_uname">Username</string>
     <string name="label_password">Password</string>
     <string name="label_nama">Nama</string>
-    <string name="label_jenis">Jenis</string>
     <string name="label_hari">Hari</string>
     <string name="label_hari_mengajar">Hari mengajar</string>
     <string name="label_status">Status</string>
@@ -150,17 +133,12 @@
     <string name="label_alamat">Alamat</string>
     <string name="label_id_tele">ID Telegram</string>
     <string name="label_asisten_atau_instruktur">Asisten atau Instruktur</string>
-    <string name="label_penerima">Penerima</string>
-    <string name="label_waktu_kirim">Waktu kirim</string>
-    <string name="label_keterangan">Keterangan</string>
     <string name="label_matakuliah">Mata kuliah</string>
     <string name="label_kode_mk">Kode mata kuliah</string>
     <string name="label_nama_mk">Nama mata kuliah</string>
     <string name="label_periode">Periode akademik</string>
     <string name="label_tahun_ajaran">Tahun ajaran</string>
     <string name="label_semester">Semester</string>
-    <string name="label_id_personel">ID personel</string>
-    <string name="label_daftar_matakuliah">Daftar mata kuliah</string>
     <string name="format_jumlah_matakuliah">%1$d mata kuliah</string>
     <string name="semester_ganjil">Ganjil</string>
     <string name="semester_genap">Genap</string>
@@ -170,7 +148,6 @@
     <string name="format_waktu_wib">%1$s WIB</string>
     <string name="format_ringkasan_ambil">Sudah ambil: %1$d • Belum: %2$d</string>
     <string name="format_periode">%1$s %2$s</string>
-    <string name="info_peran_otomatis_admin">Peran akun otomatis Admin</string>
 
     <!-- Status -->
     <string name="status_ya">Ya</string>
@@ -181,7 +158,6 @@
     <string name="status_sudah_mengambil">Sudah ambil makan siang</string>
     <string name="status_tidak_ada_jadwal">Tidak ada jadwal hari ini</string>
     <string name="label_belum_ada_jadwal">Belum ada jadwal</string>
-    <string name="label_format_opsi_anggota">%1$s (%2$s)</string>
     <string name="format_opsi_matakuliah">(%1$s) %2$s</string>
     <string name="placeholder_cari_anggota">Ketik nama Asisten atau Instruktur</string>
     <string name="placeholder_cari_matakuliah">Ketik nama atau kode mata kuliah</string>
@@ -210,10 +186,10 @@
     <string name="cd_hapus_pilihan">Hapus pilihan</string>
 
     <!-- Validasi -->
-    <string name="validasi_uname_wajib">Uname wajib diisi</string>
-    <string name="validasi_uname_min">Uname minimal 3 karakter</string>
-    <string name="validasi_uname_maks">Uname maksimal 15 karakter</string>
-    <string name="validasi_uname_format">Uname hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung tanpa -- atau ..</string>
+    <string name="validasi_uname_wajib">Username wajib diisi</string>
+    <string name="validasi_uname_min">Username minimal 3 karakter</string>
+    <string name="validasi_uname_maks">Username maksimal 15 karakter</string>
+    <string name="validasi_uname_format">Username hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung tanpa -- atau ..</string>
     <string name="validasi_password_wajib">Password wajib diisi</string>
     <string name="validasi_password_min">Password minimal 8 karakter</string>
     <string name="validasi_password_maks">Password maksimal 72 karakter</string>
@@ -252,31 +228,23 @@
     <string name="validasi_semester_wajib">Semester wajib dipilih</string>
     <string name="validasi_semester_format">Semester harus bernilai Ganjil atau Genap</string>
     <string name="validasi_hari_wajib">Hari wajib diisi</string>
-    <string name="validasi_waktu_kirim_wajib">Waktu kirim wajib diisi</string>
-    <string name="validasi_waktu_kirim_format">Waktu kirim harus berformat YYYY-MM-DD HH:mm:ss dengan tanggal valid</string>
-    <string name="validasi_waktu_kirim_rentang">Waktu kirim harus berada antara tahun 2024 sampai 2100</string>
-    <string name="validasi_keterangan_maks">Keterangan maksimal 255 karakter</string>
-    <string name="validasi_keterangan_format">Keterangan memuat karakter atau awalan yang tidak diizinkan</string>
 
     <!-- Dialog dan aksi tambahan -->
-    <string name="dialog_hapus_judul">Hapus Data</string>
+    <string name="dialog_hapus_judul">Hapus</string>
     <string name="dialog_hapus_admin_pesan">Hapus admin %1$s (%2$s)?</string>
     <string name="dialog_hapus_asisten_pesan">Hapus asisten %1$s (%2$s)?</string>
     <string name="dialog_hapus_instruktur_pesan">Hapus instruktur %1$s (%2$s)?</string>
     <string name="dialog_hapus_jadwal_pesan">Hapus jadwal %1$s (%2$s) pada hari %3$s?</string>
-    <string name="dialog_hapus_log_pesan">Hapus log untuk %1$s (%2$s)?</string>
     <string name="dialog_hapus_banyak_log_pesan">Hapus %1$d log broadcast terpilih? Tindakan ini tidak dapat dibatalkan.</string>
-    <string name="aksi_pilih_semua">Pilih semua (%1$d)</string>
     <string name="aksi_pilih_semua_ringkas">Pilih semua</string>
     <string name="aksi_batal_semua">Batal semua</string>
     <string name="aksi_lihat_detail">Lihat detail</string>
     <string name="aksi_hapus_semua_jadwal">Hapus semua jadwal</string>
     <string name="aksi_aktifkan">Aktifkan</string>
     <string name="label_jadikan_periode_aktif">Jadikan periode aktif</string>
-    <string name="info_periode_persiapan">Biarkan nonaktif untuk menyiapkan jadwal periode berikutnya terlebih dahulu.</string>
-    <string name="info_periode_sudah_aktif">Periode ini sedang aktif. Untuk memindahkan, aktifkan periode lain di Kelola Periode.</string>
+    <string name="info_periode_sudah_aktif">Aktifkan periode lain untuk memindahkan.</string>
     <string name="dialog_aktifkan_periode_judul">Aktifkan Periode</string>
-    <string name="dialog_aktifkan_periode_pesan">Jadikan periode %1$s %2$s sebagai periode aktif? Beranda, QR harian, dan Scan QR akan langsung beralih ke periode ini.</string>
+    <string name="dialog_aktifkan_periode_pesan">Aktifkan periode %1$s %2$s? Beranda, QR harian, dan Scan QR akan beralih ke periode ini.</string>
     <string name="cd_tutup_mode_pilih">Keluar dari mode pilih</string>
     <string name="format_terpilih">%1$d dipilih</string>
     <string name="aksi_hapus_terpilih">Hapus (%1$d)</string>
@@ -288,10 +256,9 @@
     <string name="dialog_hapus_matakuliah_pesan">Hapus mata kuliah %1$s (%2$s)?</string>
     <string name="dialog_hapus_periode_pesan">Hapus periode %1$s %2$s?</string>
     <string name="dialog_reset_password_judul">Reset Password</string>
-    <string name="dialog_reset_password_pesan">Masukkan password baru untuk %1$s (%2$s).</string>
+    <string name="dialog_reset_password_pesan">%1$s (%2$s)</string>
     <string name="dialog_ganti_password_judul">Ganti Password</string>
     <string name="dialog_ganti_password_pesan">Simpan perubahan password akun Anda?</string>
-    <string name="dialog_ganti_password_admin_pesan">Masukkan password lama dan password baru akun Anda.</string>
     <string name="dialog_logout_judul">Keluar</string>
     <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
     <string name="dialog_scan_berhasil_judul">Pengambilan Berhasil</string>
@@ -300,7 +267,6 @@
     <string name="aksi_coba_lagi">Coba lagi</string>
 
     <!-- Pesan dan status kosong -->
-    <string name="pesan_belum_tersedia">Belum tersedia</string>
     <string name="pesan_alamat_server_belum_diisi">Alamat server belum diisi</string>
     <string name="pesan_tidak_terhubung">Tidak dapat terhubung ke server</string>
     <string name="pesan_sesi_berakhir">Sesi berakhir, silakan masuk lagi</string>
@@ -309,35 +275,27 @@
     <string name="pesan_belum_ada_anggota">Belum ada data Asisten atau Instruktur</string>
     <string name="pesan_belum_ada_matakuliah">Belum ada data mata kuliah</string>
     <string name="pesan_gagal_memuat_judul">Gagal memuat data</string>
-    <string name="pesan_kosong_admin_judul">Belum ada data Admin</string>
-    <string name="pesan_kosong_admin_keterangan">Tambahkan Admin baru dengan tombol Tambah.</string>
-    <string name="pesan_kosong_asisten_judul">Belum ada data Asisten</string>
-    <string name="pesan_kosong_asisten_keterangan">Tambahkan Asisten baru dengan tombol Tambah.</string>
-    <string name="pesan_kosong_instruktur_judul">Belum ada data Instruktur</string>
-    <string name="pesan_kosong_instruktur_keterangan">Tambahkan Instruktur baru dengan tombol Tambah.</string>
-    <string name="pesan_kosong_jadwal_judul">Belum ada jadwal mengajar</string>
-    <string name="pesan_kosong_jadwal_keterangan">Tambahkan jadwal mengajar dengan tombol Tambah.</string>
+    <string name="pesan_kosong_admin_judul">Belum ada Admin</string>
+    <string name="pesan_kosong_asisten_judul">Belum ada Asisten</string>
+    <string name="pesan_kosong_instruktur_judul">Belum ada Instruktur</string>
+    <string name="pesan_kosong_jadwal_judul">Belum ada jadwal</string>
     <string name="pesan_kosong_log_judul">Belum ada log broadcast</string>
-    <string name="pesan_kosong_log_keterangan">Tambahkan log broadcast dengan tombol Tambah.</string>
     <string name="pesan_kosong_pencarian_judul">Data tidak ditemukan</string>
-    <string name="pesan_kosong_pencarian_keterangan">Coba ubah kata kunci pencarian atau filter.</string>
+    <string name="pesan_kosong_pencarian_keterangan">Ubah kata kunci atau filter.</string>
     <string name="pesan_qr_tidak_tersedia_judul">Tidak ada QR hari ini</string>
-    <string name="pesan_qr_tidak_tersedia_keterangan">QR harian berlaku pukul 07.00–19.00 WIB pada hari Senin sampai Sabtu.</string>
+    <string name="pesan_qr_tidak_tersedia_keterangan">QR harian aktif Senin–Sabtu, 07.00–19.00 WIB.</string>
     <string name="pesan_qr_gagal_render">Gagal membuat gambar QR</string>
-    <string name="scan_petunjuk">Arahkan kamera ke QR Code makan siang.</string>
     <string name="scan_memproses">Memverifikasi QR...</string>
     <string name="pesan_izin_kamera_judul">Izin kamera diperlukan</string>
-    <string name="pesan_izin_kamera_keterangan">Izinkan akses kamera agar aplikasi dapat memindai QR Code makan siang.</string>
-    <string name="pesan_izin_kamera_ditolak_permanen">Akses kamera ditolak. Aktifkan izin kamera melalui Pengaturan aplikasi.</string>
+    <string name="pesan_izin_kamera_keterangan">Izinkan akses kamera untuk memindai QR harian.</string>
+    <string name="pesan_izin_kamera_ditolak_permanen">Aktifkan izin kamera di Pengaturan aplikasi.</string>
     <string name="pesan_kamera_gagal_judul">Kamera tidak dapat dibuka</string>
-    <string name="pesan_kamera_gagal_keterangan">Pastikan kamera perangkat tersedia dan tidak sedang dipakai aplikasi lain.</string>
-    <string name="pesan_scan_berhasil_default">Pengambilan makan siang berhasil dicatat</string>
-    <string name="pesan_saran_nonaktifkan_akun">%1$s Anda dapat menonaktifkan akun melalui menu Ubah.</string>
+    <string name="pesan_kamera_gagal_keterangan">Pastikan kamera tidak sedang digunakan aplikasi lain.</string>
+    <string name="pesan_scan_berhasil_default">Pengambilan makan siang dicatat</string>
+    <string name="pesan_saran_nonaktifkan_akun">%1$s. Nonaktifkan melalui menu Ubah.</string>
     <string name="pesan_retensi_jadwal_12_bulan">Data penugasan berusia kurang dari 12 bulan tidak dapat dihapus.</string>
     <string name="pesan_retensi_log_12_bulan">Log berusia kurang dari 12 bulan tidak dapat dihapus.</string>
     <string name="pesan_kosong_matakuliah_judul">Belum ada mata kuliah</string>
-    <string name="pesan_kosong_matakuliah_keterangan">Tambahkan mata kuliah baru dengan tombol Tambah.</string>
-    <string name="pesan_kosong_periode_judul">Belum ada periode akademik</string>
-    <string name="pesan_kosong_periode_keterangan">Tambahkan periode akademik baru dengan tombol Tambah.</string>
+    <string name="pesan_kosong_periode_judul">Belum ada periode</string>
     <string name="pesan_belum_ada_periode">Belum ada data periode akademik</string>
 </resources>
