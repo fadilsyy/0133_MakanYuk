@@ -23,6 +23,7 @@ interface AppContainer {
     val sayaRepository: SayaRepository
     val qrRepository: QrRepository
     val masterRepository: MasterRepository
+    val broadcastRepository: BroadcastRepository
 }
 
 class DefaultAppContainer(override val konteks: Context) : AppContainer {
@@ -88,6 +89,10 @@ class DefaultAppContainer(override val konteks: Context) : AppContainer {
 
     override val masterRepository: MasterRepository by lazy {
         MasterRepository(apiService, json)
+    }
+
+    override val broadcastRepository: BroadcastRepository by lazy {
+        BroadcastRepository(apiService, json)
     }
 
     private fun buatApiService(client: OkHttpClient): ApiService? {

@@ -1,12 +1,16 @@
 package com.example.makanyuk.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.makanyuk.modeldata.SesiModel
+import com.example.makanyuk.notifikasi.PengelolaNotifikasi
 import com.example.makanyuk.repositori.AuthRepository
+import com.example.makanyuk.repositori.BroadcastRepository
 import com.example.makanyuk.repositori.SesiRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -19,7 +23,9 @@ sealed interface StatusSesi {
 
 class SesiViewModel(
     private val sesiRepository: SesiRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val broadcastRepository: BroadcastRepository,
+    private val konteks: Context
 ) : ViewModel() {
     val statusSesi: StateFlow<StatusSesi> = sesiRepository.sesi
         .map { sesi ->
@@ -33,8 +39,30 @@ class SesiViewModel(
 
     val sesiBerakhir: StateFlow<Boolean> = sesiRepository.sesiBerakhir
 
+    init {
+        viewModelScope.launch {
+            sesiRepository.sesi
+                .distinctUntilChangedBy { it?.uname }
+                .collect { sesi ->
+                    if (sesi != null && (sesi.peran == "Asisten" || sesi.peran == "Instruktur")) {
+                        val tokenFcm = PengelolaNotifikasi.ambilTokenFcm(konteks)
+                        if (!tokenFcm.isNullOrBlank()) {
+                            broadcastRepository.daftarkanPerangkat(tokenFcm)
+                        }
+                    }
+                }
+        }
+    }
+
     fun logout() {
         viewModelScope.launch {
+            val sesi = sesiRepository.ambilSesi()
+            if (sesi != null && (sesi.peran == "Asisten" || sesi.peran == "Instruktur")) {
+                val tokenFcm = PengelolaNotifikasi.ambilTokenFcm(konteks)
+                if (!tokenFcm.isNullOrBlank()) {
+                    broadcastRepository.hapusPerangkat(tokenFcm)
+                }
+            }
             val accessToken = sesiRepository.ambilAccessToken()
             val refreshToken = sesiRepository.ambilRefreshToken()
             if (!accessToken.isNullOrBlank()) {

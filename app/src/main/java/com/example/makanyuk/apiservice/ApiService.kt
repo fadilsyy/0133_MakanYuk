@@ -17,6 +17,7 @@ import com.example.makanyuk.modeldata.LogBroadcastModel
 import com.example.makanyuk.modeldata.LoginRequest
 import com.example.makanyuk.modeldata.LogoutRequest
 import com.example.makanyuk.modeldata.MatakuliahModel
+import com.example.makanyuk.modeldata.PerangkatRequest
 import com.example.makanyuk.modeldata.PeriodeModel
 import com.example.makanyuk.modeldata.QrHarianModel
 import com.example.makanyuk.modeldata.RefreshRequest
@@ -29,6 +30,7 @@ import com.example.makanyuk.modeldata.ScanQrRequest
 import com.example.makanyuk.modeldata.ScanQrResponse
 import com.example.makanyuk.modeldata.SesiModel
 import com.example.makanyuk.modeldata.SimpanPeriodeRequest
+import com.example.makanyuk.modeldata.StatusBroadcastModel
 import com.example.makanyuk.modeldata.TambahAdminRequest
 import com.example.makanyuk.modeldata.TambahAnggotaRequest
 import com.example.makanyuk.modeldata.TambahJadwalRequest
@@ -44,6 +46,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HTTP
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -300,4 +303,20 @@ interface ApiService {
     suspend fun scanQr(
         @Body request: ScanQrRequest
     ): Response<ResponsApi<ScanQrResponse>>
+
+    @GET("broadcast/status")
+    suspend fun ambilStatusBroadcast(): Response<ResponsApi<StatusBroadcastModel>>
+
+    @POST("broadcast/kirim")
+    suspend fun kirimBroadcast(): Response<ResponsApi<StatusBroadcastModel>>
+
+    @POST("perangkat")
+    suspend fun daftarkanPerangkat(
+        @Body request: PerangkatRequest
+    ): Response<ResponsApi<JsonElement>>
+
+    @HTTP(method = "DELETE", path = "perangkat", hasBody = true)
+    suspend fun hapusPerangkat(
+        @Body request: PerangkatRequest
+    ): Response<ResponsApi<JsonElement>>
 }

@@ -13,7 +13,9 @@ object PenyediaViewModel {
             val container = aplikasiMakanYuk().container
             SesiViewModel(
                 sesiRepository = container.sesiRepository,
-                authRepository = container.authRepository
+                authRepository = container.authRepository,
+                broadcastRepository = container.broadcastRepository,
+                konteks = container.konteks
             )
         }
         initializer {
@@ -183,6 +185,13 @@ object PenyediaViewModel {
             val container = aplikasiMakanYuk().container
             ImporCsvViewModel(
                 anggotaRepository = container.anggotaRepository,
+                konteks = container.konteks
+            )
+        }
+        initializer {
+            val container = aplikasiMakanYuk().container
+            BroadcastViewModel(
+                broadcastRepository = container.broadcastRepository,
                 konteks = container.konteks
             )
         }

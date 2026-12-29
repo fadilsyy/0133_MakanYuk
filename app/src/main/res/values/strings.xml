@@ -111,8 +111,27 @@
     <string name="pesan_berkas_csv_terlalu_besar">Ukuran berkas CSV melebihi batas 450 KB</string>
 
     <!-- Broadcast -->
-    <string name="broadcast_penjelasan">Kirim pengumuman bahwa makan siang sudah tersedia. Pengingat otomatis dikirim tiap 1 jam kepada yang belum mengambil.</string>
+    <string name="broadcast_penjelasan">Kirim pengumuman bahwa makan siang sudah tersedia. Pengingat otomatis dikirim tiap 1 jam kepada yang belum mengambil hingga pukul 19.00 WIB atau seluruhnya sudah mengambil.</string>
     <string name="aksi_kirim_broadcast">Kirim Broadcast Makan Siang</string>
+    <string name="aksi_kirim">Kirim</string>
+    <string name="broadcast_status_judul">Status hari ini</string>
+    <string name="broadcast_status_aktif">Aktif</string>
+    <string name="broadcast_status_siap">Siap kirim</string>
+    <string name="broadcast_status_di_luar_jam">Di luar jam</string>
+    <string name="broadcast_status_fcm_mati">FCM nonaktif</string>
+    <string name="format_broadcast_penerima">Belum ambil: %1$d orang (%2$d terdaftar notifikasi)</string>
+    <string name="format_broadcast_putaran">Pengiriman ke-%1$d dimulai %2$s WIB</string>
+    <string name="format_broadcast_berikutnya">Pengingat berikutnya: %1$s WIB</string>
+    <string name="format_broadcast_batas">%1$s • Berakhir otomatis %2$s WIB</string>
+    <string name="dialog_kirim_broadcast_judul">Kirim Broadcast</string>
+    <string name="dialog_kirim_broadcast_pesan">Mulai broadcast makan siang ke %1$d Asisten/Instruktur yang belum mengambil hari ini? Pengingat akan dikirim tiap 1 jam hingga pukul 19.00 WIB atau seluruhnya sudah mengambil.</string>
+    <string name="pesan_broadcast_fcm_belum_siap">Firebase belum dikonfigurasi di server. Isi FIREBASE_SERVICE_ACCOUNT_PATH untuk mengaktifkan broadcast.</string>
+    <string name="pesan_broadcast_di_luar_jam">Broadcast hanya dapat dikirim pukul 07.00–19.00 WIB pada hari Senin sampai Sabtu.</string>
+    <string name="pesan_broadcast_kosong">Tidak ada Asisten atau Instruktur yang belum mengambil makan siang hari ini.</string>
+    <string name="notifikasi_kanal_nama">Broadcast Makan Siang</string>
+    <string name="notifikasi_kanal_deskripsi">Pengumuman dan pengingat pengambilan makan siang harian</string>
+    <string name="notifikasi_makan_siang_judul">Makan Siang Sudah Tersedia</string>
+    <string name="notifikasi_makan_siang_isi">Makan siang sudah tersedia. Silakan scan QR harian untuk mengambil jatah Anda.</string>
 
     <!-- Label umum -->
     <string name="label_uname">Uname</string>
@@ -303,7 +322,7 @@
     <string name="pesan_kosong_pencarian_judul">Data tidak ditemukan</string>
     <string name="pesan_kosong_pencarian_keterangan">Coba ubah kata kunci pencarian atau filter.</string>
     <string name="pesan_qr_tidak_tersedia_judul">Tidak ada QR hari ini</string>
-    <string name="pesan_qr_tidak_tersedia_keterangan">QR harian dibuat otomatis pukul 07.00 WIB pada hari Senin sampai Sabtu.</string>
+    <string name="pesan_qr_tidak_tersedia_keterangan">QR harian berlaku pukul 07.00–19.00 WIB pada hari Senin sampai Sabtu.</string>
     <string name="pesan_qr_gagal_render">Gagal membuat gambar QR</string>
     <string name="scan_petunjuk">Arahkan kamera ke QR Code makan siang.</string>
     <string name="scan_memproses">Memverifikasi QR...</string>
