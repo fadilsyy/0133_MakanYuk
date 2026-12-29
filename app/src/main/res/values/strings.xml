@@ -75,7 +75,6 @@
     <string name="aksi_izinkan_kamera">Izinkan Kamera</string>
     <string name="aksi_buka_pengaturan">Buka Pengaturan</string>
     <string name="aksi_ke_beranda">Ke Beranda</string>
-    <string name="aksi_scan_lagi">Scan Lagi</string>
 
     <!-- Pencarian dan filter -->
     <string name="pencarian_admin">Cari Admin</string>
@@ -95,7 +94,7 @@
 
     <!-- Impor CSV -->
     <string name="impor_format_berkas">Format berkas</string>
-    <string name="impor_penjelasan_format">Kolom wajib: uname, password, nama, id_tele, jenis (Asisten atau Instruktur).</string>
+    <string name="impor_penjelasan_format">Kolom wajib: username, password, nama, telegram, role (Asisten atau Instruktur).</string>
     <string name="impor_catatan_batal">Jika satu baris gagal, seluruh impor dibatalkan</string>
     <string name="aksi_unduh_template_csv">Unduh Template CSV</string>
     <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
@@ -152,7 +151,6 @@
     <string name="format_waktu_wib">%1$s WIB</string>
     <string name="format_ringkasan_ambil">Sudah ambil: %1$d • Belum: %2$d</string>
     <string name="format_periode">%1$s %2$s</string>
-    <string name="format_bukti_scan">%1$s • %2$s WIB</string>
     <string name="info_peran_otomatis_admin">Peran akun otomatis Admin</string>
 
     <!-- Status -->

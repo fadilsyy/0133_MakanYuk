@@ -14,9 +14,7 @@ import kotlinx.coroutines.launch
 
 data class HasilScanQr(
     val berhasil: Boolean,
-    val pesan: String,
-    val pengambilanId: String? = null,
-    val waktuAmbil: String? = null
+    val pesan: String
 )
 
 data class ScanQrUiState(
@@ -48,9 +46,7 @@ class ScanQrViewModel(
                                 berhasil = true,
                                 pesan = hasil.pesan.ifBlank {
                                     konteks.getString(R.string.pesan_scan_berhasil_default)
-                                },
-                                pengambilanId = hasil.data.pengambilan_id.ifBlank { null },
-                                waktuAmbil = hasil.data.waktu_ambil.ifBlank { null }
+                                }
                             )
                         )
                     }
