@@ -7,8 +7,8 @@ Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jat
 | Peran | Hak Akses & Fitur |
 | :--- | :--- |
 | **Super Admin** | Satu akun, kontrol penuh; satu-satunya yang dapat membuat dan mengelola akun Admin; juga dapat melakukan semua fitur Admin. |
-| **Admin** | Boleh lebih dari satu; mengelola akun Asisten dan Instruktur (manual atau impor CSV, unduh template CSV, reset password), mengelola mata kuliah, periode akademik, dan jadwal mengajar, menampilkan QR harian, mengirim broadcast makan siang, serta mengelola log broadcast. Tidak dapat membuat akun Admin. |
-| **Asisten dan Instruktur** | Login, memindai QR untuk mengambil makan siang, melihat informasi sendiri (nama, jenis, hari mengajar, status pengambilan hari ini), mengganti password, menerima notifikasi makan siang. |
+| **Admin** | Boleh lebih dari satu; mengelola akun Asisten dan Instruktur (Speed Dial: *Template CSV*, *Impor CSV*, dan *Tambah Manual*; reset password), mengelola mata kuliah, periode akademik, dan jadwal mengajar, menampilkan QR harian, memantau *Pengambilan Hari Ini*, mengirim broadcast makan siang, serta mengelola log broadcast. Tidak dapat membuat akun Admin. |
+| **Asisten dan Instruktur** | Login, memindai QR untuk mengambil makan siang, melihat informasi sendiri (nama, jenis, hari mengajar, status pengambilan hari ini), mengganti password, mengatur *Kurangi Animasi* pada tab Akun (seragam lintas peran), dan menerima notifikasi makan siang. |
 
 > **Catatan:** Akun Asisten dan Instruktur tidak dapat mendaftar sendiri; akun dibuat oleh Super Admin atau Admin.
 
@@ -20,26 +20,26 @@ Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jat
 4. Jumlah makan siang mengikuti jumlah Asisten dan Instruktur berstatus Aktif yang berjadwal pada hari itu pada periode aktif.
 5. Scan ditolak dengan pesan "QR tidak valid", "Hari ini bukan jadwal Anda", atau pesan jika sudah mengambil hari ini.
 6. Broadcast makan siang dikirim manual oleh Admin/Super Admin, lalu sistem mengirim notifikasi Firebase setiap 1 jam hanya kepada yang berjadwal hari itu dan belum mengambil; berhenti otomatis saat QR kedaluwarsa (19.00 WIB) atau tidak ada lagi penerima.
-7. Log broadcast tercatat otomatis saat notifikasi terkirim (read-only), dapat dicari berdasarkan nama atau hari, difilter 1/2/3/6/12/> 12 bulan, dan dihapus (satuan atau massal) setelah melewati retensi 12 bulan.
+7. Log broadcast tercatat otomatis saat notifikasi terkirim (read-only), dapat dicari berdasarkan nama atau hari, difilter 1/3/6/12/> 12 bulan, menampilkan panel detail saat baris diketuk, dan dihapus (satuan atau massal) setelah melewati retensi 12 bulan.
 
 ## 3. Repositori
 
 | Komponen | Repositori |
 | :--- | :--- |
-| **Aplikasi Mobile** | `0133_MakanYuk` (repo ini, branch `eksperimen`) |
+| **Aplikasi Mobile** | `0133_MakanYuk` (repo ini, branch `ver2`) |
 | **REST API** | `0133_API_MakanYuk` (https://github.com/fadilsyy/0133_API_MakanYuk.git) |
 
 ## 4. Teknologi
 
 | Kategori | Teknologi |
 | :--- | :--- |
-| **UI** | Jetpack Compose, Material 3 (tema terang — Warm Culinary Daylight, font Plus Jakarta Sans) |
+| **UI** | Jetpack Compose, Material 3 (tema terang — Editorial Espresso & Pandan, font Plus Jakarta Sans, dukungan *Reduced Motion*) |
 | **Navigasi** | Navigation Compose |
 | **Arsitektur** | MVVM |
 | **Jaringan** | Retrofit dan OkHttp |
 | **Serialisasi JSON** | kotlinx serialization |
 | **Penyimpanan Token Lokal** | DataStore Preferences |
-| **Autentikasi** | JWT: access token + refresh token |
+| **Autentikasi** | JWT: access token + refresh token (rotasi token, pencabutan sesi, dan pemeriksaan kedaluwarsa lokal) |
 | **QR Code & Kamera** | ZXing Core (pembuatan QR), CameraX dan ML Kit Barcode Scanning (pemindaian QR) |
 | **Backend** | Express (Node.js), REST API, JSON |
 | **Database** | MySQL (Room tidak digunakan) |
@@ -63,9 +63,9 @@ Folder di dalam `app/src/main/java/com/example/makanyuk`:
 | `modeldata` | Data class `@Serializable` untuk permintaan/respons API dan `ResponsApi` |
 | `notifikasi` | `PengelolaNotifikasi` (kanal & tampilan notifikasi) dan `LayananNotifikasiMakanYuk` (`FirebaseMessagingService`) |
 | `repositori` | `AplikasiMakanYuk`, `AppContainer`, `HasilApi`, dan 10 repository (`Sesi`, `Auth`, `Admin`, `Anggota`, `Jadwal`, `Log`, `Saya`, `Qr`, `Master`, `Broadcast`) |
-| `ui/theme` | Warna (Warm Culinary Daylight), tema Material 3, dan tipografi (Plus Jakarta Sans) |
+| `ui/theme` | Warna (Editorial Espresso & Pandan), tema Material 3 (`LocalReducedMotion`), dan tipografi (Plus Jakarta Sans) |
 | `uicontroller` | `DestinasiNavigasi` dan `PetaNavigasi` (NavHost dan pengarah sesi) |
-| `uicontroller/route` | Satu object untuk tiap rute (31 rute beserta argumen navigasi) |
+| `uicontroller/route` | Satu object untuk tiap rute (32 rute beserta argumen navigasi) |
 | `view` | Layar Compose, komponen bersama (`KomponenBersama`), dan generator bitmap QR (`PembuatBitmapQr`) |
 | `viewmodel` | Seluruh ViewModel layar (sesi, login, beranda, informasi, daftar, form), `PenyediaViewModel`, dan `Validasi` |
 
@@ -73,20 +73,20 @@ Folder di dalam `app/src/main/java/com/example/makanyuk`:
 
 Legenda status: ⬜ belum | 🔄 dikerjakan | ✅ selesai
 
-Seluruh fitur utama (autentikasi, ringkasan beranda, CRUDS inti & master data, impor CSV, reset/ganti password, informasi, QR Harian, Scan QR, Broadcast FCM berkala, dan Log Broadcast read-only dengan retensi 12 bulan) telah terhubung ke REST API.
+Seluruh fitur utama (autentikasi dengan rotasi token, ringkasan beranda, pemantauan Pengambilan Hari Ini, CRUDS inti & master data, ekspor template & impor CSV terpisah, reset/ganti password, informasi, QR Harian, Scan QR, Broadcast FCM berkala, dan Log Broadcast read-only dengan retensi 12 bulan) telah terhubung ke REST API.
 
 | No | Fitur | Status |
 | :---: | :--- | :---: |
-| 1 | Setup proyek, struktur MVVM, Navigation Compose, tema Material 3 (Warm Culinary Daylight v2), dan antarmuka seluruh layar | ✅ |
-| 2 | Autentikasi (login satu pintu, logout pencabutan token, JWT access token + refresh token) | ✅ |
+| 1 | Setup proyek, struktur MVVM, Navigation Compose, tema Material 3 (Editorial Espresso & Pandan), logo/ikon aplikasi, navigasi 4 tab Admin / 3 tab Pengguna, *Reduced Motion*, dan antarmuka seluruh layar | ✅ |
+| 2 | Autentikasi (login satu pintu, logout pencabutan token, JWT access token + refresh token dengan rotasi & pemeriksaan kedaluwarsa lokal) | ✅ |
 | 3 | Kelola Akun Admin (CRUDS, detail, reset password, khusus Super Admin) | ✅ |
-| 4 | Kelola Akun Asisten dan Instruktur (CRUDS, reset password, impor CSV & unduh template CSV) | ✅ |
+| 4 | Kelola Akun Asisten dan Instruktur (CRUDS, reset password, Speed Dial: *Template CSV* dengan konfirmasi, *Impor CSV* 2 langkah, *Tambah Manual*) | ✅ |
 | 5 | Kelola Mata Kuliah, Periode Akademik (persiapan & aktivasi), dan Jadwal Mengajar (CRUDS) | ✅ |
-| 6 | Log Broadcast (read-only, cari nama/hari, filter 1/2/3/6/12/> 12 bulan, retensi 12 bulan & hapus massal) | ✅ |
+| 6 | Log Broadcast (read-only, cari nama/hari, filter 1/3/6/12/> 12 bulan, panel detail bawah, retensi 12 bulan & hapus massal) | ✅ |
 | 7 | QR Code harian otomatis (07.00–19.00 WIB, Senin–Sabtu) | ✅ |
-| 8 | Scan QR dan pencatatan pengambilan otomatis | ✅ |
+| 8 | Scan QR, pencatatan pengambilan otomatis, dan pemantauan *Pengambilan Hari Ini* | ✅ |
 | 9 | Broadcast makan siang dan notifikasi berkala (Firebase Cloud Messaging) | ✅ |
-| 10 | Informasi Asisten/Instruktur dan ganti password (semua peran) | ✅ |
+| 10 | Tab Akun seragam lintas peran, informasi Asisten/Instruktur, ganti password (*ModalBottomSheet*), dan *Kurangi Animasi* | ✅ |
 
 ## 8. Progress Mingguan
 
@@ -135,6 +135,11 @@ Seluruh fitur utama (autentikasi, ringkasan beranda, CRUDS inti & master data, i
 - **Penyempurnaan detail dan pembersihan fitur** (`31e20bd`, `47102e3`, `4477848`, `ff9291f`): Menambahkan `DetailAdminScreen` dan `DetailJadwalScreen`, pencarian anggota/MK tanpa username, multi-pilih MK dengan chip, serta menghapus fitur Monitoring Pengambilan karena tidak ada di SRS.
 - **Impor CSV dan unduh template CSV** (`377682d`, `1784644`): Mengimplementasikan unduh template CSV dan pemilihan berkas lewat SAF, impor atomik dengan laporan galat per baris, penyederhanaan dialog hasil scan, serta penyesuaian target SDK ke API 36.
 - **Broadcast makan siang dan notifikasi berkala FCM** (`99e876a`): Mengintegrasikan Firebase Cloud Messaging (`POST_NOTIFICATIONS`, registrasi/hapus token otomatis saat login/logout Asisten dan Instruktur), mengaktifkan layar Broadcast dengan status harian, dan menyelaraskan jam operasional QR serta Broadcast ke `07.00–19.00 WIB`.
+- **Perapian copywriting RC** (`cc9dd50`): Menyederhanakan teks antarmuka persiapan RC, menghapus string yang tidak terpakai, serta menyembunyikan ID internal dari tampilan.
+- **Layar Pengambilan Hari Ini** (`150b1ab`): Menambahkan layar pemantauan *Pengambilan Hari Ini* beserta hitungan filter status pengambilan.
+- **Penguatan autentikasi JWT dan netralisasi kartu beranda** (`37a59cf`): Menerapkan rotasi refresh token, pemeriksaan kedaluwarsa sesi lokal, serta menyelaraskan gaya kartu beranda agar netral.
+- **Redesign UI Editorial Espresso & Pandan dan audit UI/UX** (`59bb57d`, `5f65176`): Merombak tampilan ke palet *Editorial Espresso & Pandan* dengan dukungan *Reduced Motion*, memisahkan alur *Template CSV* dan *Impor CSV* melalui Speed Dial, serta memperbaiki 10 temuan audit UI/UX dan perapian resource RC.
+- **Perbaikan alur, keamanan sesi, penyeragaman akun, dan aset logo** (`a96e871`, `575ccf9`, `034e761`): Memperbaiki 10 bug alur/keamanan sesi dan hardening RC, menyeragamkan tab Akun antar peran beserta *silent refresh* dan konfirmasi keluar aplikasi, serta memasang logo bento MakanYuk pada ikon launcher, layar Login, dan ikon notifikasi.
 
 ## 9. Cara Menjalankan
 
