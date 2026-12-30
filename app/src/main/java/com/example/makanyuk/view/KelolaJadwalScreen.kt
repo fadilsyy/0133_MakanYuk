@@ -235,12 +235,15 @@ fun KelolaJadwalScreen(
                                                 stringResource(R.string.pesan_kosong_pencarian_keterangan)
                                             } else {
                                                 ""
-                                            }
+                                            },
+                                            teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
+                                            onTombolClick = if (adaKueri) null else onTambah
                                         )
                                     }
                                 }
 
                                 StatusTampilanKelolaJadwal.SIAP -> {
+                                    val kurangiAnimasi = LocalReducedMotion.current
                                     LazyColumn(
                                         state = listState,
                                         modifier = Modifier.fillMaxSize(),
@@ -261,9 +264,7 @@ fun KelolaJadwalScreen(
                                             }
                                             val isAktif = jadwal.status.equals("Aktif", ignoreCase = true)
                                             BarisDaftarKelola(
-                                                modifier = Modifier
-                                                    .animateItem()
-                                                    .animasiMasukBertahap(index),
+                                                modifier = if (kurangiAnimasi) Modifier else Modifier.animateItem(),
                                                 nama = jadwal.nama,
                                                 barisPendukung = stringResource(
                                                     R.string.format_jumlah_matakuliah,

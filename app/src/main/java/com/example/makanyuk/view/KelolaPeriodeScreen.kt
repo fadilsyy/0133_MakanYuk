@@ -205,12 +205,15 @@ fun KelolaPeriodeScreen(
                                                 stringResource(R.string.pesan_kosong_pencarian_keterangan)
                                             } else {
                                                 ""
-                                            }
+                                            },
+                                            teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
+                                            onTombolClick = if (adaKueri) null else onTambah
                                         )
                                     }
                                 }
 
                                 StatusTampilanKelolaPeriode.SIAP -> {
+                                    val kurangiAnimasi = LocalReducedMotion.current
                                     LazyColumn(
                                         state = listState,
                                         modifier = Modifier.fillMaxSize(),
@@ -227,9 +230,7 @@ fun KelolaPeriodeScreen(
                                             key = { _, item -> item.periode_id }
                                         ) { index, item ->
                                             BarisDaftarKelola(
-                                                modifier = Modifier
-                                                    .animateItem()
-                                                    .animasiMasukBertahap(index),
+                                                modifier = if (kurangiAnimasi) Modifier else Modifier.animateItem(),
                                                 nama = item.tahun_ajaran,
                                                 barisPendukung = item.semester,
                                                 onKlikBaris = { onUbah(item.periode_id) },

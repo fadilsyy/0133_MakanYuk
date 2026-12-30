@@ -5,6 +5,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -256,7 +259,9 @@ fun BerandaAdminScreen(
             ) {
                 AnimatedContent(
                     targetState = tabAktif,
-                    transitionSpec = { transisiStatusKonten(kurangiAnimasi) },
+                    transitionSpec = {
+                        fadeIn(tween(DURASI_KELUAR_MS)) togetherWith fadeOut(tween(DURASI_KELUAR_MS))
+                    },
                     label = "admin_tab_content"
                 ) { tab ->
                     when (tab) {
@@ -588,22 +593,12 @@ private fun KontenTabBerandaAdmin(
                                 style = MaterialTheme.typography.labelLarge,
                                 color = WarnaMakanYuk.heroOnSurfaceMuted
                             )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(paddingExtraSmall)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.label_detail_singkat),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = WarnaMakanYuk.inversePrimary
-                                )
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                                    contentDescription = null,
-                                    tint = WarnaMakanYuk.inversePrimary,
-                                    modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = WarnaMakanYuk.inversePrimary,
+                                modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
+                            )
                         }
 
                         Row(

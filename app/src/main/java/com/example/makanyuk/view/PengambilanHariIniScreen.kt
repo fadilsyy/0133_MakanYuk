@@ -11,24 +11,32 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -65,6 +73,7 @@ fun PengambilanHariIniScreen(
     val paddingExtraSmall = dimensionResource(R.dimen.padding_extra_small)
     val widthContentMax = dimensionResource(R.dimen.width_content_max)
     val labelInstruktur = stringResource(R.string.peran_instruktur)
+    var penerimaDetail by remember { mutableStateOf<PenerimaHariIniModel?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.muatData()
@@ -199,6 +208,7 @@ fun PengambilanHariIniScreen(
                                 }
 
                                 StatusTampilanPengambilan.SIAP -> {
+                                    val kurangiAnimasi = LocalReducedMotion.current
                                     LazyColumn(
                                         state = listState,
                                         modifier = Modifier.fillMaxSize(),
@@ -225,9 +235,8 @@ fun PengambilanHariIniScreen(
                                                 paddingMedium = paddingMedium,
                                                 paddingSmall = paddingSmall,
                                                 paddingExtraSmall = paddingExtraSmall,
-                                                modifier = Modifier
-                                                    .animateItem()
-                                                    .animasiMasukBertahap(index)
+                                                onClick = { penerimaDetail = item },
+                                                modifier = if (kurangiAnimasi) Modifier else Modifier.animateItem()
                                             )
                                         }
                                     }
@@ -236,6 +245,94 @@ fun PengambilanHariIniScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    penerimaDetail?.let { item ->
+        val isInstruktur = item.jenis.equals(labelInstruktur, ignoreCase = true)
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { penerimaDetail = null },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shape = RoundedCornerShape(
+                topStart = dimensionResource(R.dimen.radius_extra_large),
+                topEnd = dimensionResource(R.dimen.radius_extra_large)
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(
+                        start = paddingMedium,
+                        end = paddingMedium,
+                        bottom = dimensionResource(R.dimen.padding_large)
+                    ),
+                verticalArrangement = Arrangement.spacedBy(paddingSmall)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(paddingMedium)
+                ) {
+                    AvatarInisial(
+                        nama = item.nama,
+                        containerColor = if (isInstruktur) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer
+                        },
+                        contentColor = if (isInstruktur) {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        }
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(paddingExtraSmall)
+                    ) {
+                        Text(
+                            text = item.nama,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = item.uname,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                HorizontalDivider(
+                    thickness = dimensionResource(R.dimen.border_width),
+                    color = WarnaMakanYuk.divider
+                )
+                Text(
+                    text = if (item.sudah_mengambil && !item.waktu_ambil.isNullOrBlank()) {
+                        "${item.jenis} • ${stringResource(R.string.format_waktu_wib, item.waktu_ambil)}"
+                    } else {
+                        item.jenis
+                    },
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ChipStatus(
+                    teks = stringResource(
+                        if (item.sudah_mengambil) {
+                            R.string.status_sudah_ambil_ringkas
+                        } else {
+                            R.string.status_belum_ambil_ringkas
+                        }
+                    ),
+                    varian = if (item.sudah_mengambil) {
+                        VarianStatusChip.SUKSES
+                    } else {
+                        VarianStatusChip.MENUNGGU
+                    }
+                )
             }
         }
     }
@@ -250,6 +347,7 @@ private fun BarisPenerimaHariIni(
     paddingMedium: androidx.compose.ui.unit.Dp,
     paddingSmall: androidx.compose.ui.unit.Dp,
     paddingExtraSmall: androidx.compose.ui.unit.Dp,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val keterangan = if (item.sudah_mengambil && !item.waktu_ambil.isNullOrBlank()) {
@@ -259,6 +357,7 @@ private fun BarisPenerimaHariIni(
     }
 
     Surface(
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = bentukItemGrup(index = index, total = total),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,

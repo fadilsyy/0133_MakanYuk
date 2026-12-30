@@ -19,11 +19,9 @@
     <dimen name="radius_hero_bottom">28dp</dimen>
     <dimen name="radius_pill">100dp</dimen>
     <dimen name="border_width">1dp</dimen>
-    <dimen name="border_width_focus">2dp</dimen>
 
     <!-- Elevasi -->
     <dimen name="elevation_card">0dp</dimen>
-    <dimen name="elevation_card_flat">0dp</dimen>
     <dimen name="elevation_fab">6dp</dimen>
     <dimen name="elevation_dialog">6dp</dimen>
 
@@ -54,10 +52,6 @@
     <dimen name="size_icon_large">32dp</dimen>
     <dimen name="size_icon_empty">48dp</dimen>
     <dimen name="size_icon_container">48dp</dimen>
-    <dimen name="size_logo">72dp</dimen>
-    <dimen name="size_flute">14dp</dimen>
-    <dimen name="size_glow">280dp</dimen>
-    <dimen name="offset_glow">96dp</dimen>
     <dimen name="offset_pull_refresh">72dp</dimen>
     <dimen name="width_content_max">480dp</dimen>
     <dimen name="size_progress">40dp</dimen>
@@ -101,6 +95,6 @@
     <dimen name="line_label_large">20sp</dimen>
     <dimen name="text_label_medium">12sp</dimen>
     <dimen name="line_label_medium">16sp</dimen>
-    <dimen name="text_label_small">11sp</dimen>
+    <dimen name="text_label_small">12sp</dimen>
     <dimen name="line_label_small">16sp</dimen>
 </resources>

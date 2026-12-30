@@ -3,6 +3,7 @@ package com.example.makanyuk.view
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
@@ -53,6 +54,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -586,7 +588,11 @@ fun KartuKaca(
     )
     val colors = CardDefaults.cardColors(
         containerColor = containerColor,
-        contentColor = MaterialTheme.colorScheme.onSurface
+        contentColor = if (penonjolan) {
+            WarnaMakanYuk.heroOnSurface
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
     )
 
     val innerModifier = Modifier
@@ -1799,12 +1805,21 @@ fun TombolSpeedDial(
     onTambahManual: () -> Unit,
     onImporCsv: () -> Unit,
     onEksporCsv: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    terbuka: Boolean? = null,
+    onUbahTerbuka: ((Boolean) -> Unit)? = null
 ) {
-    var terbuka by rememberSaveable { mutableStateOf(false) }
+    var terbukaInternal by rememberSaveable { mutableStateOf(false) }
+    val sedangTerbuka = terbuka ?: terbukaInternal
+    val ubahTerbuka: (Boolean) -> Unit = { nilai ->
+        if (onUbahTerbuka != null) onUbahTerbuka(nilai) else terbukaInternal = nilai
+    }
+    BackHandler(enabled = sedangTerbuka) {
+        ubahTerbuka(false)
+    }
     val kurangiAnimasi = LocalReducedMotion.current
     val rotasi by animateFloatAsState(
-        targetValue = if (terbuka) 45f else 0f,
+        targetValue = if (sedangTerbuka) 45f else 0f,
         animationSpec = if (kurangiAnimasi) {
             tween(DURASI_KELUAR_MS)
         } else {
@@ -1813,7 +1828,7 @@ fun TombolSpeedDial(
         label = "speed_dial_rotate"
     )
     val radiusFab by animateDpAsState(
-        targetValue = dimensionResource(if (terbuka) R.dimen.radius_pill else R.dimen.radius_card),
+        targetValue = dimensionResource(if (sedangTerbuka) R.dimen.radius_pill else R.dimen.radius_card),
         animationSpec = if (kurangiAnimasi) {
             tween(DURASI_KELUAR_MS)
         } else {
@@ -1823,7 +1838,6 @@ fun TombolSpeedDial(
     )
     val paddingSmall = dimensionResource(R.dimen.padding_small)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
-    val borderWidth = dimensionResource(R.dimen.border_width)
     val masukSpec = if (kurangiAnimasi) {
         fadeIn(tween(DURASI_KELUAR_MS))
     } else {
@@ -1840,59 +1854,56 @@ fun TombolSpeedDial(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(paddingSmall)
     ) {
-        AnimatedVisibility(visible = terbuka, enter = masukSpec, exit = keluarSpec) {
+        AnimatedVisibility(visible = sedangTerbuka, enter = masukSpec, exit = keluarSpec) {
             ItemSpeedDial(
-                teks = stringResource(R.string.aksi_ekspor_csv),
+                teks = stringResource(R.string.aksi_template_csv),
                 ikon = Icons.Outlined.Download,
                 onClick = {
-                    terbuka = false
+                    ubahTerbuka(false)
                     onEksporCsv()
                 },
                 paddingMedium = paddingMedium,
-                paddingSmall = paddingSmall,
-                borderWidth = borderWidth
+                paddingSmall = paddingSmall
             )
         }
-        AnimatedVisibility(visible = terbuka, enter = masukSpec, exit = keluarSpec) {
+        AnimatedVisibility(visible = sedangTerbuka, enter = masukSpec, exit = keluarSpec) {
             ItemSpeedDial(
                 teks = stringResource(R.string.judul_impor_csv),
                 ikon = Icons.Outlined.UploadFile,
                 onClick = {
-                    terbuka = false
+                    ubahTerbuka(false)
                     onImporCsv()
                 },
                 paddingMedium = paddingMedium,
-                paddingSmall = paddingSmall,
-                borderWidth = borderWidth
+                paddingSmall = paddingSmall
             )
         }
-        AnimatedVisibility(visible = terbuka, enter = masukSpec, exit = keluarSpec) {
+        AnimatedVisibility(visible = sedangTerbuka, enter = masukSpec, exit = keluarSpec) {
             ItemSpeedDial(
                 teks = stringResource(R.string.aksi_tambah_manual),
                 ikon = Icons.Filled.Add,
                 onClick = {
-                    terbuka = false
+                    ubahTerbuka(false)
                     onTambahManual()
                 },
                 paddingMedium = paddingMedium,
-                paddingSmall = paddingSmall,
-                borderWidth = borderWidth
+                paddingSmall = paddingSmall
             )
         }
         val interactionSource = remember { MutableInteractionSource() }
         FloatingActionButton(
-            onClick = { terbuka = !terbuka },
+            onClick = { ubahTerbuka(!sedangTerbuka) },
             modifier = Modifier
                 .size(dimensionResource(R.dimen.size_fab))
                 .skalaTekan(enabled = true, interactionSource = interactionSource),
             interactionSource = interactionSource,
             shape = RoundedCornerShape(radiusFab),
-            containerColor = if (terbuka) {
+            containerColor = if (sedangTerbuka) {
                 MaterialTheme.colorScheme.secondary
             } else {
                 MaterialTheme.colorScheme.primary
             },
-            contentColor = if (terbuka) {
+            contentColor = if (sedangTerbuka) {
                 MaterialTheme.colorScheme.onSecondary
             } else {
                 MaterialTheme.colorScheme.onPrimary
@@ -1903,7 +1914,9 @@ fun TombolSpeedDial(
         ) {
             Icon(
                 imageVector = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.cd_menu_tambah),
+                contentDescription = stringResource(
+                    if (sedangTerbuka) R.string.cd_tutup_menu_tambah else R.string.cd_menu_tambah
+                ),
                 modifier = Modifier.rotate(rotasi)
             )
         }
@@ -1916,8 +1929,7 @@ private fun ItemSpeedDial(
     ikon: ImageVector,
     onClick: () -> Unit,
     paddingMedium: Dp,
-    paddingSmall: Dp,
-    borderWidth: Dp
+    paddingSmall: Dp
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Surface(
@@ -1929,7 +1941,6 @@ private fun ItemSpeedDial(
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = dimensionResource(R.dimen.elevation_fab)
     ) {
         Row(
@@ -1959,7 +1970,11 @@ fun BarisPengaturanAnimasi(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onUbah(!aktif) }
+            .toggleable(
+                value = aktif,
+                role = Role.Switch,
+                onValueChange = onUbah
+            )
             .heightIn(min = dimensionResource(R.dimen.height_list_row_min))
             .padding(
                 horizontal = dimensionResource(R.dimen.padding_medium),
@@ -1984,24 +1999,15 @@ fun BarisPengaturanAnimasi(
                 modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
             )
         }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
-        ) {
-            Text(
-                text = stringResource(R.string.pengaturan_kurangi_animasi),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = stringResource(R.string.pengaturan_kurangi_animasi_keterangan),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Text(
+            text = stringResource(R.string.pengaturan_kurangi_animasi),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
         Switch(
             checked = aktif,
-            onCheckedChange = onUbah,
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
                 checkedTrackColor = MaterialTheme.colorScheme.secondary,
@@ -2163,12 +2169,13 @@ fun KolomTeks(
     pesanError: String? = null
 ) {
     val adaError = !pesanError.isNullOrBlank()
+    val kurangiAnimasi = LocalReducedMotion.current
     OutlinedTextField(
         value = nilai,
         onValueChange = onNilaiBerubah,
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize()
+            .then(if (kurangiAnimasi) Modifier else Modifier.animateContentSize())
             .heightIn(min = dimensionResource(R.dimen.height_field)),
         enabled = enabled,
         label = {
@@ -2224,13 +2231,14 @@ fun KolomPassword(
     var terlihat by rememberSaveable { mutableStateOf(false) }
     val touchMin = dimensionResource(R.dimen.size_touch_min)
     val adaError = !pesanError.isNullOrBlank()
+    val kurangiAnimasi = LocalReducedMotion.current
 
     OutlinedTextField(
         value = nilai,
         onValueChange = onNilaiBerubah,
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize()
+            .then(if (kurangiAnimasi) Modifier else Modifier.animateContentSize())
             .heightIn(min = dimensionResource(R.dimen.height_field)),
         enabled = enabled,
         label = {

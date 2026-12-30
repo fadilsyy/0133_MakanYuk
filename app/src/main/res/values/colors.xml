@@ -63,12 +63,6 @@
     <color name="tertiary_container">#F9EBD2</color>
     <color name="on_tertiary_container">#8A4B08</color>
 
-    <!-- Alias aksi utama -->
-    <color name="action">@color/primary</color>
-    <color name="on_action">@color/on_primary</color>
-    <color name="action_container">@color/primary_container</color>
-    <color name="on_action_container">@color/on_primary_container</color>
-
     <!-- Bahaya (error) -->
     <color name="error">#B3261E</color>
     <color name="on_error">#FFFFFF</color>

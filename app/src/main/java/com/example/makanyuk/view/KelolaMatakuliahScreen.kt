@@ -205,12 +205,15 @@ fun KelolaMatakuliahScreen(
                                                 stringResource(R.string.pesan_kosong_pencarian_keterangan)
                                             } else {
                                                 ""
-                                            }
+                                            },
+                                            teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
+                                            onTombolClick = if (adaKueri) null else onTambah
                                         )
                                     }
                                 }
 
                                 StatusTampilanKelolaMatakuliah.SIAP -> {
+                                    val kurangiAnimasi = LocalReducedMotion.current
                                     LazyColumn(
                                         state = listState,
                                         modifier = Modifier.fillMaxSize(),
@@ -227,9 +230,7 @@ fun KelolaMatakuliahScreen(
                                             key = { _, item -> item.kode_mk }
                                         ) { index, item ->
                                             BarisDaftarKelola(
-                                                modifier = Modifier
-                                                    .animateItem()
-                                                    .animasiMasukBertahap(index),
+                                                modifier = if (kurangiAnimasi) Modifier else Modifier.animateItem(),
                                                 nama = item.nama_matakuliah,
                                                 barisPendukung = item.kode_mk,
                                                 onKlikBaris = { onUbah(item.kode_mk) },

@@ -209,12 +209,15 @@ fun KelolaAdminScreen(
                                                 stringResource(R.string.pesan_kosong_pencarian_keterangan)
                                             } else {
                                                 ""
-                                            }
+                                            },
+                                            teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
+                                            onTombolClick = if (adaKueri) null else onTambah
                                         )
                                     }
                                 }
 
                                 StatusTampilanKelolaAdmin.SIAP -> {
+                                    val kurangiAnimasi = LocalReducedMotion.current
                                     LazyColumn(
                                         state = listState,
                                         modifier = Modifier.fillMaxSize(),
@@ -232,9 +235,7 @@ fun KelolaAdminScreen(
                                         ) { index, admin ->
                                             val isAktif = admin.status.equals("Aktif", ignoreCase = true)
                                             BarisDaftarKelola(
-                                                modifier = Modifier
-                                                    .animateItem()
-                                                    .animasiMasukBertahap(index),
+                                                modifier = if (kurangiAnimasi) Modifier else Modifier.animateItem(),
                                                 nama = admin.nama_admin,
                                                 barisPendukung = admin.uname,
                                                 onKlikBaris = { onDetail(admin.uname) },

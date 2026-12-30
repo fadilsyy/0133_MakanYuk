@@ -4,6 +4,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +76,7 @@ fun KelolaInstrukturScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var kontenTemplateTertunda by remember { mutableStateOf<String?>(null) }
+    var speedDialTerbuka by rememberSaveable { mutableStateOf(false) }
 
     val launcherSimpanTemplate = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv")
@@ -168,7 +173,9 @@ fun KelolaInstrukturScreen(
                     TombolSpeedDial(
                         onTambahManual = onTambah,
                         onImporCsv = onImporCsv,
-                        onEksporCsv = viewModel::mintaEksporCsv
+                        onEksporCsv = viewModel::mintaEksporCsv,
+                        terbuka = speedDialTerbuka,
+                        onUbahTerbuka = { speedDialTerbuka = it }
                     )
                 }
             }
@@ -243,7 +250,9 @@ fun KelolaInstrukturScreen(
                                                 stringResource(R.string.pesan_kosong_pencarian_keterangan)
                                             } else {
                                                 ""
-                                            }
+                                            },
+                                            teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
+                                            onTombolClick = if (adaKueri) null else onTambah
                                         )
                                     }
                                 }
@@ -265,9 +274,7 @@ fun KelolaInstrukturScreen(
                                             key = { _, instruktur -> instruktur.uname }
                                         ) { index, instruktur ->
                                             BarisDaftarKelola(
-                                                modifier = Modifier
-                                                    .animateItem()
-                                                    .animasiMasukBertahap(index),
+                                                modifier = if (kurangiAnimasi) Modifier else Modifier.animateItem(),
                                                 nama = instruktur.nama,
                                                 barisPendukung = "${instruktur.uname} • ${instruktur.id_tele}",
                                                 onKlikBaris = { onUbah(instruktur.uname) },
@@ -301,6 +308,18 @@ fun KelolaInstrukturScreen(
                         }
                     }
                 }
+                if (speedDialTerbuka && !modePilihAktif) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.scrim)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { speedDialTerbuka = false }
+                            )
+                    )
+                }
             }
         }
     }
@@ -323,9 +342,9 @@ fun KelolaInstrukturScreen(
 
     if (uiState.konfirmasiEksporCsv) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_ekspor_csv_judul),
-            pesan = stringResource(R.string.dialog_ekspor_csv_pesan),
-            teksKonfirmasi = stringResource(R.string.aksi_ekspor_csv),
+            judul = stringResource(R.string.dialog_template_csv_judul),
+            pesan = stringResource(R.string.dialog_template_csv_pesan),
+            teksKonfirmasi = stringResource(R.string.aksi_template_csv),
             onKonfirmasi = {
                 viewModel.siapkanTemplateCsv { namaBerkas, konten ->
                     kontenTemplateTertunda = konten

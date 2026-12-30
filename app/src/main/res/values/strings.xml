@@ -48,20 +48,16 @@
     <string name="format_sapaan">Halo, %1$s</string>
     <string name="beranda_makan_siang_judul">Makan siang hari ini</string>
     <string name="beranda_porsi">porsi</string>
-    <string name="label_jadwal_hari_ini">Jadwal hari ini</string>
     <string name="label_status_terbaru">Status terbaru</string>
     <string name="label_berjadwal">Berjadwal</string>
-    <string name="label_detail_singkat">Detail</string>
-    <string name="label_ketuk_perbesar">Ketuk untuk perbesar</string>
     <string name="aksi_lihat_semua">Lihat semua</string>
     <string name="aksi_scan_qr_sekarang">Scan QR Sekarang</string>
     <string name="pengaturan_kurangi_animasi">Kurangi Animasi</string>
-    <string name="pengaturan_kurangi_animasi_keterangan">Ganti gerakan menjadi fade halus</string>
     <string name="aksi_tambah_manual">Tambah Manual</string>
     <string name="cd_menu_tambah">Menu tambah</string>
+    <string name="cd_tutup_menu_tambah">Tutup menu tambah</string>
     <string name="langkah_berkas">Berkas</string>
     <string name="langkah_impor">Impor</string>
-    <string name="pesan_pengingat_terkunci_swipe">Data ini tidak dapat dihapus karena masih memiliki transaksi aktif</string>
 
     <!-- Informasi dan Ganti Password -->
     <string name="informasi_ganti_password">Ganti Password</string>
@@ -103,14 +99,14 @@
     <!-- Impor CSV -->
     <string name="impor_penjelasan_format">Kolom wajib: username, password, nama, telegram, role (Asisten/Instruktur).</string>
     <string name="impor_catatan_batal">Jika ada baris gagal, seluruh impor dibatalkan.</string>
-    <string name="aksi_ekspor_csv">Ekspor CSV</string>
+    <string name="aksi_template_csv">Template CSV</string>
     <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
     <string name="format_impor_berkas_terpilih">%1$s (%2$d baris data)</string>
     <string name="aksi_impor">Impor</string>
     <string name="impor_hasil_judul">Impor berhasil</string>
     <string name="format_impor_hasil_rincian">%1$d akun ditambahkan (%2$d Asisten, %3$d Instruktur).</string>
     <string name="impor_gagal_judul">Impor dibatalkan</string>
-    <string name="pesan_template_csv_tersimpan">Template CSV berhasil disimpan</string>
+    <string name="pesan_template_csv_tersimpan">Template CSV disimpan</string>
     <string name="pesan_template_csv_gagal_simpan">Gagal menyimpan template CSV</string>
     <string name="pesan_berkas_csv_gagal_baca">Gagal membaca berkas CSV</string>
     <string name="pesan_berkas_csv_kosong">Berkas CSV kosong</string>
@@ -166,7 +162,6 @@
     <string name="label_jumlah_makan_siang">Makan siang hari ini</string>
     <string name="format_jumlah_porsi">%1$d porsi</string>
     <string name="format_waktu_wib">%1$s WIB</string>
-    <string name="format_ringkasan_ambil">Sudah ambil: %1$d • Belum: %2$d</string>
     <string name="format_periode">%1$s %2$s</string>
 
     <!-- Status -->
@@ -196,10 +191,9 @@
 
     <!-- Deskripsi konten ikon -->
     <string name="cd_kembali">Kembali</string>
-    <string name="cd_logout">Logout</string>
+    <string name="cd_logout">Keluar</string>
     <string name="cd_tampilkan_password">Tampilkan password</string>
     <string name="cd_sembunyikan_password">Sembunyikan password</string>
-    <string name="cd_impor_csv">Impor CSV</string>
     <string name="cd_aksi_lainnya">Aksi lainnya</string>
     <string name="cd_gambar_qr_harian">QR Code makan siang harian</string>
     <string name="cd_perbesar_qr">Perbesar QR</string>
@@ -234,7 +228,7 @@
     <string name="validasi_id_tele_wajib">ID Telegram wajib diisi</string>
     <string name="validasi_id_tele_min">ID Telegram minimal 5 karakter</string>
     <string name="validasi_id_tele_maks">ID Telegram maksimal 20 karakter</string>
-    <string name="validasi_id_tele_format">ID Telegram harus berupa 5-20 digit angka atau username Telegram valid</string>
+    <string name="validasi_id_tele_format">ID Telegram harus berupa 5–20 digit angka atau username Telegram valid</string>
     <string name="validasi_kode_mk_wajib">Mata kuliah wajib dipilih</string>
     <string name="validasi_anggota_wajib">Asisten atau Instruktur wajib dipilih</string>
     <string name="validasi_kode_mk_isi">Kode mata kuliah wajib diisi</string>
@@ -281,8 +275,8 @@
     <string name="dialog_reset_password_pesan">%1$s (%2$s)</string>
     <string name="dialog_ganti_password_judul">Ganti Password</string>
     <string name="dialog_ganti_password_pesan">Simpan password baru?</string>
-    <string name="dialog_ekspor_csv_judul">Ekspor CSV</string>
-    <string name="dialog_ekspor_csv_pesan">Simpan template CSV ke perangkat?</string>
+    <string name="dialog_template_csv_judul">Template CSV</string>
+    <string name="dialog_template_csv_pesan">Simpan template CSV ke perangkat?</string>
     <string name="dialog_logout_judul">Keluar</string>
     <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
     <string name="dialog_scan_berhasil_judul">Pengambilan Berhasil</string>
@@ -312,7 +306,7 @@
     <string name="pesan_qr_tidak_tersedia_judul">Tidak ada QR hari ini</string>
     <string name="pesan_qr_tidak_tersedia_keterangan">QR harian aktif Senin–Sabtu, 07.00–19.00 WIB.</string>
     <string name="pesan_qr_gagal_render">Gagal membuat gambar QR</string>
-    <string name="scan_memproses">Memverifikasi QR...</string>
+    <string name="scan_memproses">Memverifikasi QR…</string>
     <string name="pesan_izin_kamera_judul">Izin kamera diperlukan</string>
     <string name="pesan_izin_kamera_keterangan">Izinkan akses kamera untuk memindai QR harian.</string>
     <string name="pesan_izin_kamera_ditolak_permanen">Aktifkan izin kamera di Pengaturan aplikasi.</string>
