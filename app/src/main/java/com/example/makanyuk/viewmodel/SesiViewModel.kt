@@ -7,6 +7,7 @@ import com.example.makanyuk.modeldata.SesiModel
 import com.example.makanyuk.notifikasi.PengelolaNotifikasi
 import com.example.makanyuk.repositori.AuthRepository
 import com.example.makanyuk.repositori.BroadcastRepository
+import com.example.makanyuk.repositori.HasilApi
 import com.example.makanyuk.repositori.SesiRepository
 import com.example.makanyuk.repositori.ambilWaktuKedaluwarsaJwtMs
 import com.example.makanyuk.repositori.apakahJwtKedaluwarsa
@@ -101,14 +102,30 @@ class SesiViewModel(
     fun logout() {
         viewModelScope.launch {
             val sesi = sesiRepository.ambilSesi()
-            if (sesi != null && (sesi.peran == "Asisten" || sesi.peran == "Instruktur")) {
+            if (
+                sesi != null &&
+                (sesi.peran == "Asisten" || sesi.peran == "Instruktur") &&
+                !apakahJwtKedaluwarsa(sesi.access_token)
+            ) {
                 val tokenFcm = PengelolaNotifikasi.ambilTokenFcm(konteks)
                 if (!tokenFcm.isNullOrBlank()) {
                     broadcastRepository.hapusPerangkat(tokenFcm)
                 }
             }
-            val accessToken = sesiRepository.ambilAccessToken()
-            val refreshToken = sesiRepository.ambilRefreshToken()
+            var accessToken = sesiRepository.ambilAccessToken()
+            var refreshToken = sesiRepository.ambilRefreshToken()
+            if (
+                !accessToken.isNullOrBlank() &&
+                apakahJwtKedaluwarsa(accessToken) &&
+                !refreshToken.isNullOrBlank() &&
+                !apakahJwtKedaluwarsa(refreshToken)
+            ) {
+                val hasilRefresh = authRepository.refreshToken(refreshToken)
+                if (hasilRefresh is HasilApi.Sukses) {
+                    accessToken = hasilRefresh.data.access_token
+                    refreshToken = hasilRefresh.data.refresh_token ?: refreshToken
+                }
+            }
             if (!accessToken.isNullOrBlank()) {
                 authRepository.logout(accessToken, refreshToken)
             }

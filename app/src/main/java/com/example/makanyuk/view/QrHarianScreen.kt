@@ -434,7 +434,7 @@ fun QrHarianScreen(
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest
+                color = WarnaMakanYuk.qrPureWhite
             ) {
                 Box(
                     modifier = Modifier

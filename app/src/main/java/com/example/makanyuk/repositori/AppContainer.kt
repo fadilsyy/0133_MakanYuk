@@ -1,6 +1,7 @@
 package com.example.makanyuk.repositori
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import com.example.makanyuk.apiservice.ApiService
 import com.example.makanyuk.apiservice.KonfigurasiApi
 import com.example.makanyuk.apiservice.PembaruToken
@@ -11,6 +12,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.util.concurrent.TimeUnit
 
 interface AppContainer {
     val konteks: Context
@@ -30,7 +32,11 @@ class DefaultAppContainer(override val konteks: Context) : AppContainer {
     private val json = Json { ignoreUnknownKeys = true }
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BASIC
+        level = if ((konteks.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            HttpLoggingInterceptor.Level.BASIC
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
     }
 
     override val sesiRepository: SesiRepository by lazy {
@@ -39,6 +45,9 @@ class DefaultAppContainer(override val konteks: Context) : AppContainer {
 
     private val refreshClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .addInterceptor(loggingInterceptor)
             .build()
     }
@@ -49,6 +58,9 @@ class DefaultAppContainer(override val konteks: Context) : AppContainer {
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .addInterceptor(PenyisipToken(sesiRepository))
             .authenticator(PembaruToken(sesiRepository, refreshApiService))
             .addInterceptor(loggingInterceptor)

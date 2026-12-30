@@ -145,6 +145,8 @@ fun ScanQrScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 izinKamera = cekIzinKamera(context)
+            } else if (event == Lifecycle.Event.ON_PAUSE) {
+                viewModel.ubahStatusSenter(false)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -566,10 +568,12 @@ fun ScanQrScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 TombolUtama(
-                    teks = stringResource(R.string.aksi_ke_beranda),
+                    teks = stringResource(
+                        if (hasil.berhasil) R.string.aksi_ke_beranda else R.string.aksi_scan_ulang
+                    ),
                     onClick = {
                         viewModel.resetScan()
-                        onKeBeranda()
+                        if (hasil.berhasil) onKeBeranda()
                     },
                     modifier = Modifier.fillMaxWidth()
                 )

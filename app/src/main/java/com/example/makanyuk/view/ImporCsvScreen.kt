@@ -3,6 +3,7 @@ package com.example.makanyuk.view
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -103,13 +104,15 @@ fun ImporCsvScreen(
         }
     }
 
+    BackHandler(enabled = uiState.sedangImpor) {}
+
     LatarKaca(modifier = modifier) {
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
                 AppBarKelola(
                     judul = stringResource(R.string.judul_impor_csv),
-                    onKembali = onKembali,
+                    onKembali = { if (!uiState.sedangImpor) onKembali() },
                     isScrolled = scrollState.canScrollBackward
                 )
             },

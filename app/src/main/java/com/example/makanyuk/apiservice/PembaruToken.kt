@@ -56,13 +56,10 @@ class PembaruToken(
                 val tokenBaru = dataBaru?.access_token
                 if (!tokenBaru.isNullOrBlank()) {
                     val refreshTokenBaru = dataBaru.refresh_token
-                    runBlocking {
-                        if (!refreshTokenBaru.isNullOrBlank()) {
-                            sesiRepository.perbaruiToken(tokenBaru, refreshTokenBaru)
-                        } else {
-                            sesiRepository.perbaruiAccessToken(tokenBaru)
-                        }
+                    val tersimpan = runBlocking {
+                        sesiRepository.perbaruiTokenJikaSama(refreshToken, tokenBaru, refreshTokenBaru)
                     }
+                    if (!tersimpan) return null
                     return response.request.newBuilder()
                         .header("Authorization", "Bearer $tokenBaru")
                         .build()

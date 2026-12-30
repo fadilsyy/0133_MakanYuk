@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -137,8 +138,9 @@ fun KelolaAsistenScreen(
     }
 
     LatarKaca(modifier = modifier) {
-        Scaffold(
-            containerColor = WarnaMakanYuk.transparent,
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                containerColor = WarnaMakanYuk.transparent,
             topBar = {
                 if (modePilihAktif) {
                     AppBarModePilih(
@@ -167,17 +169,6 @@ fun KelolaAsistenScreen(
             },
             snackbarHost = {
                 PesanHost(hostState = snackbarHostState)
-            },
-            floatingActionButton = {
-                if (!modePilihAktif) {
-                    TombolSpeedDial(
-                        onTambahManual = onTambah,
-                        onImporCsv = onImporCsv,
-                        onEksporCsv = viewModel::mintaEksporCsv,
-                        terbuka = speedDialTerbuka,
-                        onUbahTerbuka = { speedDialTerbuka = it }
-                    )
-                }
             }
         ) { innerPadding ->
             Box(
@@ -306,18 +297,32 @@ fun KelolaAsistenScreen(
                         }
                     }
                 }
-                if (speedDialTerbuka && !modePilihAktif) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.scrim)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = { speedDialTerbuka = false }
-                            )
-                    )
-                }
+            }
+        }
+            if (speedDialTerbuka && !modePilihAktif) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.scrim)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = { speedDialTerbuka = false }
+                        )
+                )
+            }
+            if (!modePilihAktif) {
+                TombolSpeedDial(
+                    onTambahManual = onTambah,
+                    onImporCsv = onImporCsv,
+                    onEksporCsv = viewModel::mintaEksporCsv,
+                    terbuka = speedDialTerbuka,
+                    onUbahTerbuka = { speedDialTerbuka = it },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(paddingMedium)
+                )
             }
         }
     }

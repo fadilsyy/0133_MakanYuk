@@ -75,7 +75,7 @@ class BroadcastViewModel(
         }
     }
 
-    fun kirimBroadcast() {
+    fun kirimBroadcast(onSelesai: () -> Unit = {}) {
         if (_uiState.value.sedangMengirim) return
         viewModelScope.launch {
             _uiState.update { it.copy(sedangMengirim = true) }
@@ -104,6 +104,7 @@ class BroadcastViewModel(
                     _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
                 }
             }
+            onSelesai()
         }
     }
 }

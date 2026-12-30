@@ -39,7 +39,7 @@ internal fun apakahJwtKedaluwarsa(
     token: String,
     sekarangMs: Long = System.currentTimeMillis()
 ): Boolean {
-    val expMs = ambilWaktuKedaluwarsaJwtMs(token) ?: return false
+    val expMs = ambilWaktuKedaluwarsaJwtMs(token) ?: return true
     return sekarangMs >= expMs
 }
 
@@ -133,6 +133,24 @@ class SesiRepository(private val konteks: Context) {
             pref[Kunci.ACCESS_TOKEN] = accessToken
             pref[Kunci.REFRESH_TOKEN] = refreshToken
         }
+    }
+
+    suspend fun perbaruiTokenJikaSama(
+        refreshLama: String,
+        accessBaru: String,
+        refreshBaru: String?
+    ): Boolean {
+        var tersimpan = false
+        konteks.dataStoreSesi.edit { pref ->
+            if (pref[Kunci.REFRESH_TOKEN] == refreshLama && !pref[Kunci.UNAME].isNullOrBlank()) {
+                pref[Kunci.ACCESS_TOKEN] = accessBaru
+                if (!refreshBaru.isNullOrBlank()) {
+                    pref[Kunci.REFRESH_TOKEN] = refreshBaru
+                }
+                tersimpan = true
+            }
+        }
+        return tersimpan
     }
 
     suspend fun pastikanSesiMasihBerlaku(): Boolean {

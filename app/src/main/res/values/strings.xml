@@ -77,6 +77,7 @@
     <string name="aksi_izinkan_kamera">Izinkan Kamera</string>
     <string name="aksi_buka_pengaturan">Buka Pengaturan</string>
     <string name="aksi_ke_beranda">Ke Beranda</string>
+    <string name="aksi_scan_ulang">Scan Ulang</string>
 
     <!-- Pencarian dan filter -->
     <string name="pencarian_admin">Cari Admin</string>

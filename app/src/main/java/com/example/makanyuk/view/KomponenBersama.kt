@@ -140,7 +140,6 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -184,16 +183,9 @@ import kotlinx.coroutines.delay
 fun AturIkonStatusBar(ikonTerang: Boolean) {
     val view = LocalView.current
     if (view.isInEditMode) return
-    DisposableEffect(view, ikonTerang) {
-        val window = view.context.cariActivityBar()?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        val sebelum = controller?.isAppearanceLightStatusBars
-        controller?.isAppearanceLightStatusBars = !ikonTerang
-        onDispose {
-            if (sebelum != null) {
-                controller.isAppearanceLightStatusBars = sebelum
-            }
-        }
+    LaunchedEffect(view, ikonTerang) {
+        val window = view.context.cariActivityBar()?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !ikonTerang
     }
 }
 
@@ -994,22 +986,16 @@ fun BarisDaftarKelola(
             kontenBaris()
         }
     } else {
-        val swipeState = rememberSwipeToDismissBoxState()
-        LaunchedEffect(swipeState.currentValue) {
-            when (swipeState.currentValue) {
-                SwipeToDismissBoxValue.StartToEnd -> {
-                    onUbah()
-                    swipeState.reset()
+        val swipeState = rememberSwipeToDismissBoxState(
+            confirmValueChange = { value ->
+                when (value) {
+                    SwipeToDismissBoxValue.StartToEnd -> onUbah()
+                    SwipeToDismissBoxValue.EndToStart -> if (bolehHapus) onHapus()
+                    SwipeToDismissBoxValue.Settled -> Unit
                 }
-                SwipeToDismissBoxValue.EndToStart -> {
-                    if (bolehHapus) {
-                        onHapus()
-                    }
-                    swipeState.reset()
-                }
-                SwipeToDismissBoxValue.Settled -> Unit
+                false
             }
-        }
+        )
 
         SwipeToDismissBox(
             state = swipeState,

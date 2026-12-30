@@ -58,6 +58,7 @@ import com.example.makanyuk.uicontroller.route.DestinasiPengambilanHariIni
 import com.example.makanyuk.uicontroller.route.DestinasiQrHarian
 import com.example.makanyuk.uicontroller.route.DestinasiScanQr
 import com.example.makanyuk.ui.theme.LocalReducedMotion
+import com.example.makanyuk.view.AturIkonStatusBar
 import com.example.makanyuk.view.BerandaAdminScreen
 import com.example.makanyuk.view.DURASI_KELUAR_MS
 import com.example.makanyuk.view.DURASI_MASUK_MS
@@ -140,6 +141,18 @@ fun PetaNavigasi(
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val routeSekarang = backStackEntry?.destination?.route
+    val routeHero = remember {
+        setOf(
+            DestinasiLogin.route,
+            DestinasiBerandaSuperAdmin.route,
+            DestinasiBerandaAdmin.route,
+            DestinasiBerandaAsisten.route,
+            DestinasiBerandaInstruktur.route
+        )
+    }
+    if (routeSekarang != null && routeSekarang !in routeHero) {
+        AturIkonStatusBar(ikonTerang = false)
+    }
 
     LaunchedEffect(statusSesi, routeSekarang) {
         if (
@@ -174,13 +187,14 @@ fun PetaNavigasi(
     }
 
     val pilihTabPengguna: (Int) -> Unit = { tab ->
+        val beranda = sesiAktif?.let { routeBerandaDariPeran(it.peran) } ?: return@pilihTabPengguna
         val tujuan = when (tab) {
-            0 -> routeBerandaAktif
+            0 -> beranda
             1 -> DestinasiScanQr.route
             else -> DestinasiInformasi.route
         }
         navController.navigate(tujuan) {
-            popUpTo(routeBerandaAktif) { saveState = true }
+            popUpTo(beranda) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -315,6 +329,10 @@ fun PetaNavigasi(
         }
 
         composable(DestinasiKelolaAdmin.route) { entry ->
+            if (sesiAktif?.peran != "Super Admin") {
+                LaunchedEffect(Unit) { kembali() }
+                return@composable
+            }
             val pesanSukses by entry.savedStateHandle
                 .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
                 .collectAsState()
@@ -338,6 +356,10 @@ fun PetaNavigasi(
                 navArgument(DestinasiDetailAdmin.ARG_UNAME) { type = NavType.StringType }
             )
         ) { entry ->
+            if (sesiAktif?.peran != "Super Admin") {
+                LaunchedEffect(Unit) { kembali() }
+                return@composable
+            }
             val pesanSukses by entry.savedStateHandle
                 .getStateFlow<String?>(KUNCI_PESAN_SUKSES, null)
                 .collectAsState()
@@ -530,6 +552,10 @@ fun PetaNavigasi(
         }
 
         composable(DestinasiFormTambahAdmin.route) {
+            if (sesiAktif?.peran != "Super Admin") {
+                LaunchedEffect(Unit) { kembali() }
+                return@composable
+            }
             FormAdminScreen(
                 judul = stringResource(DestinasiFormTambahAdmin.titleRes),
                 isUbah = false,
@@ -544,6 +570,10 @@ fun PetaNavigasi(
                 navArgument(DestinasiFormUbahAdmin.ARG_UNAME) { type = NavType.StringType }
             )
         ) {
+            if (sesiAktif?.peran != "Super Admin") {
+                LaunchedEffect(Unit) { kembali() }
+                return@composable
+            }
             FormAdminScreen(
                 judul = stringResource(DestinasiFormUbahAdmin.titleRes),
                 isUbah = true,

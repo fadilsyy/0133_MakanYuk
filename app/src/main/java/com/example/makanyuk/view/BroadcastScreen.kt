@@ -91,7 +91,15 @@ fun BroadcastScreen(
                     contentAlignment = Alignment.TopCenter
                 ) {
                     if (uiState.sedangMemuat && uiState.status == null) {
-                        IndikatorMuat()
+                        SkeletonForm(
+                            modifier = Modifier
+                                .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                                .fillMaxWidth()
+                                .padding(
+                                    horizontal = dimensionResource(R.dimen.padding_screen),
+                                    vertical = paddingMedium
+                                )
+                        )
                     } else if (uiState.pesanGagalMuat != null && uiState.status == null) {
                         StatusKosong(
                             ikon = Icons.Outlined.ErrorOutline,
@@ -240,10 +248,10 @@ fun BroadcastScreen(
             ),
             teksKonfirmasi = stringResource(R.string.aksi_kirim),
             onKonfirmasi = {
-                tampilDialogKirim = false
-                viewModel.kirimBroadcast()
+                viewModel.kirimBroadcast { tampilDialogKirim = false }
             },
-            onBatal = { tampilDialogKirim = false }
+            onBatal = { if (!uiState.sedangMengirim) tampilDialogKirim = false },
+            sedangMemuat = uiState.sedangMengirim
         )
     }
 }
