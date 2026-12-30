@@ -26,7 +26,7 @@ Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jat
 
 | Komponen | Repositori |
 | :--- | :--- |
-| **Aplikasi Mobile** | `0133_MakanYuk` (repo ini, branch `ver2`) |
+| **Aplikasi Mobile** | `0133_MakanYuk` (repo ini, branch `master`) |
 | **REST API** | `0133_API_MakanYuk` (https://github.com/fadilsyy/0133_API_MakanYuk.git) |
 
 ## 4. Teknologi
