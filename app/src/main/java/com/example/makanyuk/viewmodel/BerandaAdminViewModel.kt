@@ -20,6 +20,7 @@ data class BerandaAdminUiState(
     val nama: String = "",
     val ringkasan: RingkasanModel? = null,
     val sedangMemuat: Boolean = true,
+    val sedangSegarkan: Boolean = false,
     val pesanGagalMuat: String? = null,
     val tampilDialogGantiPassword: Boolean = false,
     val passwordLama: String = "",
@@ -55,16 +56,23 @@ class BerandaAdminViewModel(
         _pesan.value = null
     }
 
-    fun muatRingkasan() {
+    fun muatRingkasan(tarikSegar: Boolean = false) {
         jobMuat?.cancel()
         jobMuat = viewModelScope.launch {
-            _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
+            _uiState.update {
+                it.copy(
+                    sedangMemuat = it.ringkasan == null,
+                    sedangSegarkan = tarikSegar,
+                    pesanGagalMuat = null
+                )
+            }
             when (val hasil = jadwalRepository.ambilRingkasan()) {
                 is HasilApi.Sukses -> {
                     _uiState.update {
                         it.copy(
                             ringkasan = hasil.data,
                             sedangMemuat = false,
+                            sedangSegarkan = false,
                             pesanGagalMuat = null
                         )
                     }
@@ -77,7 +85,11 @@ class BerandaAdminViewModel(
                         hasil.pesan.ifBlank { konteks.getString(R.string.pesan_kesalahan_umum) }
                     }
                     _uiState.update {
-                        it.copy(sedangMemuat = false, pesanGagalMuat = pesanError)
+                        it.copy(
+                            sedangMemuat = false,
+                            sedangSegarkan = false,
+                            pesanGagalMuat = pesanError
+                        )
                     }
                 }
 
@@ -85,6 +97,7 @@ class BerandaAdminViewModel(
                     _uiState.update {
                         it.copy(
                             sedangMemuat = false,
+                            sedangSegarkan = false,
                             pesanGagalMuat = konteks.getString(R.string.pesan_tidak_terhubung)
                         )
                     }

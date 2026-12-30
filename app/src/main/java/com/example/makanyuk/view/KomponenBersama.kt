@@ -3422,3 +3422,114 @@ fun DialogKonfirmasi(
         }
     )
 }
+
+@Composable
+fun KonfirmasiKeluarAplikasi(aktif: Boolean) {
+    val view = LocalView.current
+    var tampil by rememberSaveable { mutableStateOf(false) }
+
+    BackHandler(enabled = aktif) {
+        tampil = true
+    }
+
+    if (tampil) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_keluar_aplikasi_judul),
+            pesan = stringResource(R.string.dialog_keluar_aplikasi_pesan),
+            teksKonfirmasi = stringResource(R.string.aksi_keluar),
+            destruktif = true,
+            onKonfirmasi = {
+                tampil = false
+                view.context.cariActivityBar()?.finish()
+            },
+            onBatal = { tampil = false }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SheetGantiPassword(
+    passwordLama: String,
+    onUbahPasswordLama: (String) -> Unit,
+    passwordBaru: String,
+    onUbahPasswordBaru: (String) -> Unit,
+    kesalahanField: Map<String, String>,
+    errorUmum: String?,
+    sedangMenyimpan: Boolean,
+    onSimpan: () -> Unit,
+    onTutup: () -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val paddingMedium = dimensionResource(R.dimen.padding_medium)
+    val paddingSmall = dimensionResource(R.dimen.padding_small)
+
+    ModalBottomSheet(
+        onDismissRequest = onTutup,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = RoundedCornerShape(
+            topStart = dimensionResource(R.dimen.radius_extra_large),
+            topEnd = dimensionResource(R.dimen.radius_extra_large)
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(
+                    start = paddingMedium,
+                    end = paddingMedium,
+                    bottom = dimensionResource(R.dimen.padding_large)
+                ),
+            verticalArrangement = Arrangement.spacedBy(paddingMedium)
+        ) {
+            Text(
+                text = stringResource(R.string.dialog_ganti_password_judul),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            KolomPassword(
+                nilai = passwordLama,
+                onNilaiBerubah = onUbahPasswordLama,
+                label = stringResource(R.string.label_password_lama),
+                enabled = !sedangMenyimpan,
+                pesanError = kesalahanField["password_lama"]
+            )
+            KolomPassword(
+                nilai = passwordBaru,
+                onNilaiBerubah = onUbahPasswordBaru,
+                label = stringResource(R.string.label_password_baru),
+                enabled = !sedangMenyimpan,
+                pesanError = kesalahanField["password_baru"]
+            )
+            if (!errorUmum.isNullOrBlank()) {
+                Text(
+                    text = errorUmum,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WarnaMakanYuk.errorText
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(paddingSmall)
+            ) {
+                TombolSekunder(
+                    teks = stringResource(R.string.aksi_batal),
+                    onClick = onTutup,
+                    enabled = !sedangMenyimpan,
+                    modifier = Modifier.weight(1f),
+                    compact = true
+                )
+                TombolUtama(
+                    teks = stringResource(R.string.aksi_simpan),
+                    onClick = onSimpan,
+                    sedangMemuat = sedangMenyimpan,
+                    modifier = Modifier.weight(1f),
+                    compact = true
+                )
+            }
+        }
+    }
+}

@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -50,12 +48,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -257,6 +253,9 @@ fun BerandaAdminScreen(
         AturIkonStatusBar(
             ikonTerang = tabAktif == 0 && statusTampilan == StatusTampilanBerandaAdmin.SIAP
         )
+        KonfirmasiKeluarAplikasi(
+            aktif = tabAktif == 0 && !uiState.tampilDialogGantiPassword && !tampilDialogLogout
+        )
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -284,8 +283,8 @@ fun BerandaAdminScreen(
                 ) { tab ->
                     when (tab) {
                         0 -> WadahTarikSegar(
-                            isRefreshing = uiState.sedangMemuat && uiState.ringkasan != null,
-                            onRefresh = viewModel::muatRingkasan,
+                            isRefreshing = uiState.sedangSegarkan,
+                            onRefresh = { viewModel.muatRingkasan(tarikSegar = true) },
                             modifier = Modifier.fillMaxSize()
                         ) {
                             AnimatedContent(
@@ -384,77 +383,17 @@ fun BerandaAdminScreen(
     }
 
     if (uiState.tampilDialogGantiPassword) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(
-            onDismissRequest = viewModel::tutupDialogGantiPassword,
-            sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(
-                topStart = dimensionResource(R.dimen.radius_extra_large),
-                topEnd = dimensionResource(R.dimen.radius_extra_large)
-            )
-        ) {
-            val paddingMedium = dimensionResource(R.dimen.padding_medium)
-            val paddingSmall = dimensionResource(R.dimen.padding_small)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .padding(
-                        start = paddingMedium,
-                        end = paddingMedium,
-                        bottom = dimensionResource(R.dimen.padding_large)
-                    ),
-                verticalArrangement = Arrangement.spacedBy(paddingMedium)
-            ) {
-                Text(
-                    text = stringResource(R.string.dialog_ganti_password_judul),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                KolomPassword(
-                    nilai = uiState.passwordLama,
-                    onNilaiBerubah = viewModel::ubahPasswordLama,
-                    label = stringResource(R.string.label_password_lama),
-                    enabled = !uiState.sedangGantiPassword,
-                    pesanError = uiState.kesalahanPassword["password_lama"]
-                )
-                KolomPassword(
-                    nilai = uiState.passwordBaru,
-                    onNilaiBerubah = viewModel::ubahPasswordBaru,
-                    label = stringResource(R.string.label_password_baru),
-                    enabled = !uiState.sedangGantiPassword,
-                    pesanError = uiState.kesalahanPassword["password_baru"]
-                )
-                if (!uiState.errorDialogPassword.isNullOrBlank()) {
-                    Text(
-                        text = uiState.errorDialogPassword.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = WarnaMakanYuk.errorText
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(paddingSmall)
-                ) {
-                    TombolSekunder(
-                        teks = stringResource(R.string.aksi_batal),
-                        onClick = viewModel::tutupDialogGantiPassword,
-                        enabled = !uiState.sedangGantiPassword,
-                        modifier = Modifier.weight(1f),
-                        compact = true
-                    )
-                    TombolUtama(
-                        teks = stringResource(R.string.aksi_simpan),
-                        onClick = viewModel::simpanGantiPassword,
-                        sedangMemuat = uiState.sedangGantiPassword,
-                        modifier = Modifier.weight(1f),
-                        compact = true
-                    )
-                }
-            }
-        }
+        SheetGantiPassword(
+            passwordLama = uiState.passwordLama,
+            onUbahPasswordLama = viewModel::ubahPasswordLama,
+            passwordBaru = uiState.passwordBaru,
+            onUbahPasswordBaru = viewModel::ubahPasswordBaru,
+            kesalahanField = uiState.kesalahanPassword,
+            errorUmum = uiState.errorDialogPassword,
+            sedangMenyimpan = uiState.sedangGantiPassword,
+            onSimpan = viewModel::simpanGantiPassword,
+            onTutup = viewModel::tutupDialogGantiPassword
+        )
     }
 }
 

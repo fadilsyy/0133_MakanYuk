@@ -22,7 +22,8 @@ data class InformasiUiState(
     val passwordLama: String = "",
     val passwordBaru: String = "",
     val kesalahanField: Map<String, String> = emptyMap(),
-    val tampilDialogKonfirmasi: Boolean = false,
+    val tampilSheetGantiPassword: Boolean = false,
+    val errorSheetPassword: String? = null,
     val sedangMenyimpan: Boolean = false
 )
 
@@ -46,7 +47,12 @@ class InformasiViewModel(
     fun muatData() {
         jobMuat?.cancel()
         jobMuat = viewModelScope.launch {
-            _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
+            _uiState.update {
+                it.copy(
+                    sedangMemuat = it.saya == null,
+                    pesanGagalMuat = null
+                )
+            }
             when (val hasil = sayaRepository.ambilSaya()) {
                 is HasilApi.Sukses -> {
                     _uiState.update {
@@ -83,17 +89,52 @@ class InformasiViewModel(
 
     fun ubahPasswordLama(nilai: String) {
         _uiState.update {
-            it.copy(passwordLama = nilai, kesalahanField = it.kesalahanField - "password_lama")
+            it.copy(
+                passwordLama = nilai,
+                kesalahanField = it.kesalahanField - "password_lama",
+                errorSheetPassword = null
+            )
         }
     }
 
     fun ubahPasswordBaru(nilai: String) {
         _uiState.update {
-            it.copy(passwordBaru = nilai, kesalahanField = it.kesalahanField - "password_baru")
+            it.copy(
+                passwordBaru = nilai,
+                kesalahanField = it.kesalahanField - "password_baru",
+                errorSheetPassword = null
+            )
         }
     }
 
-    fun mintaGantiPassword() {
+    fun bukaSheetGantiPassword() {
+        _uiState.update {
+            it.copy(
+                tampilSheetGantiPassword = true,
+                passwordLama = "",
+                passwordBaru = "",
+                kesalahanField = emptyMap(),
+                errorSheetPassword = null,
+                sedangMenyimpan = false
+            )
+        }
+    }
+
+    fun tutupSheetGantiPassword() {
+        if (!_uiState.value.sedangMenyimpan) {
+            _uiState.update {
+                it.copy(
+                    tampilSheetGantiPassword = false,
+                    passwordLama = "",
+                    passwordBaru = "",
+                    kesalahanField = emptyMap(),
+                    errorSheetPassword = null
+                )
+            }
+        }
+    }
+
+    fun simpanGantiPassword() {
         val state = _uiState.value
         if (state.sedangMenyimpan) return
 
@@ -102,29 +143,18 @@ class InformasiViewModel(
             Validasi.passwordBaru(state.passwordBaru, konteks)?.let { put("password_baru", it) }
         }
         if (errorLokal.isNotEmpty()) {
-            _uiState.update { it.copy(kesalahanField = errorLokal) }
+            _uiState.update {
+                it.copy(kesalahanField = errorLokal, errorSheetPassword = null)
+            }
             return
         }
-
-        _uiState.update { it.copy(kesalahanField = emptyMap(), tampilDialogKonfirmasi = true) }
-    }
-
-    fun batalGantiPassword() {
-        if (!_uiState.value.sedangMenyimpan) {
-            _uiState.update { it.copy(tampilDialogKonfirmasi = false) }
-        }
-    }
-
-    fun konfirmasiGantiPassword() {
-        val state = _uiState.value
-        if (state.sedangMenyimpan) return
 
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
                     sedangMenyimpan = true,
-                    tampilDialogKonfirmasi = false,
-                    kesalahanField = emptyMap()
+                    kesalahanField = emptyMap(),
+                    errorSheetPassword = null
                 )
             }
             when (
@@ -140,8 +170,11 @@ class InformasiViewModel(
                     )
                     _uiState.update {
                         it.copy(
+                            tampilSheetGantiPassword = false,
                             passwordLama = "",
                             passwordBaru = "",
+                            kesalahanField = emptyMap(),
+                            errorSheetPassword = null,
                             sedangMenyimpan = false
                         )
                     }
@@ -151,32 +184,56 @@ class InformasiViewModel(
                 is HasilApi.Gagal -> tanganiGagal(hasil)
 
                 HasilApi.TidakTerhubung -> {
-                    _uiState.update { it.copy(sedangMenyimpan = false) }
-                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                    _uiState.update {
+                        it.copy(
+                            sedangMenyimpan = false,
+                            errorSheetPassword = konteks.getString(R.string.pesan_tidak_terhubung)
+                        )
+                    }
                 }
             }
         }
     }
 
     private fun tanganiGagal(hasil: HasilApi.Gagal) {
+        if (hasil.kode == 401) {
+            _uiState.update {
+                it.copy(
+                    tampilSheetGantiPassword = false,
+                    passwordLama = "",
+                    passwordBaru = "",
+                    sedangMenyimpan = false
+                )
+            }
+            return
+        }
         if ((hasil.kode == 400 || hasil.kode == 409) && hasil.kesalahan.isNotEmpty()) {
             val fieldSah = setOf("password_lama", "password_baru")
             val errorKolom = hasil.kesalahan.filterKeys { it in fieldSah }
             val errorLain = hasil.kesalahan.filterKeys { it !in fieldSah }.values
             _uiState.update {
-                it.copy(sedangMenyimpan = false, kesalahanField = errorKolom)
-            }
-            if (errorLain.isNotEmpty()) {
-                _pesan.value = errorLain.joinToString("\n")
-            } else if (errorKolom.isEmpty() && hasil.pesan.isNotBlank()) {
-                _pesan.value = hasil.pesan
+                it.copy(
+                    sedangMenyimpan = false,
+                    kesalahanField = errorKolom,
+                    errorSheetPassword = when {
+                        errorLain.isNotEmpty() -> errorLain.joinToString("\n")
+                        errorKolom.isEmpty() -> hasil.pesan.ifBlank {
+                            konteks.getString(R.string.pesan_kesalahan_umum)
+                        }
+                        else -> null
+                    }
+                )
             }
             return
         }
 
-        _uiState.update { it.copy(sedangMenyimpan = false) }
-        if (hasil.kode != 401) {
-            _pesan.value = hasil.pesan.ifBlank { konteks.getString(R.string.pesan_kesalahan_umum) }
+        _uiState.update {
+            it.copy(
+                sedangMenyimpan = false,
+                errorSheetPassword = hasil.pesan.ifBlank {
+                    konteks.getString(R.string.pesan_kesalahan_umum)
+                }
+            )
         }
     }
 }

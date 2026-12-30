@@ -44,10 +44,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -76,7 +73,6 @@ private enum class StatusTampilanBerandaPengguna {
 fun BerandaPenggunaScreen(
     nama: String,
     isInstruktur: Boolean,
-    onLogout: () -> Unit,
     onPilihTab: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BerandaPenggunaViewModel = viewModel(factory = PenyediaViewModel.Factory)
@@ -84,7 +80,6 @@ fun BerandaPenggunaScreen(
     val uiState by viewModel.uiState.collectAsState()
     val kurangiAnimasi = LocalReducedMotion.current
     val scrollState = rememberScrollState()
-    var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
     val paddingScreen = dimensionResource(R.dimen.padding_screen)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
@@ -130,6 +125,7 @@ fun BerandaPenggunaScreen(
         AturIkonStatusBar(
             ikonTerang = statusTampilan == StatusTampilanBerandaPengguna.SIAP
         )
+        KonfirmasiKeluarAplikasi(aktif = true)
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -141,8 +137,8 @@ fun BerandaPenggunaScreen(
             }
         ) { innerPadding ->
             WadahTarikSegar(
-                isRefreshing = uiState.sedangMemuat && uiState.saya != null,
-                onRefresh = viewModel::muatData,
+                isRefreshing = uiState.sedangSegarkan,
+                onRefresh = { viewModel.muatData(tarikSegar = true) },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(bottom = innerPadding.calculateBottomPadding())
@@ -448,18 +444,5 @@ fun BerandaPenggunaScreen(
                 }
             }
         }
-    }
-
-    if (tampilDialogLogout) {
-        DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_logout_judul),
-            pesan = stringResource(R.string.dialog_logout_pesan),
-            teksKonfirmasi = stringResource(R.string.aksi_keluar),
-            onKonfirmasi = {
-                tampilDialogLogout = false
-                onLogout()
-            },
-            onBatal = { tampilDialogLogout = false }
-        )
     }
 }

@@ -34,14 +34,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -50,7 +48,6 @@ import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -99,7 +96,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScanQrScreen(
-    onLogout: () -> Unit,
     onPilihTab: (Int) -> Unit,
     onKeBeranda: () -> Unit,
     modifier: Modifier = Modifier,
@@ -109,10 +105,8 @@ fun ScanQrScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scrollState = rememberScrollState()
-    val touchMin = dimensionResource(R.dimen.size_touch_min)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
 
-    var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
     var pernahMintaIzin by rememberSaveable { mutableStateOf(false) }
     var izinKamera by remember {
         mutableStateOf(cekIzinKamera(context))
@@ -274,18 +268,7 @@ fun ScanQrScreen(
             topBar = {
                 AppBarKelola(
                     judul = stringResource(R.string.judul_scan_qr),
-                    isScrolled = scrollState.canScrollBackward,
-                    actions = {
-                        IconButton(
-                            onClick = { tampilDialogLogout = true },
-                            modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.Logout,
-                                contentDescription = stringResource(R.string.cd_logout)
-                            )
-                        }
-                    }
+                    isScrolled = scrollState.canScrollBackward
                 )
             },
             bottomBar = {
@@ -579,19 +562,6 @@ fun ScanQrScreen(
                 )
             }
         }
-    }
-
-    if (tampilDialogLogout) {
-        DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_logout_judul),
-            pesan = stringResource(R.string.dialog_logout_pesan),
-            teksKonfirmasi = stringResource(R.string.aksi_keluar),
-            onKonfirmasi = {
-                tampilDialogLogout = false
-                onLogout()
-            },
-            onBatal = { tampilDialogLogout = false }
-        )
     }
 }
 

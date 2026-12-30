@@ -19,6 +19,7 @@ data class BerandaPenggunaUiState(
     val namaSesi: String = "",
     val saya: SayaModel? = null,
     val sedangMemuat: Boolean = true,
+    val sedangSegarkan: Boolean = false,
     val pesanGagalMuat: String? = null
 )
 
@@ -40,16 +41,23 @@ class BerandaPenggunaViewModel(
         }
     }
 
-    fun muatData() {
+    fun muatData(tarikSegar: Boolean = false) {
         jobMuat?.cancel()
         jobMuat = viewModelScope.launch {
-            _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
+            _uiState.update {
+                it.copy(
+                    sedangMemuat = it.saya == null,
+                    sedangSegarkan = tarikSegar,
+                    pesanGagalMuat = null
+                )
+            }
             when (val hasil = sayaRepository.ambilSaya()) {
                 is HasilApi.Sukses -> {
                     _uiState.update {
                         it.copy(
                             saya = hasil.data,
                             sedangMemuat = false,
+                            sedangSegarkan = false,
                             pesanGagalMuat = null
                         )
                     }
@@ -62,7 +70,11 @@ class BerandaPenggunaViewModel(
                         hasil.pesan.ifBlank { konteks.getString(R.string.pesan_kesalahan_umum) }
                     }
                     _uiState.update {
-                        it.copy(sedangMemuat = false, pesanGagalMuat = pesanError)
+                        it.copy(
+                            sedangMemuat = false,
+                            sedangSegarkan = false,
+                            pesanGagalMuat = pesanError
+                        )
                     }
                 }
 
@@ -70,6 +82,7 @@ class BerandaPenggunaViewModel(
                     _uiState.update {
                         it.copy(
                             sedangMemuat = false,
+                            sedangSegarkan = false,
                             pesanGagalMuat = konteks.getString(R.string.pesan_tidak_terhubung)
                         )
                     }

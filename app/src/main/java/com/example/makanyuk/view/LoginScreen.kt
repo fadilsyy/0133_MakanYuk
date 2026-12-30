@@ -93,6 +93,7 @@ fun LoginScreen(
 
     LatarKaca(modifier = modifier) {
         AturIkonStatusBar(ikonTerang = true)
+        KonfirmasiKeluarAplikasi(aktif = true)
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),

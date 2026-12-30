@@ -187,16 +187,18 @@ fun PetaNavigasi(
     }
 
     val pilihTabPengguna: (Int) -> Unit = { tab ->
-        val beranda = sesiAktif?.let { routeBerandaDariPeran(it.peran) } ?: return@pilihTabPengguna
-        val tujuan = when (tab) {
-            0 -> beranda
-            1 -> DestinasiScanQr.route
-            else -> DestinasiInformasi.route
-        }
-        navController.navigate(tujuan) {
-            popUpTo(beranda) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
+        val beranda = sesiAktif?.let { routeBerandaDariPeran(it.peran) }
+        if (beranda != null) {
+            val tujuan = when (tab) {
+                0 -> beranda
+                1 -> DestinasiScanQr.route
+                else -> DestinasiInformasi.route
+            }
+            navController.navigate(tujuan) {
+                popUpTo(beranda) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
         }
     }
 
@@ -294,7 +296,6 @@ fun PetaNavigasi(
             BerandaPenggunaScreen(
                 nama = namaPengguna,
                 isInstruktur = false,
-                onLogout = logout,
                 onPilihTab = pilihTabPengguna
             )
         }
@@ -303,14 +304,12 @@ fun PetaNavigasi(
             BerandaPenggunaScreen(
                 nama = namaPengguna,
                 isInstruktur = true,
-                onLogout = logout,
                 onPilihTab = pilihTabPengguna
             )
         }
 
         composable(DestinasiScanQr.route) {
             ScanQrScreen(
-                onLogout = logout,
                 onPilihTab = pilihTabPengguna,
                 onKeBeranda = { pilihTabPengguna(0) }
             )

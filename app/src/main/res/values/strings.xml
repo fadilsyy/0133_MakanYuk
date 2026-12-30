@@ -280,6 +280,8 @@
     <string name="dialog_template_csv_pesan">Simpan template CSV ke perangkat?</string>
     <string name="dialog_logout_judul">Keluar</string>
     <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
+    <string name="dialog_keluar_aplikasi_judul">Keluar Aplikasi</string>
+    <string name="dialog_keluar_aplikasi_pesan">Keluar dari MakanYuk?</string>
     <string name="dialog_scan_berhasil_judul">Pengambilan Berhasil</string>
     <string name="dialog_scan_gagal_judul">Pemindaian Ditolak</string>
     <string name="aksi_keluar">Keluar</string>
