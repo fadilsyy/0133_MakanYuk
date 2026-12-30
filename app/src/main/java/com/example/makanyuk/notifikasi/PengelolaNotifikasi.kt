@@ -57,7 +57,7 @@ object PengelolaNotifikasi {
         )
 
         val notifikasi = NotificationCompat.Builder(context, ID_KANAL_MAKAN_SIANG)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_logo_makanyuk)
             .setContentTitle(judul)
             .setContentText(isi)
             .setStyle(NotificationCompat.BigTextStyle().bigText(isi))
