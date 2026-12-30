@@ -1,6 +1,7 @@
 package com.example.makanyuk.repositori
 
 import android.content.Context
+import android.util.Base64
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -13,6 +14,32 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONObject
+
+internal fun ambilWaktuKedaluwarsaJwtMs(token: String): Long? {
+    val bagian = token.split(".")
+    if (bagian.size < 2) return null
+    return try {
+        val decoded = Base64.decode(
+            bagian[1],
+            Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
+        )
+        val json = JSONObject(String(decoded, Charsets.UTF_8))
+        if (!json.has("exp")) return null
+        val expDetik = json.optLong("exp", -1L)
+        if (expDetik <= 0L) null else expDetik * 1000L
+    } catch (_: Exception) {
+        null
+    }
+}
+
+internal fun apakahJwtKedaluwarsa(
+    token: String,
+    sekarangMs: Long = System.currentTimeMillis()
+): Boolean {
+    val expMs = ambilWaktuKedaluwarsaJwtMs(token) ?: return false
+    return sekarangMs >= expMs
+}
 
 private val Context.dataStoreSesi: DataStore<Preferences> by preferencesDataStore(name = "sesi")
 
@@ -85,6 +112,15 @@ class SesiRepository(private val konteks: Context) {
             pref[Kunci.ACCESS_TOKEN] = accessToken
             pref[Kunci.REFRESH_TOKEN] = refreshToken
         }
+    }
+
+    suspend fun pastikanSesiMasihBerlaku(): Boolean {
+        val sesiAktif = ambilSesi() ?: return false
+        if (apakahJwtKedaluwarsa(sesiAktif.refresh_token)) {
+            hapusSesi(berakhir = true)
+            return false
+        }
+        return true
     }
 
     suspend fun hapusSesi(berakhir: Boolean = false) {

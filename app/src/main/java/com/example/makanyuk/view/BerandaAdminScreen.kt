@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -352,32 +351,20 @@ fun BerandaAdminScreen(
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(paddingMedium)
+                                                horizontalArrangement = Arrangement.spacedBy(paddingSmall)
                                             ) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(dimensionResource(R.dimen.size_avatar_list))
-                                                        .background(
-                                                            color = MaterialTheme.colorScheme.primary,
-                                                            shape = RoundedCornerShape(
-                                                                dimensionResource(R.dimen.radius_icon_box)
-                                                            )
-                                                        ),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Outlined.LunchDining,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.onPrimary,
-                                                        modifier = Modifier.size(
-                                                            dimensionResource(R.dimen.size_icon_small)
-                                                        )
+                                                Icon(
+                                                    imageVector = Icons.Outlined.LunchDining,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(
+                                                        dimensionResource(R.dimen.size_icon_small)
                                                     )
-                                                }
+                                                )
                                                 Text(
                                                     text = stringResource(R.string.beranda_makan_siang_judul),
                                                     style = MaterialTheme.typography.labelLarge,
-                                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 ChipStatus(
@@ -392,13 +379,15 @@ fun BerandaAdminScreen(
                                             ) {
                                                 Text(
                                                     text = (ringkasan?.jumlah_makan_siang ?: 0).toString(),
-                                                    style = MaterialTheme.typography.displaySmall,
-                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                    style = MaterialTheme.typography.displaySmall.copy(
+                                                        fontFeatureSettings = "tnum"
+                                                    ),
+                                                    color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
                                                     text = stringResource(R.string.beranda_porsi),
                                                     style = MaterialTheme.typography.bodyLarge,
-                                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.padding(
                                                         bottom = dimensionResource(
                                                             R.dimen.padding_extra_small
@@ -421,13 +410,13 @@ fun BerandaAdminScreen(
                                                     style = MaterialTheme.typography.titleSmall.copy(
                                                         fontFeatureSettings = "tnum"
                                                     ),
-                                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    color = MaterialTheme.colorScheme.onSurface,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 Icon(
                                                     imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                                                     contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.size(
                                                         dimensionResource(R.dimen.size_icon_small)
                                                     )

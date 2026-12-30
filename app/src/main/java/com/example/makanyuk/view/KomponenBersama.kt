@@ -503,7 +503,7 @@ fun KartuRingkasan(
     KartuKaca(
         modifier = modifier,
         fluted = false,
-        penonjolan = true,
+        penonjolan = false,
         onClick = onClick,
         content = content
     )

@@ -24,7 +24,8 @@ data class RefreshRequest(
 
 @Serializable
 data class RefreshResponse(
-    val access_token: String
+    val access_token: String,
+    val refresh_token: String? = null
 )
 
 @Serializable

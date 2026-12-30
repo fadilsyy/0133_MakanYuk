@@ -10,8 +10,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
@@ -36,7 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -214,32 +210,12 @@ fun BerandaPenggunaScreen(
                                     berjadwal -> stringResource(R.string.status_belum_mengambil)
                                     else -> stringResource(R.string.status_tidak_ada_jadwal)
                                 }
-                                val bannerContainer = when {
-                                    sudahMengambil -> WarnaMakanYuk.statusSuccessContainer
-                                    berjadwal -> WarnaMakanYuk.statusPendingContainer
-                                    else -> WarnaMakanYuk.statusNeutralContainer
-                                }
-                                val bannerBorder = when {
-                                    sudahMengambil -> MaterialTheme.colorScheme.secondary
-                                    berjadwal -> WarnaMakanYuk.heroBorder
-                                    else -> MaterialTheme.colorScheme.outlineVariant
-                                }
-                                val bannerIconContainer = when {
-                                    sudahMengambil -> MaterialTheme.colorScheme.secondary
-                                    berjadwal -> MaterialTheme.colorScheme.tertiary
-                                    else -> MaterialTheme.colorScheme.outline
-                                }
-                                val bannerIconTint = when {
-                                    sudahMengambil -> MaterialTheme.colorScheme.onSecondary
-                                    berjadwal -> MaterialTheme.colorScheme.onTertiary
-                                    else -> MaterialTheme.colorScheme.surfaceContainerLowest
-                                }
-                                val bannerTextColor = when {
+                                val ikonStatusTint = when {
                                     sudahMengambil -> WarnaMakanYuk.statusSuccess
-                                    berjadwal -> MaterialTheme.colorScheme.onTertiaryContainer
-                                    else -> WarnaMakanYuk.statusNeutralContent
+                                    berjadwal -> MaterialTheme.colorScheme.tertiary
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
                                 }
-                                val bannerIcon = when {
+                                val ikonStatus = when {
                                     sudahMengambil -> Icons.Filled.CheckCircle
                                     berjadwal -> Icons.Outlined.Schedule
                                     else -> Icons.Outlined.CalendarMonth
@@ -282,46 +258,24 @@ fun BerandaPenggunaScreen(
                                         )
                                     }
 
-                                    Surface(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card)),
-                                        color = bannerContainer,
-                                        border = BorderStroke(
-                                            dimensionResource(R.dimen.border_width),
-                                            bannerBorder
-                                        )
-                                    ) {
+                                    KartuKaca {
                                         Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(paddingMedium),
+                                            modifier = Modifier.fillMaxWidth(),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(paddingMedium)
+                                            horizontalArrangement = Arrangement.spacedBy(paddingSmall)
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(dimensionResource(R.dimen.size_avatar_list))
-                                                    .background(
-                                                        color = bannerIconContainer,
-                                                        shape = RoundedCornerShape(
-                                                            dimensionResource(R.dimen.radius_icon_box)
-                                                        )
-                                                    ),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = bannerIcon,
-                                                    contentDescription = null,
-                                                    tint = bannerIconTint,
-                                                    modifier = Modifier.size(
-                                                        dimensionResource(R.dimen.size_icon_small)
-                                                    )
+                                            Icon(
+                                                imageVector = ikonStatus,
+                                                contentDescription = null,
+                                                tint = ikonStatusTint,
+                                                modifier = Modifier.size(
+                                                    dimensionResource(R.dimen.size_icon)
                                                 )
-                                            }
+                                            )
                                             Text(
                                                 text = teksStatus,
                                                 style = MaterialTheme.typography.titleMedium,
-                                                color = bannerTextColor,
+                                                color = MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier.weight(1f)
                                             )
                                         }

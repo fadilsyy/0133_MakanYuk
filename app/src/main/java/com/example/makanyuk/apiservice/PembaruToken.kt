@@ -2,6 +2,7 @@ package com.example.makanyuk.apiservice
 
 import com.example.makanyuk.modeldata.RefreshRequest
 import com.example.makanyuk.repositori.SesiRepository
+import com.example.makanyuk.repositori.apakahJwtKedaluwarsa
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Request
@@ -34,7 +35,7 @@ class PembaruToken(
             }
 
             val refreshToken = runBlocking { sesiRepository.ambilRefreshToken() }
-            if (refreshToken.isNullOrBlank()) {
+            if (refreshToken.isNullOrBlank() || apakahJwtKedaluwarsa(refreshToken)) {
                 runBlocking { sesiRepository.hapusSesi(berakhir = true) }
                 return null
             }
@@ -51,9 +52,17 @@ class PembaruToken(
             }
 
             if (responsRefresh.isSuccessful) {
-                val tokenBaru = responsRefresh.body()?.data?.access_token
+                val dataBaru = responsRefresh.body()?.data
+                val tokenBaru = dataBaru?.access_token
                 if (!tokenBaru.isNullOrBlank()) {
-                    runBlocking { sesiRepository.perbaruiAccessToken(tokenBaru) }
+                    val refreshTokenBaru = dataBaru.refresh_token
+                    runBlocking {
+                        if (!refreshTokenBaru.isNullOrBlank()) {
+                            sesiRepository.perbaruiToken(tokenBaru, refreshTokenBaru)
+                        } else {
+                            sesiRepository.perbaruiAccessToken(tokenBaru)
+                        }
+                    }
                     return response.request.newBuilder()
                         .header("Authorization", "Bearer $tokenBaru")
                         .build()

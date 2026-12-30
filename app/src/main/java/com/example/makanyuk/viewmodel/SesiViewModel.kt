@@ -8,8 +8,12 @@ import com.example.makanyuk.notifikasi.PengelolaNotifikasi
 import com.example.makanyuk.repositori.AuthRepository
 import com.example.makanyuk.repositori.BroadcastRepository
 import com.example.makanyuk.repositori.SesiRepository
+import com.example.makanyuk.repositori.ambilWaktuKedaluwarsaJwtMs
+import com.example.makanyuk.repositori.apakahJwtKedaluwarsa
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -29,7 +33,11 @@ class SesiViewModel(
 ) : ViewModel() {
     val statusSesi: StateFlow<StatusSesi> = sesiRepository.sesi
         .map { sesi ->
-            if (sesi == null) StatusSesi.BelumMasuk else StatusSesi.SudahMasuk(sesi)
+            if (sesi == null || apakahJwtKedaluwarsa(sesi.refresh_token)) {
+                StatusSesi.BelumMasuk
+            } else {
+                StatusSesi.SudahMasuk(sesi)
+            }
         }
         .stateIn(
             scope = viewModelScope,
@@ -41,16 +49,39 @@ class SesiViewModel(
 
     init {
         viewModelScope.launch {
+            sesiRepository.sesi.collectLatest { sesi ->
+                if (sesi == null) return@collectLatest
+                val expMs = ambilWaktuKedaluwarsaJwtMs(sesi.refresh_token) ?: return@collectLatest
+                val sisaMs = expMs - System.currentTimeMillis()
+                if (sisaMs <= 0L) {
+                    sesiRepository.hapusSesi(berakhir = true)
+                } else {
+                    delay(sisaMs)
+                    sesiRepository.pastikanSesiMasihBerlaku()
+                }
+            }
+        }
+        viewModelScope.launch {
             sesiRepository.sesi
                 .distinctUntilChangedBy { it?.uname }
                 .collect { sesi ->
-                    if (sesi != null && (sesi.peran == "Asisten" || sesi.peran == "Instruktur")) {
+                    if (
+                        sesi != null &&
+                        !apakahJwtKedaluwarsa(sesi.refresh_token) &&
+                        (sesi.peran == "Asisten" || sesi.peran == "Instruktur")
+                    ) {
                         val tokenFcm = PengelolaNotifikasi.ambilTokenFcm(konteks)
                         if (!tokenFcm.isNullOrBlank()) {
                             broadcastRepository.daftarkanPerangkat(tokenFcm)
                         }
                     }
                 }
+        }
+    }
+
+    fun periksaKedaluwarsaSesi() {
+        viewModelScope.launch {
+            sesiRepository.pastikanSesiMasihBerlaku()
         }
     }
 

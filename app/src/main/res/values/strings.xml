@@ -255,7 +255,7 @@
     <string name="format_terpilih">%1$d dipilih</string>
     <string name="aksi_hapus_terpilih">Hapus (%1$d)</string>
     <string name="dialog_hapus_banyak_data_pesan">Hapus %1$d data terpilih? Tindakan ini tidak dapat dibatalkan.</string>
-    <string name="pesan_tidak_dapat_dihapus_akun">Akun ini masih memiliki riwayat transaksi aktif dan tidak dapat dihapus</string>
+    <string name="pesan_tidak_dapat_dihapus_akun">Akun ini masih terhubung dengan jadwal atau transaksi aktif dan tidak dapat dihapus</string>
     <string name="pesan_tidak_dapat_dihapus_matakuliah">Mata kuliah ini masih digunakan pada jadwal dan tidak dapat dihapus</string>
     <string name="pesan_tidak_dapat_dihapus_periode">Periode ini masih digunakan pada jadwal atau pengambilan dan tidak dapat dihapus</string>
     <string name="pesan_tidak_dapat_dihapus_periode_aktif">Periode yang sedang aktif tidak dapat dihapus. Aktifkan periode lain terlebih dahulu.</string>
@@ -264,7 +264,7 @@
     <string name="dialog_reset_password_judul">Reset Password</string>
     <string name="dialog_reset_password_pesan">%1$s (%2$s)</string>
     <string name="dialog_ganti_password_judul">Ganti Password</string>
-    <string name="dialog_ganti_password_pesan">Simpan perubahan password akun Anda?</string>
+    <string name="dialog_ganti_password_pesan">Simpan password baru?</string>
     <string name="dialog_logout_judul">Keluar</string>
     <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
     <string name="dialog_scan_berhasil_judul">Pengambilan Berhasil</string>
@@ -278,8 +278,8 @@
     <string name="pesan_sesi_berakhir">Sesi berakhir, silakan masuk lagi</string>
     <string name="pesan_kesalahan_umum">Terjadi kesalahan, silakan coba lagi</string>
     <string name="pesan_data_tidak_ditemukan">Data tidak ditemukan</string>
-    <string name="pesan_belum_ada_anggota">Belum ada data Asisten atau Instruktur</string>
-    <string name="pesan_belum_ada_matakuliah">Belum ada data mata kuliah</string>
+    <string name="pesan_belum_ada_anggota">Belum ada Asisten atau Instruktur</string>
+    <string name="pesan_belum_ada_matakuliah">Belum ada mata kuliah</string>
     <string name="pesan_gagal_memuat_judul">Gagal memuat data</string>
     <string name="pesan_kosong_admin_judul">Belum ada Admin</string>
     <string name="pesan_kosong_asisten_judul">Belum ada Asisten</string>
@@ -302,9 +302,9 @@
     <string name="pesan_kamera_gagal_keterangan">Pastikan kamera tidak sedang digunakan aplikasi lain.</string>
     <string name="pesan_scan_berhasil_default">Pengambilan makan siang dicatat</string>
     <string name="pesan_saran_nonaktifkan_akun">%1$s. Nonaktifkan melalui menu Ubah.</string>
-    <string name="pesan_retensi_jadwal_12_bulan">Data penugasan berusia kurang dari 12 bulan tidak dapat dihapus.</string>
+    <string name="pesan_retensi_jadwal_12_bulan">Jadwal yang sudah memiliki transaksi kurang dari 12 bulan tidak dapat dihapus.</string>
     <string name="pesan_retensi_log_12_bulan">Log berusia kurang dari 12 bulan tidak dapat dihapus.</string>
     <string name="pesan_kosong_matakuliah_judul">Belum ada mata kuliah</string>
     <string name="pesan_kosong_periode_judul">Belum ada periode</string>
-    <string name="pesan_belum_ada_periode">Belum ada data periode akademik</string>
+    <string name="pesan_belum_ada_periode">Belum ada periode akademik</string>
 </resources>
