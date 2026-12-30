@@ -1,10 +1,6 @@
 package com.example.makanyuk.view
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +44,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.InformasiViewModel
 import com.example.makanyuk.viewmodel.PenyediaViewModel
@@ -66,10 +63,13 @@ fun InformasiScreen(
     onLogout: () -> Unit,
     onPilihTab: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    reducedMotion: Boolean = false,
+    onUbahReducedMotion: (Boolean) -> Unit = {},
     viewModel: InformasiViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val pesan by viewModel.pesan.collectAsState()
+    val kurangiAnimasi = LocalReducedMotion.current
     var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
@@ -111,7 +111,7 @@ fun InformasiScreen(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
                 AppBarKelola(
-                    judul = stringResource(R.string.judul_informasi),
+                    judul = stringResource(R.string.tab_akun),
                     isScrolled = scrollState.canScrollBackward,
                     actions = {
                         IconButton(
@@ -145,9 +145,7 @@ fun InformasiScreen(
             ) {
                 AnimatedContent(
                     targetState = statusTampilan,
-                    transitionSpec = {
-                        fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                    },
+                    transitionSpec = { transisiStatusKonten(kurangiAnimasi) },
                     label = "informasi_state"
                 ) { status ->
                     when (status) {
@@ -369,6 +367,13 @@ fun InformasiScreen(
                                             sedangMemuat = uiState.sedangMenyimpan
                                         )
                                     }
+                                }
+
+                                WadahDaftarGrup {
+                                    BarisPengaturanAnimasi(
+                                        aktif = reducedMotion,
+                                        onUbah = onUbahReducedMotion
+                                    )
                                 }
                             }
                         }

@@ -61,15 +61,15 @@ fun rememberTipografi(): Typography {
         Typography(
             displaySmall = TextStyle(
                 fontFamily = PlusJakartaSansFontFamily,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 fontSize = displaySmallSize,
                 lineHeight = displaySmallLine,
-                letterSpacing = (-0.03f).em,
+                letterSpacing = (-0.02f).em,
                 fontFeatureSettings = "tnum"
             ),
             headlineMedium = TextStyle(
                 fontFamily = PlusJakartaSansFontFamily,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 fontSize = headlineMediumSize,
                 lineHeight = headlineMediumLine,
                 letterSpacing = (-0.02f).em
@@ -83,13 +83,13 @@ fun rememberTipografi(): Typography {
             ),
             titleLarge = TextStyle(
                 fontFamily = PlusJakartaSansFontFamily,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = titleLargeSize,
                 lineHeight = titleLargeLine
             ),
             titleMedium = TextStyle(
                 fontFamily = PlusJakartaSansFontFamily,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = titleMediumSize,
                 lineHeight = titleMediumLine
             ),

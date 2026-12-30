@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -80,8 +80,11 @@ fun LoginScreen(
         }
     }
 
+    val paddingScreen = dimensionResource(R.dimen.padding_screen)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
+    val paddingLarge = dimensionResource(R.dimen.padding_large)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val radiusHero = dimensionResource(R.dimen.radius_hero_bottom)
     val pesanBanner = if (!uiState.alamatServerValid) {
         stringResource(R.string.pesan_alamat_server_belum_diisi)
     } else {
@@ -89,44 +92,57 @@ fun LoginScreen(
     }
 
     LatarKaca(modifier = modifier) {
+        AturIkonStatusBar(ikonTerang = true)
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = {
-                PesanHost(hostState = snackbarHostState)
+                PesanHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.navigationBarsPadding()
+                )
             }
-        ) { innerPadding ->
-            Box(
+        ) { _ ->
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .statusBarsPadding()
+                    .verticalScroll(rememberScrollState())
                     .navigationBarsPadding()
                     .imePadding(),
-                contentAlignment = Alignment.Center
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(
+                // Full-Bleed Espresso Hero menyatu ke status bar
+                Box(
                     modifier = Modifier
-                        .widthIn(max = dimensionResource(R.dimen.width_content_max))
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .background(
+                            color = WarnaMakanYuk.heroSurface,
+                            shape = RoundedCornerShape(
+                                bottomStart = radiusHero,
+                                bottomEnd = radiusHero
+                            )
+                        )
+                        .statusBarsPadding()
                         .padding(
-                            horizontal = dimensionResource(R.dimen.padding_screen),
-                            vertical = dimensionResource(R.dimen.padding_large)
+                            start = paddingLarge,
+                            end = paddingLarge,
+                            top = paddingLarge,
+                            bottom = dimensionResource(R.dimen.padding_extra_large) + paddingMedium
                         ),
-                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
+                    contentAlignment = Alignment.Center
                 ) {
                     Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = paddingSmall),
+                            .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                            .fillMaxWidth(),
                         horizontalAlignment = Alignment.Start,
                         verticalArrangement = Arrangement.spacedBy(paddingSmall)
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(dimensionResource(R.dimen.size_logo))
+                                .size(dimensionResource(R.dimen.size_avatar_profile))
                                 .background(
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    color = WarnaMakanYuk.heroCardSurface,
                                     shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
                                 ),
                             contentAlignment = Alignment.Center
@@ -134,17 +150,27 @@ fun LoginScreen(
                             Icon(
                                 imageVector = Icons.Outlined.Restaurant,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(dimensionResource(R.dimen.size_icon_large))
+                                tint = WarnaMakanYuk.pandanBrand,
+                                modifier = Modifier.size(dimensionResource(R.dimen.size_icon))
                             )
                         }
                         Text(
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = WarnaMakanYuk.heroOnSurface
                         )
                     }
+                }
 
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                        .fillMaxWidth()
+                        .offset(y = -dimensionResource(R.dimen.padding_hero_overlap))
+                        .padding(horizontal = paddingScreen)
+                        .animasiMasukBertahap(index = 0),
+                    verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                ) {
                     KartuKaca {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -191,8 +217,6 @@ fun LoginScreen(
                             }
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
 
                     TombolUtama(
                         teks = stringResource(R.string.aksi_login),

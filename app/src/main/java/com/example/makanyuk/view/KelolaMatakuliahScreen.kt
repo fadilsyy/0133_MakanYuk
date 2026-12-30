@@ -2,10 +2,6 @@ package com.example.makanyuk.view
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +31,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.KelolaMatakuliahViewModel
 import com.example.makanyuk.viewmodel.PenyediaViewModel
@@ -165,11 +162,10 @@ fun KelolaMatakuliahScreen(
                             .weight(1f)
                             .fillMaxWidth()
                     ) {
+                        val kurangiAnimasi = LocalReducedMotion.current
                         AnimatedContent(
                             targetState = statusTampilan,
-                            transitionSpec = {
-                                fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                            },
+                            transitionSpec = { transisiStatusKonten(kurangiAnimasi) },
                             label = "kelola_matakuliah_state"
                         ) { status ->
                             when (status) {
@@ -231,6 +227,9 @@ fun KelolaMatakuliahScreen(
                                             key = { _, item -> item.kode_mk }
                                         ) { index, item ->
                                             BarisDaftarKelola(
+                                                modifier = Modifier
+                                                    .animateItem()
+                                                    .animasiMasukBertahap(index),
                                                 nama = item.nama_matakuliah,
                                                 barisPendukung = item.kode_mk,
                                                 onKlikBaris = { onUbah(item.kode_mk) },

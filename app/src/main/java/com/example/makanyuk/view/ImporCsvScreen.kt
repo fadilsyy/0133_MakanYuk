@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.UploadFile
@@ -34,10 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -74,31 +71,11 @@ fun ImporCsvScreen(
     val scrollState = rememberScrollState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var kontenTemplateTertunda by remember { mutableStateOf<String?>(null) }
 
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
     val paddingExtraSmall = dimensionResource(R.dimen.padding_extra_small)
     val radiusCard = dimensionResource(R.dimen.radius_card)
-    val sibuk = uiState.sedangUnduhTemplate || uiState.sedangImpor
-
-    val launcherSimpanTemplate = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/csv")
-    ) { uri ->
-        val konten = kontenTemplateTertunda
-        kontenTemplateTertunda = null
-        if (uri == null || konten == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val berhasil = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openOutputStream(uri)?.use { stream ->
-                        stream.write(konten.toByteArray(Charsets.UTF_8))
-                    } != null
-                }.getOrDefault(false)
-            }
-            viewModel.catatHasilSimpanTemplate(berhasil)
-        }
-    }
 
     val launcherPilihCsv = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -157,6 +134,19 @@ fun ImporCsvScreen(
                         ),
                     verticalArrangement = Arrangement.spacedBy(paddingMedium)
                 ) {
+                    val langkahAktif = when {
+                        uiState.hasilSukses != null -> 2
+                        !uiState.kontenCsv.isNullOrBlank() -> 1
+                        else -> 0
+                    }
+                    StepperLangkah(
+                        daftarLangkah = listOf(
+                            stringResource(R.string.langkah_berkas),
+                            stringResource(R.string.langkah_impor)
+                        ),
+                        langkahAktif = langkahAktif
+                    )
+
                     KartuKaca {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -187,19 +177,6 @@ fun ImporCsvScreen(
                     }
 
                     TombolSekunder(
-                        teks = stringResource(R.string.aksi_unduh_template_csv),
-                        onClick = {
-                            viewModel.siapkanTemplateCsv { namaBerkas, konten ->
-                                kontenTemplateTertunda = konten
-                                launcherSimpanTemplate.launch(namaBerkas)
-                            }
-                        },
-                        enabled = !sibuk,
-                        modifier = Modifier.fillMaxWidth(),
-                        ikon = Icons.Outlined.Download
-                    )
-
-                    TombolSekunder(
                         teks = stringResource(R.string.aksi_pilih_berkas_csv),
                         onClick = {
                             launcherPilihCsv.launch(
@@ -211,7 +188,7 @@ fun ImporCsvScreen(
                                 )
                             )
                         },
-                        enabled = !sibuk,
+                        enabled = !uiState.sedangImpor,
                         modifier = Modifier.fillMaxWidth(),
                         ikon = Icons.Outlined.UploadFile
                     )
@@ -232,7 +209,7 @@ fun ImporCsvScreen(
                     TombolUtama(
                         teks = stringResource(R.string.aksi_impor),
                         onClick = viewModel::impor,
-                        enabled = !uiState.kontenCsv.isNullOrBlank() && !uiState.sedangUnduhTemplate,
+                        enabled = !uiState.kontenCsv.isNullOrBlank(),
                         sedangMemuat = uiState.sedangImpor,
                         modifier = Modifier.fillMaxWidth()
                     )

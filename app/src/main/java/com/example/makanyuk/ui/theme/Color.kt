@@ -34,6 +34,27 @@ object WarnaMakanYuk {
     val heroBorder: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.hero_border)
 
+    val heroCardSurface: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.hero_card_surface)
+
+    val heroOnSurface: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.hero_on_surface)
+
+    val heroOnSurfaceMuted: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.hero_on_surface_muted)
+
+    val heroTrack: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.hero_track)
+
+    val pandanBrand: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.pandan_brand)
+
+    val onPandanBrand: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.on_pandan_brand)
+
+    val qrPureWhite: Color
+        @Composable @ReadOnlyComposable get() = colorResource(R.color.qr_pure_white)
+
     val inverseSurface: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.inverse_surface)
 

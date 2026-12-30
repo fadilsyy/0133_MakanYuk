@@ -1,10 +1,6 @@
 package com.example.makanyuk.view
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
 import com.example.makanyuk.modeldata.PenerimaHariIniModel
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.FilterPengambilan
 import com.example.makanyuk.viewmodel.PengambilanHariIniViewModel
@@ -149,11 +146,10 @@ fun PengambilanHariIniScreen(
                             )
                         }
 
+                        val kurangiAnimasi = LocalReducedMotion.current
                         AnimatedContent(
                             targetState = statusTampilan,
-                            transitionSpec = {
-                                fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                            },
+                            transitionSpec = { transisiStatusKonten(kurangiAnimasi) },
                             label = "pengambilan_hari_ini_state",
                             modifier = Modifier.weight(1f)
                         ) { status ->
@@ -228,7 +224,10 @@ fun PengambilanHariIniScreen(
                                                 ),
                                                 paddingMedium = paddingMedium,
                                                 paddingSmall = paddingSmall,
-                                                paddingExtraSmall = paddingExtraSmall
+                                                paddingExtraSmall = paddingExtraSmall,
+                                                modifier = Modifier
+                                                    .animateItem()
+                                                    .animasiMasukBertahap(index)
                                             )
                                         }
                                     }
@@ -250,7 +249,8 @@ private fun BarisPenerimaHariIni(
     isInstruktur: Boolean,
     paddingMedium: androidx.compose.ui.unit.Dp,
     paddingSmall: androidx.compose.ui.unit.Dp,
-    paddingExtraSmall: androidx.compose.ui.unit.Dp
+    paddingExtraSmall: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier
 ) {
     val keterangan = if (item.sudah_mengambil && !item.waktu_ambil.isNullOrBlank()) {
         "${item.jenis} • ${stringResource(R.string.format_waktu_wib, item.waktu_ambil)}"
@@ -259,7 +259,7 @@ private fun BarisPenerimaHariIni(
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = bentukItemGrup(index = index, total = total),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(

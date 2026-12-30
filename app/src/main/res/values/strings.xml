@@ -23,6 +23,9 @@
     <string name="judul_qr_harian">QR Harian</string>
     <string name="judul_scan_qr">Scan QR</string>
     <string name="tab_scan">Scan</string>
+    <string name="tab_harian">Harian</string>
+    <string name="tab_data">Data</string>
+    <string name="tab_akun">Akun</string>
     <string name="judul_kelola_matakuliah">Mata Kuliah</string>
     <string name="judul_tambah_matakuliah">Tambah Mata Kuliah</string>
     <string name="judul_ubah_matakuliah">Ubah Mata Kuliah</string>
@@ -46,6 +49,19 @@
     <string name="beranda_makan_siang_judul">Makan siang hari ini</string>
     <string name="beranda_porsi">porsi</string>
     <string name="label_jadwal_hari_ini">Jadwal hari ini</string>
+    <string name="label_status_terbaru">Status terbaru</string>
+    <string name="label_berjadwal">Berjadwal</string>
+    <string name="label_detail_singkat">Detail</string>
+    <string name="label_ketuk_perbesar">Ketuk untuk perbesar</string>
+    <string name="aksi_lihat_semua">Lihat semua</string>
+    <string name="aksi_scan_qr_sekarang">Scan QR Sekarang</string>
+    <string name="pengaturan_kurangi_animasi">Kurangi Animasi</string>
+    <string name="pengaturan_kurangi_animasi_keterangan">Ganti gerakan menjadi fade halus</string>
+    <string name="aksi_tambah_manual">Tambah Manual</string>
+    <string name="cd_menu_tambah">Menu tambah</string>
+    <string name="langkah_berkas">Berkas</string>
+    <string name="langkah_impor">Impor</string>
+    <string name="pesan_pengingat_terkunci_swipe">Data ini tidak dapat dihapus karena masih memiliki transaksi aktif</string>
 
     <!-- Informasi dan Ganti Password -->
     <string name="informasi_ganti_password">Ganti Password</string>
@@ -87,7 +103,7 @@
     <!-- Impor CSV -->
     <string name="impor_penjelasan_format">Kolom wajib: username, password, nama, telegram, role (Asisten/Instruktur).</string>
     <string name="impor_catatan_batal">Jika ada baris gagal, seluruh impor dibatalkan.</string>
-    <string name="aksi_unduh_template_csv">Unduh Template CSV</string>
+    <string name="aksi_ekspor_csv">Ekspor CSV</string>
     <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
     <string name="format_impor_berkas_terpilih">%1$s (%2$d baris data)</string>
     <string name="aksi_impor">Impor</string>
@@ -265,6 +281,8 @@
     <string name="dialog_reset_password_pesan">%1$s (%2$s)</string>
     <string name="dialog_ganti_password_judul">Ganti Password</string>
     <string name="dialog_ganti_password_pesan">Simpan password baru?</string>
+    <string name="dialog_ekspor_csv_judul">Ekspor CSV</string>
+    <string name="dialog_ekspor_csv_pesan">Simpan template CSV ke perangkat?</string>
     <string name="dialog_logout_judul">Keluar</string>
     <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
     <string name="dialog_scan_berhasil_judul">Pengambilan Berhasil</string>

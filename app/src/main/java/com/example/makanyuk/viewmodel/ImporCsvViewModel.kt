@@ -17,7 +17,6 @@ data class ImporCsvUiState(
     val namaBerkas: String? = null,
     val kontenCsv: String? = null,
     val perkiraanBaris: Int = 0,
-    val sedangUnduhTemplate: Boolean = false,
     val sedangImpor: Boolean = false,
     val hasilSukses: HasilImporCsvModel? = null,
     val pesanErrorUmum: String? = null,
@@ -42,40 +41,6 @@ class ImporCsvViewModel(
         _pesan.value = pesan
     }
 
-    fun siapkanTemplateCsv(onSiapSimpan: (namaBerkas: String, konten: String) -> Unit) {
-        if (_uiState.value.sedangUnduhTemplate || _uiState.value.sedangImpor) return
-        viewModelScope.launch {
-            _uiState.update { it.copy(sedangUnduhTemplate = true) }
-            when (val hasil = anggotaRepository.ambilTemplateCsv()) {
-                is HasilApi.Sukses -> {
-                    _uiState.update { it.copy(sedangUnduhTemplate = false) }
-                    onSiapSimpan(hasil.data.nama_berkas, hasil.data.konten_csv)
-                }
-
-                is HasilApi.Gagal -> {
-                    _uiState.update { it.copy(sedangUnduhTemplate = false) }
-                    if (hasil.kode != 401) {
-                        _pesan.value = hasil.pesan.ifBlank {
-                            konteks.getString(R.string.pesan_kesalahan_umum)
-                        }
-                    }
-                }
-
-                HasilApi.TidakTerhubung -> {
-                    _uiState.update { it.copy(sedangUnduhTemplate = false) }
-                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
-                }
-            }
-        }
-    }
-
-    fun catatHasilSimpanTemplate(berhasil: Boolean) {
-        _pesan.value = konteks.getString(
-            if (berhasil) R.string.pesan_template_csv_tersimpan
-            else R.string.pesan_template_csv_gagal_simpan
-        )
-    }
-
     fun pilihBerkas(nama: String, konten: String) {
         if (konten.isBlank()) {
             _pesan.value = konteks.getString(R.string.pesan_berkas_csv_kosong)
@@ -97,7 +62,7 @@ class ImporCsvViewModel(
     fun impor() {
         val state = _uiState.value
         val konten = state.kontenCsv
-        if (konten.isNullOrBlank() || state.sedangImpor || state.sedangUnduhTemplate) return
+        if (konten.isNullOrBlank() || state.sedangImpor) return
 
         viewModelScope.launch {
             _uiState.update {

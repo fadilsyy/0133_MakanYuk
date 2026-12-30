@@ -47,6 +47,19 @@ class SesiViewModel(
 
     val sesiBerakhir: StateFlow<Boolean> = sesiRepository.sesiBerakhir
 
+    val reducedMotion: StateFlow<Boolean> = sesiRepository.reducedMotion
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = false
+        )
+
+    fun ubahReducedMotion(aktif: Boolean) {
+        viewModelScope.launch {
+            sesiRepository.aturReducedMotion(aktif)
+        }
+    }
+
     init {
         viewModelScope.launch {
             sesiRepository.sesi.collectLatest { sesi ->

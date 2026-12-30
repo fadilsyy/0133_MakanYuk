@@ -1,10 +1,6 @@
 package com.example.makanyuk.view
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.DetailJadwalViewModel
 import com.example.makanyuk.viewmodel.PenyediaViewModel
@@ -134,11 +131,10 @@ fun DetailJadwalScreen(
                         .widthIn(max = dimensionResource(R.dimen.width_content_max))
                         .fillMaxSize()
                 ) {
+                    val kurangiAnimasi = LocalReducedMotion.current
                     AnimatedContent(
                         targetState = statusTampilan,
-                        transitionSpec = {
-                            fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                        },
+                        transitionSpec = { transisiStatusKonten(kurangiAnimasi) },
                         label = "detail_jadwal_state"
                     ) { status ->
                         when (status) {

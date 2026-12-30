@@ -1,11 +1,9 @@
 package com.example.makanyuk.view
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -21,10 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -33,16 +27,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.KelolaInstrukturViewModel
 import com.example.makanyuk.viewmodel.PenyediaViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private enum class StatusTampilanKelolaInstruktur {
     MEMUAT,
@@ -67,6 +69,27 @@ fun KelolaInstrukturScreen(
     val pesan by viewModel.pesan.collectAsState()
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var kontenTemplateTertunda by remember { mutableStateOf<String?>(null) }
+
+    val launcherSimpanTemplate = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        val konten = kontenTemplateTertunda
+        kontenTemplateTertunda = null
+        if (uri == null || konten == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val berhasil = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { stream ->
+                        stream.write(konten.toByteArray(Charsets.UTF_8))
+                    } != null
+                }.getOrDefault(false)
+            }
+            viewModel.catatHasilSimpanTemplate(berhasil)
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.muatDaftar()
@@ -89,9 +112,9 @@ fun KelolaInstrukturScreen(
         }
     }
 
-    val touchMin = dimensionResource(R.dimen.size_touch_min)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val kurangiAnimasi = LocalReducedMotion.current
     val modePilihAktif = uiState.idTerpilih.isNotEmpty()
     val daftarBolehHapus = uiState.daftarInstruktur.filter { it.boleh_hapus }
     val semuaTerpilih = daftarBolehHapus.isNotEmpty() &&
@@ -124,18 +147,7 @@ fun KelolaInstrukturScreen(
                     AppBarKelola(
                         judul = stringResource(R.string.judul_kelola_instruktur),
                         onKembali = onKembali,
-                        isScrolled = listState.canScrollBackward,
-                        actions = {
-                            IconButton(
-                                onClick = onImporCsv,
-                                modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.UploadFile,
-                                    contentDescription = stringResource(R.string.cd_impor_csv)
-                                )
-                            }
-                        }
+                        isScrolled = listState.canScrollBackward
                     )
                 }
             },
@@ -153,7 +165,11 @@ fun KelolaInstrukturScreen(
             },
             floatingActionButton = {
                 if (!modePilihAktif) {
-                    TombolTambah(onClick = onTambah)
+                    TombolSpeedDial(
+                        onTambahManual = onTambah,
+                        onImporCsv = onImporCsv,
+                        onEksporCsv = viewModel::mintaEksporCsv
+                    )
                 }
             }
         ) { innerPadding ->
@@ -185,9 +201,7 @@ fun KelolaInstrukturScreen(
                     ) {
                         AnimatedContent(
                             targetState = statusTampilan,
-                            transitionSpec = {
-                                fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                            },
+                            transitionSpec = { transisiStatusKonten(kurangiAnimasi) },
                             label = "kelola_instruktur_state"
                         ) { status ->
                             when (status) {
@@ -251,6 +265,9 @@ fun KelolaInstrukturScreen(
                                             key = { _, instruktur -> instruktur.uname }
                                         ) { index, instruktur ->
                                             BarisDaftarKelola(
+                                                modifier = Modifier
+                                                    .animateItem()
+                                                    .animasiMasukBertahap(index),
                                                 nama = instruktur.nama,
                                                 barisPendukung = "${instruktur.uname} • ${instruktur.id_tele}",
                                                 onKlikBaris = { onUbah(instruktur.uname) },
@@ -301,6 +318,22 @@ fun KelolaInstrukturScreen(
             onBatal = viewModel::batalHapus,
             destruktif = true,
             sedangMemuat = uiState.sedangMenghapus
+        )
+    }
+
+    if (uiState.konfirmasiEksporCsv) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_ekspor_csv_judul),
+            pesan = stringResource(R.string.dialog_ekspor_csv_pesan),
+            teksKonfirmasi = stringResource(R.string.aksi_ekspor_csv),
+            onKonfirmasi = {
+                viewModel.siapkanTemplateCsv { namaBerkas, konten ->
+                    kontenTemplateTertunda = konten
+                    launcherSimpanTemplate.launch(namaBerkas)
+                }
+            },
+            onBatal = viewModel::batalEksporCsv,
+            sedangMemuat = uiState.sedangUnduhTemplate
         )
     }
 

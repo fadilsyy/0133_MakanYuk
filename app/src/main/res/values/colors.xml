@@ -1,57 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Latar dan tangga tonal permukaan Material 3 -->
-    <color name="background">#FAF7F2</color>
-    <color name="background_end">#FAF7F2</color>
-    <color name="surface_solid">#FFFFFF</color>
-    <color name="surface_container_lowest">#FFFFFF</color>
-    <color name="surface_container_low">#F4EFE7</color>
-    <color name="surface_container">#EDE6DC</color>
-    <color name="surface_container_high">#E5DDD0</color>
-    <color name="surface_container_highest">#DDD4C5</color>
-    <color name="hero_surface">#FFF4E6</color>
-    <color name="hero_border">#F2C9A8</color>
-    <color name="inverse_surface">#2E2924</color>
-    <color name="inverse_on_surface">#FAF7F2</color>
-    <color name="inverse_primary">#FFB598</color>
+    <!-- Latar dan tangga tonal permukaan Editorial Espresso & Pandan (Material 3) -->
+    <color name="background">#EFE4D2</color>
+    <color name="background_end">#EFE4D2</color>
+    <color name="surface_solid">#FBF8F3</color>
+    <color name="surface_container_lowest">#FBF8F3</color>
+    <color name="surface_container_low">#F3EADF</color>
+    <color name="surface_container">#E8DBC6</color>
+    <color name="surface_container_high">#DFCFB6</color>
+    <color name="surface_container_highest">#D6C3A5</color>
+
+    <!-- Full-Bleed Hero Espresso -->
+    <color name="hero_surface">#2B1B13</color>
+    <color name="hero_border">#4A362B</color>
+    <color name="hero_card_surface">#3D2A20</color>
+    <color name="hero_on_surface">#FBF8F3</color>
+    <color name="hero_on_surface_muted">#D8C9B2</color>
+    <color name="hero_track">#4E392E</color>
+
+    <color name="inverse_surface">#2B1B13</color>
+    <color name="inverse_on_surface">#FBF8F3</color>
+    <color name="inverse_primary">#82E396</color>
 
     <!-- Alias kompatibilitas permukaan -->
-    <color name="glass_surface">#FFFFFF</color>
-    <color name="glass_surface_strong">#FFF4E6</color>
-    <color name="glass_border">#E2DACF</color>
-    <color name="glass_border_highlight">#F2C9A8</color>
-    <color name="glass_field">#F4EFE7</color>
+    <color name="glass_surface">#FBF8F3</color>
+    <color name="glass_surface_strong">#2B1B13</color>
+    <color name="glass_border">#D8C9B2</color>
+    <color name="glass_border_highlight">#4A362B</color>
+    <color name="glass_field">#F3EADF</color>
     <color name="flute_line">#00000000</color>
     <color name="flute_shade">#00000000</color>
     <color name="glow_primary">#00000000</color>
     <color name="glow_secondary">#00000000</color>
-    <color name="divider">#E8E1D7</color>
-    <color name="scrim">#661F1B16</color>
+    <color name="divider">#DFD1BC</color>
+    <color name="scrim">#852B1B13</color>
     <color name="transparent">#00000000</color>
+    <color name="qr_pure_white">#FFFFFF</color>
 
     <!-- Teks -->
-    <color name="text_primary">#1F1B16</color>
-    <color name="text_secondary">#5C544D</color>
+    <color name="text_primary">#2B1B13</color>
+    <color name="text_secondary">#614F44</color>
 
-    <!-- Terakota hangat (primary: identitas & aksi utama) -->
-    <color name="primary">#C2410C</color>
-    <color name="on_primary">#FFFFFF</color>
-    <color name="primary_text">#A63608</color>
-    <color name="primary_container">#FFEDD5</color>
-    <color name="on_primary_container">#7C2D12</color>
+    <!-- Espresso Brown (primary: identitas, hero, teks & aksi utama) -->
+    <color name="primary">#2B1B13</color>
+    <color name="on_primary">#FBF8F3</color>
+    <color name="primary_text">#2B1B13</color>
+    <color name="primary_container">#F3EADF</color>
+    <color name="on_primary_container">#2B1B13</color>
 
-    <!-- Hijau sage (secondary: struktur, peran, tombol sekunder, berhasil) -->
-    <color name="secondary">#2D6A4F</color>
+    <!-- Hijau Pandan (brand accent & secondary AA) -->
+    <color name="pandan_brand">#2F9B45</color>
+    <color name="on_pandan_brand">#2B1B13</color>
+    <color name="secondary">#1F7A33</color>
     <color name="on_secondary">#FFFFFF</color>
-    <color name="secondary_text">#1F543D</color>
-    <color name="secondary_container">#D8F3E5</color>
-    <color name="on_secondary_container">#14452F</color>
+    <color name="secondary_text">#1F7A33</color>
+    <color name="secondary_container">#DCEFE0</color>
+    <color name="on_secondary_container">#155724</color>
 
-    <!-- Amber (tertiary: status menunggu & penanda hari) -->
-    <color name="tertiary">#B45309</color>
+    <!-- Amber diredam (tertiary: status menunggu) -->
+    <color name="tertiary">#8A4B08</color>
     <color name="on_tertiary">#FFFFFF</color>
-    <color name="tertiary_container">#FEF3C7</color>
-    <color name="on_tertiary_container">#78350F</color>
+    <color name="tertiary_container">#F9EBD2</color>
+    <color name="on_tertiary_container">#8A4B08</color>
 
     <!-- Alias aksi utama -->
     <color name="action">@color/primary</color>
@@ -60,25 +70,25 @@
     <color name="on_action_container">@color/on_primary_container</color>
 
     <!-- Bahaya (error) -->
-    <color name="error">#BA1A1A</color>
+    <color name="error">#B3261E</color>
     <color name="on_error">#FFFFFF</color>
-    <color name="error_text">#B31919</color>
-    <color name="error_container">#FFDAD6</color>
-    <color name="on_error_container">#410002</color>
+    <color name="error_text">#B3261E</color>
+    <color name="error_container">#FADAD6</color>
+    <color name="on_error_container">#5C110D</color>
 
     <!-- Garis dan status -->
-    <color name="outline">#DFD7CC</color>
-    <color name="outline_strong">#857C73</color>
+    <color name="outline">#D8C9B2</color>
+    <color name="outline_strong">#8C7A6B</color>
     <color name="status_success">@color/on_secondary_container</color>
     <color name="status_success_container">@color/secondary_container</color>
-    <color name="status_pending">#92400E</color>
+    <color name="status_pending">#8A4B08</color>
     <color name="status_pending_container">@color/tertiary_container</color>
     <color name="status_neutral_container">@color/surface_container</color>
     <color name="status_neutral_content">@color/text_secondary</color>
     <color name="status_error">@color/on_error_container</color>
-    <color name="shimmer_base">#EDE6DC</color>
-    <color name="shimmer_highlight">#F6F1EA</color>
-    <color name="state_disabled_content">#611F1B16</color>
-    <color name="state_disabled_container">#1F1F1B16</color>
-    <color name="state_readonly_container">#EDE6DC</color>
+    <color name="shimmer_base">#DFCFB6</color>
+    <color name="shimmer_highlight">#F3EADF</color>
+    <color name="state_disabled_content">#612B1B13</color>
+    <color name="state_disabled_container">#1F2B1B13</color>
+    <color name="state_readonly_container">#E8DBC6</color>
 </resources>

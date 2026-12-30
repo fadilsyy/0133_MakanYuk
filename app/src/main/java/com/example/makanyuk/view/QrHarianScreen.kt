@@ -5,10 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +64,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.PenyediaViewModel
 import com.example.makanyuk.viewmodel.QrHarianViewModel
@@ -197,11 +195,10 @@ fun QrHarianScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.TopCenter
                 ) {
+                    val kurangiAnimasi = LocalReducedMotion.current
                     AnimatedContent(
                         targetState = statusTampilan,
-                        transitionSpec = {
-                            fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                        },
+                        transitionSpec = { transisiStatusKonten(kurangiAnimasi) },
                         label = "qr_harian_state"
                     ) { status ->
                         when (status) {
@@ -277,9 +274,19 @@ fun QrHarianScreen(
                                         ),
                                     verticalArrangement = Arrangement.spacedBy(paddingMedium)
                                 ) {
-                                    KartuKaca {
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card)),
+                                        color = WarnaMakanYuk.qrPureWhite,
+                                        border = BorderStroke(
+                                            dimensionResource(R.dimen.border_width),
+                                            MaterialTheme.colorScheme.outlineVariant
+                                        )
+                                    ) {
                                         Column(
-                                            modifier = Modifier.fillMaxWidth(),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(paddingMedium),
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.spacedBy(paddingMedium)
                                         ) {

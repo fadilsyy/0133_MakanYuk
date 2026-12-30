@@ -1,9 +1,11 @@
 package com.example.makanyuk.repositori
 
 import android.content.Context
+import android.provider.Settings
 import android.util.Base64
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -50,6 +52,25 @@ class SesiRepository(private val konteks: Context) {
         val UNAME = stringPreferencesKey("uname")
         val NAMA = stringPreferencesKey("nama")
         val PERAN = stringPreferencesKey("peran")
+        val REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
+    }
+
+    private fun bacaReducedMotionSistem(): Boolean = runCatching {
+        Settings.Global.getFloat(
+            konteks.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        ) == 0f
+    }.getOrDefault(false)
+
+    val reducedMotion: Flow<Boolean> = konteks.dataStoreSesi.data.map { pref ->
+        pref[Kunci.REDUCED_MOTION] ?: bacaReducedMotionSistem()
+    }
+
+    suspend fun aturReducedMotion(aktif: Boolean) {
+        konteks.dataStoreSesi.edit { pref ->
+            pref[Kunci.REDUCED_MOTION] = aktif
+        }
     }
 
     private val _sesiBerakhir = MutableStateFlow(false)
@@ -124,7 +145,13 @@ class SesiRepository(private val konteks: Context) {
     }
 
     suspend fun hapusSesi(berakhir: Boolean = false) {
-        konteks.dataStoreSesi.edit { it.clear() }
+        konteks.dataStoreSesi.edit { pref ->
+            pref.remove(Kunci.ACCESS_TOKEN)
+            pref.remove(Kunci.REFRESH_TOKEN)
+            pref.remove(Kunci.UNAME)
+            pref.remove(Kunci.NAMA)
+            pref.remove(Kunci.PERAN)
+        }
         if (berakhir) {
             _sesiBerakhir.value = true
         }

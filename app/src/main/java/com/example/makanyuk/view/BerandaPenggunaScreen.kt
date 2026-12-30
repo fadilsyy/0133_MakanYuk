@@ -6,33 +6,38 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,6 +61,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.BerandaPenggunaViewModel
 import com.example.makanyuk.viewmodel.PenyediaViewModel
@@ -65,7 +72,6 @@ private enum class StatusTampilanBerandaPengguna {
     SIAP
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BerandaPenggunaScreen(
     nama: String,
@@ -76,11 +82,14 @@ fun BerandaPenggunaScreen(
     viewModel: BerandaPenggunaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val kurangiAnimasi = LocalReducedMotion.current
     val scrollState = rememberScrollState()
     var tampilDialogLogout by rememberSaveable { mutableStateOf(false) }
-    val touchMin = dimensionResource(R.dimen.size_touch_min)
+    val paddingScreen = dimensionResource(R.dimen.padding_screen)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val paddingExtraSmall = dimensionResource(R.dimen.padding_extra_small)
+    val radiusHero = dimensionResource(R.dimen.radius_hero_bottom)
     val context = LocalContext.current
     val launcherIzinNotifikasi = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -118,25 +127,12 @@ fun BerandaPenggunaScreen(
     }
 
     LatarKaca(modifier = modifier) {
+        AturIkonStatusBar(
+            ikonTerang = statusTampilan == StatusTampilanBerandaPengguna.SIAP
+        )
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
-            topBar = {
-                AppBarKelola(
-                    judul = stringResource(R.string.judul_beranda),
-                    isScrolled = scrollState.canScrollBackward,
-                    actions = {
-                        IconButton(
-                            onClick = { tampilDialogLogout = true },
-                            modifier = Modifier.sizeIn(minWidth = touchMin, minHeight = touchMin)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.Logout,
-                                contentDescription = stringResource(R.string.cd_logout)
-                            )
-                        }
-                    }
-                )
-            },
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 NavigasiBawah(
                     tabAktif = 0,
@@ -149,140 +145,245 @@ fun BerandaPenggunaScreen(
                 onRefresh = viewModel::muatData,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .padding(bottom = innerPadding.calculateBottomPadding())
             ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.TopCenter
-                ) {
-                    AnimatedContent(
-                        targetState = statusTampilan,
-                        transitionSpec = {
-                            fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                        },
-                        label = "beranda_pengguna_state"
-                    ) { status ->
-                        when (status) {
-                            StatusTampilanBerandaPengguna.MEMUAT -> {
+                AnimatedContent(
+                    targetState = statusTampilan,
+                    transitionSpec = { transisiStatusKonten(kurangiAnimasi) },
+                    label = "beranda_pengguna_state"
+                ) { status ->
+                    when (status) {
+                        StatusTampilanBerandaPengguna.MEMUAT -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .statusBarsPadding(),
+                                contentAlignment = Alignment.TopCenter
+                            ) {
                                 SkeletonBerandaPengguna(
                                     modifier = Modifier
                                         .widthIn(max = dimensionResource(R.dimen.width_content_max))
                                         .fillMaxWidth()
-                                        .padding(
-                                            horizontal = dimensionResource(R.dimen.padding_screen),
-                                            vertical = paddingMedium
-                                        )
+                                        .padding(horizontal = paddingScreen, vertical = paddingMedium)
                                 )
                             }
+                        }
 
-                            StatusTampilanBerandaPengguna.GAGAL -> {
+                        StatusTampilanBerandaPengguna.GAGAL -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .statusBarsPadding(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                StatusKosong(
+                                    ikon = Icons.Outlined.ErrorOutline,
+                                    judul = stringResource(R.string.pesan_gagal_memuat_judul),
+                                    keterangan = uiState.pesanGagalMuat.orEmpty(),
+                                    teksTombol = stringResource(R.string.aksi_coba_lagi),
+                                    onTombolClick = viewModel::muatData
+                                )
+                            }
+                        }
+
+                        StatusTampilanBerandaPengguna.SIAP -> {
+                            val saya = uiState.saya
+                            val namaTampil = saya?.nama?.ifBlank {
+                                uiState.namaSesi.ifBlank { nama }
+                            } ?: uiState.namaSesi.ifBlank { nama }
+                            val jenisTampil = saya?.jenis ?: stringResource(
+                                if (isInstruktur) R.string.peran_instruktur else R.string.peran_asisten
+                            )
+                            val berjadwal = saya?.berjadwal_hari_ini == true
+                            val sudahMengambil = saya?.sudah_mengambil == true
+                            val teksStatus = when {
+                                sudahMengambil -> stringResource(R.string.status_sudah_mengambil)
+                                berjadwal -> stringResource(R.string.status_belum_mengambil)
+                                else -> stringResource(R.string.status_tidak_ada_jadwal)
+                            }
+                            val ikonBg = when {
+                                sudahMengambil -> WarnaMakanYuk.pandanBrand
+                                berjadwal -> WarnaMakanYuk.statusPendingContainer
+                                else -> WarnaMakanYuk.heroTrack
+                            }
+                            val ikonTint = when {
+                                sudahMengambil -> WarnaMakanYuk.onPandanBrand
+                                berjadwal -> WarnaMakanYuk.statusPending
+                                else -> WarnaMakanYuk.heroOnSurfaceMuted
+                            }
+                            val ikonStatus = when {
+                                sudahMengambil -> Icons.Filled.CheckCircle
+                                berjadwal -> Icons.Outlined.Schedule
+                                else -> Icons.Outlined.CalendarMonth
+                            }
+                            val daftarHariTampil = saya?.hari?.takeIf { it.isNotEmpty() }
+                                ?.joinToString(", ")
+                                ?: stringResource(R.string.label_belum_ada_jadwal)
+
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(scrollState)
+                                    .padding(bottom = dimensionResource(R.dimen.padding_large)),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                // Full-Bleed Espresso Hero
                                 Box(
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(
+                                            color = WarnaMakanYuk.heroSurface,
+                                            shape = RoundedCornerShape(
+                                                bottomStart = radiusHero,
+                                                bottomEnd = radiusHero
+                                            )
+                                        )
+                                        .statusBarsPadding()
+                                        .padding(
+                                            start = paddingScreen,
+                                            end = paddingScreen,
+                                            top = paddingMedium,
+                                            bottom = dimensionResource(R.dimen.padding_large)
+                                        ),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    StatusKosong(
-                                        ikon = Icons.Outlined.ErrorOutline,
-                                        judul = stringResource(R.string.pesan_gagal_memuat_judul),
-                                        keterangan = uiState.pesanGagalMuat.orEmpty(),
-                                        teksTombol = stringResource(R.string.aksi_coba_lagi),
-                                        onTombolClick = viewModel::muatData
-                                    )
-                                }
-                            }
+                                    Column(
+                                        modifier = Modifier
+                                            .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                                            .fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .padding(end = paddingSmall)
+                                            ) {
+                                                if (!saya?.hari_ini.isNullOrBlank()) {
+                                                    Text(
+                                                        text = saya?.hari_ini.orEmpty(),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = WarnaMakanYuk.heroOnSurfaceMuted
+                                                    )
+                                                }
+                                                Text(
+                                                    text = stringResource(R.string.format_sapaan, namaTampil),
+                                                    style = MaterialTheme.typography.titleLarge,
+                                                    color = WarnaMakanYuk.heroOnSurface,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                            Surface(
+                                                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
+                                                color = WarnaMakanYuk.heroCardSurface,
+                                                contentColor = WarnaMakanYuk.heroOnSurface
+                                            ) {
+                                                Text(
+                                                    text = jenisTampil,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    modifier = Modifier.padding(
+                                                        horizontal = dimensionResource(R.dimen.padding_row_vertical),
+                                                        vertical = paddingExtraSmall
+                                                    )
+                                                )
+                                            }
+                                        }
 
-                            StatusTampilanBerandaPengguna.SIAP -> {
-                                val saya = uiState.saya
-                                val namaTampil = saya?.nama?.ifBlank {
-                                    uiState.namaSesi.ifBlank { nama }
-                                } ?: uiState.namaSesi.ifBlank { nama }
-                                val jenisTampil = saya?.jenis ?: stringResource(
-                                    if (isInstruktur) {
-                                        R.string.peran_instruktur
-                                    } else {
-                                        R.string.peran_asisten
+                                        Surface(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card)),
+                                            color = WarnaMakanYuk.heroCardSurface,
+                                            border = BorderStroke(
+                                                dimensionResource(R.dimen.border_width),
+                                                WarnaMakanYuk.heroBorder
+                                            )
+                                        ) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(paddingMedium),
+                                                verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(paddingMedium)
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(dimensionResource(R.dimen.size_avatar_list))
+                                                            .background(
+                                                                color = ikonBg,
+                                                                shape = RoundedCornerShape(
+                                                                    dimensionResource(R.dimen.radius_icon_box)
+                                                                )
+                                                            ),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = ikonStatus,
+                                                            contentDescription = null,
+                                                            tint = ikonTint,
+                                                            modifier = Modifier.size(
+                                                                dimensionResource(R.dimen.size_icon_small)
+                                                            )
+                                                        )
+                                                    }
+                                                    Text(
+                                                        text = teksStatus,
+                                                        style = MaterialTheme.typography.titleMedium,
+                                                        color = WarnaMakanYuk.heroOnSurface,
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                }
+                                                if (berjadwal && !sudahMengambil) {
+                                                    val interactionScan = remember { MutableInteractionSource() }
+                                                    Button(
+                                                        onClick = { onPilihTab(1) },
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .heightIn(min = dimensionResource(R.dimen.height_button))
+                                                            .skalaTekan(enabled = true, interactionSource = interactionScan),
+                                                        interactionSource = interactionScan,
+                                                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                                                        colors = ButtonDefaults.buttonColors(
+                                                            containerColor = WarnaMakanYuk.pandanBrand,
+                                                            contentColor = WarnaMakanYuk.onPandanBrand
+                                                        )
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Outlined.QrCodeScanner,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
+                                                        )
+                                                        Spacer(modifier = Modifier.width(paddingSmall))
+                                                        Text(
+                                                            text = stringResource(R.string.aksi_scan_qr_sekarang),
+                                                            style = MaterialTheme.typography.labelLarge
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
-                                )
-                                val instrukturAktif = jenisTampil == stringResource(R.string.peran_instruktur)
-                                val berjadwal = saya?.berjadwal_hari_ini == true
-                                val sudahMengambil = saya?.sudah_mengambil == true
-                                val teksStatus = when {
-                                    sudahMengambil -> stringResource(R.string.status_sudah_mengambil)
-                                    berjadwal -> stringResource(R.string.status_belum_mengambil)
-                                    else -> stringResource(R.string.status_tidak_ada_jadwal)
                                 }
-                                val ikonStatusTint = when {
-                                    sudahMengambil -> WarnaMakanYuk.statusSuccess
-                                    berjadwal -> MaterialTheme.colorScheme.tertiary
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                                val ikonStatus = when {
-                                    sudahMengambil -> Icons.Filled.CheckCircle
-                                    berjadwal -> Icons.Outlined.Schedule
-                                    else -> Icons.Outlined.CalendarMonth
-                                }
-                                val daftarHariTampil = saya?.hari?.takeIf { it.isNotEmpty() }
-                                    ?.joinToString(", ")
-                                    ?: stringResource(R.string.label_belum_ada_jadwal)
 
                                 Column(
                                     modifier = Modifier
                                         .widthIn(max = dimensionResource(R.dimen.width_content_max))
                                         .fillMaxWidth()
-                                        .verticalScroll(scrollState)
-                                        .padding(
-                                            horizontal = dimensionResource(R.dimen.padding_screen),
-                                            vertical = paddingMedium
-                                        ),
-                                    verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                                        .padding(horizontal = paddingScreen, vertical = paddingMedium),
+                                    verticalArrangement = Arrangement.spacedBy(paddingSmall)
                                 ) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(paddingSmall)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.format_sapaan, namaTampil),
-                                            style = MaterialTheme.typography.headlineSmall,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        ChipStatus(
-                                            teks = jenisTampil,
-                                            varian = if (instrukturAktif) {
-                                                VarianStatusChip.INSTRUKTUR
-                                            } else {
-                                                VarianStatusChip.ASISTEN
-                                            }
-                                        )
-                                    }
-
-                                    KartuKaca {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(paddingSmall)
-                                        ) {
-                                            Icon(
-                                                imageVector = ikonStatus,
-                                                contentDescription = null,
-                                                tint = ikonStatusTint,
-                                                modifier = Modifier.size(
-                                                    dimensionResource(R.dimen.size_icon)
-                                                )
-                                            )
-                                            Text(
-                                                text = teksStatus,
-                                                style = MaterialTheme.typography.titleMedium,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                        }
-                                    }
-
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .animasiMasukBertahap(index = 0),
                                         horizontalArrangement = Arrangement.spacedBy(paddingSmall)
                                     ) {
                                         KartuKaca(modifier = Modifier.weight(1f)) {
@@ -295,37 +396,31 @@ fun BerandaPenggunaScreen(
                                                 text = saya?.hari_ini.orEmpty(),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = MaterialTheme.colorScheme.onSurface,
-                                                modifier = Modifier.padding(
-                                                    top = dimensionResource(R.dimen.padding_extra_small)
-                                                )
+                                                modifier = Modifier.padding(top = paddingExtraSmall)
                                             )
                                         }
                                         KartuKaca(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = stringResource(R.string.label_jadwal_hari_ini),
+                                                text = stringResource(R.string.label_berjadwal),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
-                                            Box(
-                                                modifier = Modifier.padding(
-                                                    top = dimensionResource(R.dimen.padding_extra_small)
-                                                )
-                                            ) {
-                                                ChipStatus(
-                                                    teks = stringResource(
-                                                        if (berjadwal) R.string.status_ya else R.string.status_tidak
-                                                    ),
-                                                    varian = if (berjadwal) {
-                                                        VarianStatusChip.SUKSES
-                                                    } else {
-                                                        VarianStatusChip.MENUNGGU
-                                                    }
-                                                )
-                                            }
+                                            Text(
+                                                text = stringResource(
+                                                    if (berjadwal) R.string.status_ya else R.string.status_tidak
+                                                ),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = if (berjadwal) {
+                                                    MaterialTheme.colorScheme.secondary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                                modifier = Modifier.padding(top = paddingExtraSmall)
+                                            )
                                         }
                                     }
 
-                                    KartuKaca {
+                                    KartuKaca(modifier = Modifier.animasiMasukBertahap(index = 1)) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             verticalAlignment = Alignment.CenterVertically,

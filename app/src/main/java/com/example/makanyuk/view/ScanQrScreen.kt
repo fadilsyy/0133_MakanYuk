@@ -17,6 +17,12 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +36,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -40,15 +47,16 @@ import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FlashOff
 import androidx.compose.material.icons.outlined.FlashOn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -61,7 +69,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -74,6 +84,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.PenyediaViewModel
 import com.example.makanyuk.viewmodel.ScanQrViewModel
@@ -373,15 +384,52 @@ fun ScanQrScreen(
                                         },
                                         modifier = Modifier.fillMaxSize()
                                     )
+                                    val ukuranFrame = dimensionResource(R.dimen.size_scan_frame)
+                                    val kurangiAnimasi = LocalReducedMotion.current
+                                    val scanOffsetMaxPx = with(LocalDensity.current) {
+                                        (ukuranFrame - dimensionResource(R.dimen.padding_large)).toPx()
+                                    }
+                                    val scanProgress by if (kurangiAnimasi) {
+                                        remember { mutableStateOf(0.5f) }
+                                    } else {
+                                        rememberInfiniteTransition(label = "scan_line")
+                                            .animateFloat(
+                                                initialValue = 0f,
+                                                targetValue = 1f,
+                                                animationSpec = infiniteRepeatable(
+                                                    animation = tween(2200, easing = LinearEasing),
+                                                    repeatMode = RepeatMode.Reverse
+                                                ),
+                                                label = "scan_line_y"
+                                            )
+                                    }
                                     Box(
                                         modifier = Modifier
-                                            .size(dimensionResource(R.dimen.size_scan_frame))
+                                            .size(ukuranFrame)
                                             .border(
                                                 width = dimensionResource(R.dimen.border_width_scan),
-                                                color = MaterialTheme.colorScheme.primary,
+                                                color = WarnaMakanYuk.pandanBrand,
                                                 shape = shapeKartu
-                                            )
-                                    )
+                                            ),
+                                        contentAlignment = Alignment.TopCenter
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(
+                                                    horizontal = dimensionResource(R.dimen.padding_medium),
+                                                    vertical = dimensionResource(R.dimen.padding_small)
+                                                )
+                                                .height(dimensionResource(R.dimen.size_scan_line))
+                                                .graphicsLayer {
+                                                    translationY = scanProgress * scanOffsetMaxPx
+                                                }
+                                                .background(
+                                                    color = WarnaMakanYuk.pandanBrand,
+                                                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill))
+                                                )
+                                        )
+                                    }
                                     if (uiState.sedangMemproses) {
                                         Box(
                                             modifier = Modifier
@@ -441,7 +489,7 @@ fun ScanQrScreen(
     }
 
     uiState.hasilScan?.let { hasil ->
-        val shapeDialog = RoundedCornerShape(dimensionResource(R.dimen.radius_extra_large))
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val containerIkon = if (hasil.berhasil) {
             WarnaMakanYuk.statusSuccessContainer
         } else {
@@ -458,28 +506,36 @@ fun ScanQrScreen(
             Icons.Outlined.ErrorOutline
         }
 
-        AlertDialog(
+        ModalBottomSheet(
             onDismissRequest = {
                 viewModel.resetScan()
                 if (hasil.berhasil) onKeBeranda()
             },
-            modifier = Modifier
-                .widthIn(max = dimensionResource(R.dimen.width_dialog_max))
-                .border(
-                    width = dimensionResource(R.dimen.border_width),
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    shape = shapeDialog
-                ),
-            shape = shapeDialog,
+            sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            tonalElevation = dimensionResource(R.dimen.elevation_dialog),
-            icon = {
+            shape = RoundedCornerShape(
+                topStart = dimensionResource(R.dimen.radius_extra_large),
+                topEnd = dimensionResource(R.dimen.radius_extra_large)
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(
+                        start = dimensionResource(R.dimen.padding_large),
+                        end = dimensionResource(R.dimen.padding_large),
+                        bottom = dimensionResource(R.dimen.padding_large)
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+            ) {
                 Box(
                     modifier = Modifier
-                        .size(dimensionResource(R.dimen.size_icon_container))
+                        .size(dimensionResource(R.dimen.size_avatar_profile))
                         .background(
                             color = containerIkon,
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -490,8 +546,6 @@ fun ScanQrScreen(
                         modifier = Modifier.size(dimensionResource(R.dimen.size_icon))
                     )
                 }
-            },
-            title = {
                 Text(
                     text = stringResource(
                         if (hasil.berhasil) {
@@ -504,8 +558,6 @@ fun ScanQrScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
-            },
-            text = {
                 Text(
                     text = hasil.pesan,
                     style = MaterialTheme.typography.bodyMedium,
@@ -513,18 +565,16 @@ fun ScanQrScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
-            },
-            confirmButton = {
                 TombolUtama(
                     teks = stringResource(R.string.aksi_ke_beranda),
                     onClick = {
                         viewModel.resetScan()
                         onKeBeranda()
                     },
-                    compact = true
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
-        )
+        }
     }
 
     if (tampilDialogLogout) {

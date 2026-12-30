@@ -3,11 +3,16 @@ package com.example.makanyuk.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.res.colorResource
 import com.example.makanyuk.R
 
+val LocalReducedMotion = compositionLocalOf { false }
+
 @Composable
 fun MakanYukTheme(
+    reducedMotion: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val background = colorResource(R.color.background)
@@ -56,9 +61,11 @@ fun MakanYukTheme(
         surfaceContainerLowest = surfaceContainerLowest
     )
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = rememberTipografi(),
-        content = content
-    )
+    CompositionLocalProvider(LocalReducedMotion provides reducedMotion) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = rememberTipografi(),
+            content = content
+        )
+    }
 }

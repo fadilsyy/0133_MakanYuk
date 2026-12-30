@@ -1,5 +1,11 @@
 package com.example.makanyuk.uicontroller
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -51,7 +57,10 @@ import com.example.makanyuk.uicontroller.route.DestinasiLogin
 import com.example.makanyuk.uicontroller.route.DestinasiPengambilanHariIni
 import com.example.makanyuk.uicontroller.route.DestinasiQrHarian
 import com.example.makanyuk.uicontroller.route.DestinasiScanQr
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.view.BerandaAdminScreen
+import com.example.makanyuk.view.DURASI_KELUAR_MS
+import com.example.makanyuk.view.DURASI_MASUK_MS
 import com.example.makanyuk.view.BerandaPenggunaScreen
 import com.example.makanyuk.view.BroadcastScreen
 import com.example.makanyuk.view.DetailAdminScreen
@@ -99,6 +108,8 @@ fun PetaNavigasi(
 ) {
     val statusSesi by sesiViewModel.statusSesi.collectAsState()
     val sesiBerakhir by sesiViewModel.sesiBerakhir.collectAsState()
+    val reducedMotion by sesiViewModel.reducedMotion.collectAsState()
+    val kurangiAnimasi = LocalReducedMotion.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
@@ -147,6 +158,7 @@ fun PetaNavigasi(
     val routeBerandaAktif = sesiAktif?.let { routeBerandaDariPeran(it.peran) }
         ?: DestinasiBerandaSuperAdmin.route
     val namaPengguna = sesiAktif?.nama.orEmpty()
+    val unamePengguna = sesiAktif?.uname.orEmpty()
 
     val logout: () -> Unit = {
         sesiViewModel.logout()
@@ -177,7 +189,34 @@ fun PetaNavigasi(
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        modifier = modifier
+        modifier = modifier,
+        enterTransition = {
+            if (kurangiAnimasi) {
+                fadeIn(tween(DURASI_KELUAR_MS))
+            } else {
+                fadeIn(tween(DURASI_MASUK_MS, easing = FastOutSlowInEasing)) +
+                    slideInHorizontally(tween(DURASI_MASUK_MS, easing = FastOutSlowInEasing)) { it / 16 }
+            }
+        },
+        exitTransition = {
+            fadeOut(tween(DURASI_KELUAR_MS, easing = FastOutSlowInEasing))
+        },
+        popEnterTransition = {
+            if (kurangiAnimasi) {
+                fadeIn(tween(DURASI_KELUAR_MS))
+            } else {
+                fadeIn(tween(DURASI_MASUK_MS, easing = FastOutSlowInEasing)) +
+                    slideInHorizontally(tween(DURASI_MASUK_MS, easing = FastOutSlowInEasing)) { -it / 16 }
+            }
+        },
+        popExitTransition = {
+            if (kurangiAnimasi) {
+                fadeOut(tween(DURASI_KELUAR_MS))
+            } else {
+                fadeOut(tween(DURASI_KELUAR_MS, easing = FastOutSlowInEasing)) +
+                    slideOutHorizontally(tween(DURASI_KELUAR_MS, easing = FastOutSlowInEasing)) { it / 16 }
+            }
+        }
     ) {
         composable(DestinasiLogin.route) {
             LoginScreen(
@@ -208,7 +247,10 @@ fun PetaNavigasi(
                 onKelolaPeriode = { navController.navigate(DestinasiKelolaPeriode.route) },
                 onQrHarian = { navController.navigate(DestinasiQrHarian.route) },
                 onBroadcast = { navController.navigate(DestinasiBroadcast.route) },
-                onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) }
+                onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) },
+                unameAdmin = unamePengguna,
+                reducedMotion = reducedMotion,
+                onUbahReducedMotion = sesiViewModel::ubahReducedMotion
             )
         }
 
@@ -227,7 +269,10 @@ fun PetaNavigasi(
                 onKelolaPeriode = { navController.navigate(DestinasiKelolaPeriode.route) },
                 onQrHarian = { navController.navigate(DestinasiQrHarian.route) },
                 onBroadcast = { navController.navigate(DestinasiBroadcast.route) },
-                onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) }
+                onLogBroadcast = { navController.navigate(DestinasiLogBroadcast.route) },
+                unameAdmin = unamePengguna,
+                reducedMotion = reducedMotion,
+                onUbahReducedMotion = sesiViewModel::ubahReducedMotion
             )
         }
 
@@ -263,7 +308,9 @@ fun PetaNavigasi(
                 nama = namaPengguna,
                 isInstruktur = isInstruktur,
                 onLogout = logout,
-                onPilihTab = pilihTabPengguna
+                onPilihTab = pilihTabPengguna,
+                reducedMotion = reducedMotion,
+                onUbahReducedMotion = sesiViewModel::ubahReducedMotion
             )
         }
 

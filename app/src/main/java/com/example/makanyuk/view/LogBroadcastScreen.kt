@@ -2,10 +2,6 @@ package com.example.makanyuk.view
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -48,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
+import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.FilterLogBroadcast
 import com.example.makanyuk.viewmodel.LogBroadcastViewModel
@@ -189,11 +186,10 @@ fun LogBroadcastScreen(
                             .weight(1f)
                             .fillMaxWidth()
                     ) {
+                        val kurangiAnimasi = LocalReducedMotion.current
                         AnimatedContent(
                             targetState = statusTampilan,
-                            transitionSpec = {
-                                fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                            },
+                            transitionSpec = { transisiStatusKonten(kurangiAnimasi) },
                             label = "log_broadcast_state"
                         ) { status ->
                             when (status) {

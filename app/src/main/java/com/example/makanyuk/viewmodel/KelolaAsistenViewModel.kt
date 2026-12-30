@@ -28,7 +28,9 @@ data class KelolaAsistenUiState(
     val passwordBaru: String = "",
     val errorPasswordBaru: String? = null,
     val errorDialogReset: String? = null,
-    val sedangReset: Boolean = false
+    val sedangReset: Boolean = false,
+    val konfirmasiEksporCsv: Boolean = false,
+    val sedangUnduhTemplate: Boolean = false
 )
 
 class KelolaAsistenViewModel(
@@ -46,6 +48,58 @@ class KelolaAsistenViewModel(
 
     fun hapusPesan() {
         _pesan.value = null
+    }
+
+    fun mintaEksporCsv() {
+        if (!_uiState.value.sedangUnduhTemplate) {
+            _uiState.update { it.copy(konfirmasiEksporCsv = true) }
+        }
+    }
+
+    fun batalEksporCsv() {
+        if (!_uiState.value.sedangUnduhTemplate) {
+            _uiState.update { it.copy(konfirmasiEksporCsv = false) }
+        }
+    }
+
+    fun siapkanTemplateCsv(onSiapSimpan: (namaBerkas: String, konten: String) -> Unit) {
+        if (_uiState.value.sedangUnduhTemplate) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangUnduhTemplate = true) }
+            when (val hasil = anggotaRepository.ambilTemplateCsv()) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(konfirmasiEksporCsv = false, sedangUnduhTemplate = false)
+                    }
+                    onSiapSimpan(hasil.data.nama_berkas, hasil.data.konten_csv)
+                }
+
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(konfirmasiEksporCsv = false, sedangUnduhTemplate = false)
+                    }
+                    if (hasil.kode != 401) {
+                        _pesan.value = hasil.pesan.ifBlank {
+                            konteks.getString(R.string.pesan_kesalahan_umum)
+                        }
+                    }
+                }
+
+                HasilApi.TidakTerhubung -> {
+                    _uiState.update {
+                        it.copy(konfirmasiEksporCsv = false, sedangUnduhTemplate = false)
+                    }
+                    _pesan.value = konteks.getString(R.string.pesan_tidak_terhubung)
+                }
+            }
+        }
+    }
+
+    fun catatHasilSimpanTemplate(berhasil: Boolean) {
+        _pesan.value = konteks.getString(
+            if (berhasil) R.string.pesan_template_csv_tersimpan
+            else R.string.pesan_template_csv_gagal_simpan
+        )
     }
 
     fun muatDaftar() {
