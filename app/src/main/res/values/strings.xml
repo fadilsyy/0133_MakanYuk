@@ -99,8 +99,8 @@
     <string name="pencarian_periode">Cari tahun ajaran atau semester</string>
 
     <!-- Impor CSV -->
-    <string name="impor_penjelasan_format">Kolom wajib: username, password, nama, telegram, role (Asisten/Instruktur).</string>
-    <string name="impor_jadwal_penjelasan_format">Kolom wajib: username, kode_mk, hari. Beberapa hari dalam satu baris dipisah titik koma (;), misalnya Senin;Rabu.</string>
+    <string name="impor_penjelasan_format">Gunakan Template CSV untuk mengisi data Asisten atau Instruktur dengan format yang sesuai.</string>
+    <string name="impor_jadwal_penjelasan_format">Gunakan Template CSV untuk mengisi jadwal. Untuk beberapa hari dalam satu baris, pisahkan dengan titik koma (;), misalnya Senin;Rabu.</string>
     <string name="impor_catatan_batal">Jika ada baris gagal, seluruh impor dibatalkan.</string>
     <string name="aksi_template_csv">Template CSV</string>
     <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
@@ -122,7 +122,7 @@
     <string name="broadcast_status_aktif">Aktif</string>
     <string name="broadcast_status_siap">Siap kirim</string>
     <string name="broadcast_status_di_luar_jam">Di luar jam</string>
-    <string name="broadcast_status_fcm_mati">FCM nonaktif</string>
+    <string name="broadcast_status_fcm_mati">Notifikasi nonaktif</string>
     <string name="format_broadcast_penerima">Belum ambil: %1$d orang (%2$d terdaftar notifikasi)</string>
     <string name="format_broadcast_putaran">Pengiriman ke-%1$d dimulai %2$s WIB</string>
     <string name="format_broadcast_berikutnya">Pengingat berikutnya: %1$s WIB</string>
@@ -209,7 +209,7 @@
     <string name="validasi_uname_wajib">Username wajib diisi</string>
     <string name="validasi_uname_min">Username minimal 3 karakter</string>
     <string name="validasi_uname_maks">Username maksimal 15 karakter</string>
-    <string name="validasi_uname_format">Username hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung tanpa -- atau ..</string>
+    <string name="validasi_uname_format">Username hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung tanpa tanda hubung atau titik berurutan</string>
     <string name="validasi_password_wajib">Password wajib diisi</string>
     <string name="validasi_password_min">Password minimal 8 karakter</string>
     <string name="validasi_password_maks">Password maksimal 72 karakter</string>
@@ -220,11 +220,11 @@
     <string name="validasi_nama_wajib">Nama wajib diisi</string>
     <string name="validasi_nama_min">Nama minimal 2 karakter</string>
     <string name="validasi_nama_maks">Nama maksimal 50 karakter</string>
-    <string name="validasi_nama_format">Nama harus diawali huruf dan hanya boleh memuat huruf, angka, spasi, titik, koma, atau tanda hubung tanpa --</string>
+    <string name="validasi_nama_format">Nama harus diawali huruf dan hanya boleh memuat huruf, angka, spasi, titik, koma, atau tanda hubung tanpa tanda hubung berurutan</string>
     <string name="validasi_no_tlpn_wajib">No. telepon wajib diisi</string>
     <string name="validasi_no_tlpn_min">No. telepon minimal 10 karakter</string>
     <string name="validasi_no_tlpn_maks">No. telepon maksimal 15 karakter</string>
-    <string name="validasi_no_tlpn_format">No. telepon harus diawali +62, 62, atau 0 diikuti 8 sampai 14 digit angka</string>
+    <string name="validasi_no_tlpn_format">Format no. telepon tidak sesuai (contoh: 081234567890/+6281234567890)</string>
     <string name="validasi_alamat_wajib">Alamat wajib diisi</string>
     <string name="validasi_alamat_min">Alamat minimal 5 karakter</string>
     <string name="validasi_alamat_maks">Alamat maksimal 255 karakter</string>
@@ -238,13 +238,13 @@
     <string name="validasi_kode_mk_isi">Kode mata kuliah wajib diisi</string>
     <string name="validasi_kode_mk_min">Kode mata kuliah minimal 2 karakter</string>
     <string name="validasi_kode_mk_maks">Kode mata kuliah maksimal 15 karakter</string>
-    <string name="validasi_kode_mk_format">Kode mata kuliah hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung tanpa -- atau ..</string>
+    <string name="validasi_kode_mk_format">Kode mata kuliah hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung tanpa tanda hubung atau titik berurutan</string>
     <string name="validasi_nama_mk_wajib">Nama mata kuliah wajib diisi</string>
     <string name="validasi_nama_mk_min">Nama mata kuliah minimal 2 karakter</string>
     <string name="validasi_nama_mk_maks">Nama mata kuliah maksimal 100 karakter</string>
     <string name="validasi_nama_mk_format">Nama mata kuliah memuat karakter yang tidak diizinkan</string>
     <string name="validasi_tahun_ajaran_wajib">Tahun ajaran wajib diisi</string>
-    <string name="validasi_tahun_ajaran_format">Tahun ajaran harus berformat YYYY/YYYY berurutan (contoh: 2026/2027)</string>
+    <string name="validasi_tahun_ajaran_format">Format tahun ajaran tidak sesuai, gunakan tahun berurutan (contoh: 2026/2027)</string>
     <string name="validasi_semester_wajib">Semester wajib dipilih</string>
     <string name="validasi_semester_format">Semester harus bernilai Ganjil atau Genap</string>
     <string name="validasi_hari_wajib">Hari wajib diisi</string>
@@ -269,7 +269,7 @@
     <string name="format_terpilih">%1$d dipilih</string>
     <string name="aksi_hapus_terpilih">Hapus (%1$d)</string>
     <string name="dialog_hapus_banyak_data_pesan">Hapus %1$d data terpilih? Tindakan ini tidak dapat dibatalkan.</string>
-    <string name="pesan_tidak_dapat_dihapus_akun">Akun ini masih terhubung dengan jadwal atau transaksi aktif dan tidak dapat dihapus</string>
+    <string name="pesan_tidak_dapat_dihapus_akun">Akun ini masih terhubung dengan jadwal atau riwayat aktivitas aktif dan tidak dapat dihapus</string>
     <string name="pesan_tidak_dapat_dihapus_matakuliah">Mata kuliah ini masih digunakan pada jadwal dan tidak dapat dihapus</string>
     <string name="pesan_tidak_dapat_dihapus_periode">Periode ini masih digunakan pada jadwal atau pengambilan dan tidak dapat dihapus</string>
     <string name="pesan_tidak_dapat_dihapus_periode_aktif">Periode yang sedang aktif tidak dapat dihapus. Aktifkan periode lain terlebih dahulu.</string>
@@ -291,8 +291,8 @@
     <string name="aksi_coba_lagi">Coba lagi</string>
 
     <!-- Pesan dan status kosong -->
-    <string name="pesan_alamat_server_belum_diisi">Alamat server belum diisi</string>
-    <string name="pesan_tidak_terhubung">Tidak dapat terhubung ke server</string>
+    <string name="pesan_alamat_server_belum_diisi">Layanan belum siap digunakan</string>
+    <string name="pesan_tidak_terhubung">Tidak dapat terhubung, periksa koneksi internet Anda</string>
     <string name="pesan_sesi_berakhir">Sesi berakhir, silakan masuk lagi</string>
     <string name="pesan_kesalahan_umum">Terjadi kesalahan, silakan coba lagi</string>
     <string name="pesan_data_tidak_ditemukan">Data tidak ditemukan</string>
@@ -320,7 +320,7 @@
     <string name="pesan_kamera_gagal_keterangan">Pastikan kamera tidak sedang digunakan aplikasi lain.</string>
     <string name="pesan_scan_berhasil_default">Pengambilan makan siang dicatat</string>
     <string name="pesan_saran_nonaktifkan_akun">%1$s. Nonaktifkan melalui menu Ubah.</string>
-    <string name="pesan_retensi_jadwal_12_bulan">Jadwal yang sudah memiliki transaksi kurang dari 12 bulan tidak dapat dihapus.</string>
+    <string name="pesan_retensi_jadwal_12_bulan">Jadwal yang sudah memiliki riwayat aktivitas kurang dari 12 bulan tidak dapat dihapus.</string>
     <string name="pesan_retensi_log_12_bulan">Log berusia kurang dari 12 bulan tidak dapat dihapus.</string>
     <string name="pesan_kosong_matakuliah_judul">Belum ada mata kuliah</string>
     <string name="pesan_kosong_periode_judul">Belum ada periode</string>
