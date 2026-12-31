@@ -3,6 +3,7 @@ package com.example.makanyuk.repositori
 import com.example.makanyuk.apiservice.ApiService
 import com.example.makanyuk.modeldata.LoginRequest
 import com.example.makanyuk.modeldata.LogoutRequest
+import com.example.makanyuk.modeldata.PerangkatRequest
 import com.example.makanyuk.modeldata.RefreshRequest
 import com.example.makanyuk.modeldata.RefreshResponse
 import com.example.makanyuk.modeldata.SesiModel
@@ -25,5 +26,13 @@ class AuthRepository(
     suspend fun logout(accessToken: String, refreshToken: String?): HasilApi<Unit> =
         panggilApiTanpaData(apiService, json) {
             it.logout("Bearer $accessToken", LogoutRequest(refresh_token = refreshToken))
+        }
+
+    suspend fun hapusPerangkat(accessToken: String, fcmToken: String): HasilApi<Unit> =
+        panggilApiTanpaData(apiService, json) {
+            it.hapusPerangkat(
+                request = PerangkatRequest(fcm_token = fcmToken),
+                otorisasi = "Bearer $accessToken"
+            )
         }
 }

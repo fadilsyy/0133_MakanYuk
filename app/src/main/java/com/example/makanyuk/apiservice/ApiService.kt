@@ -327,6 +327,7 @@ interface ApiService {
 
     @HTTP(method = "DELETE", path = "perangkat", hasBody = true)
     suspend fun hapusPerangkat(
-        @Body request: PerangkatRequest
+        @Body request: PerangkatRequest,
+        @Header("Authorization") otorisasi: String? = null
     ): Response<ResponsApi<JsonElement>>
 }

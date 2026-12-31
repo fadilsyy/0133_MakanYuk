@@ -148,13 +148,29 @@ fun InformasiScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                StatusKosong(
-                                    ikon = Icons.Outlined.ErrorOutline,
-                                    judul = stringResource(R.string.pesan_gagal_memuat_judul),
-                                    keterangan = uiState.pesanGagalMuat.orEmpty(),
-                                    teksTombol = stringResource(R.string.aksi_coba_lagi),
-                                    onTombolClick = viewModel::muatData
-                                )
+                                Column(
+                                    modifier = Modifier
+                                        .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                                        .fillMaxWidth()
+                                        .padding(horizontal = dimensionResource(R.dimen.padding_screen)),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                                ) {
+                                    StatusKosong(
+                                        ikon = Icons.Outlined.ErrorOutline,
+                                        judul = stringResource(R.string.pesan_gagal_memuat_judul),
+                                        keterangan = uiState.pesanGagalMuat.orEmpty(),
+                                        teksTombol = stringResource(R.string.aksi_coba_lagi),
+                                        onTombolClick = viewModel::muatData
+                                    )
+                                    TombolDestruktif(
+                                        teks = stringResource(R.string.aksi_keluar),
+                                        onClick = { tampilDialogLogout = true },
+                                        ikon = Icons.AutoMirrored.Outlined.Logout,
+                                        compact = false,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
                             }
                         }
 

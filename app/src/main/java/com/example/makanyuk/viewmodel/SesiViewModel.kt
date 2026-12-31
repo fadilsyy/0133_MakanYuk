@@ -12,6 +12,7 @@ import com.example.makanyuk.repositori.SesiRepository
 import com.example.makanyuk.repositori.ambilWaktuKedaluwarsaJwtMs
 import com.example.makanyuk.repositori.apakahJwtKedaluwarsa
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -102,34 +103,41 @@ class SesiViewModel(
     fun logout() {
         viewModelScope.launch {
             val sesi = sesiRepository.ambilSesi()
-            if (
-                sesi != null &&
-                (sesi.peran == "Asisten" || sesi.peran == "Instruktur") &&
-                !apakahJwtKedaluwarsa(sesi.access_token)
-            ) {
-                val tokenFcm = PengelolaNotifikasi.ambilTokenFcm(konteks)
-                if (!tokenFcm.isNullOrBlank()) {
-                    broadcastRepository.hapusPerangkat(tokenFcm)
-                }
-            }
-            var accessToken = sesiRepository.ambilAccessToken()
-            var refreshToken = sesiRepository.ambilRefreshToken()
-            if (
-                !accessToken.isNullOrBlank() &&
-                apakahJwtKedaluwarsa(accessToken) &&
-                !refreshToken.isNullOrBlank() &&
-                !apakahJwtKedaluwarsa(refreshToken)
-            ) {
-                val hasilRefresh = authRepository.refreshToken(refreshToken)
-                if (hasilRefresh is HasilApi.Sukses) {
-                    accessToken = hasilRefresh.data.access_token
-                    refreshToken = hasilRefresh.data.refresh_token ?: refreshToken
-                }
-            }
-            if (!accessToken.isNullOrBlank()) {
-                authRepository.logout(accessToken, refreshToken)
-            }
             sesiRepository.hapusSesi(berakhir = false)
+            if (sesi == null) return@launch
+
+            // Best-effort di latar belakang agar logout lokal tetap instan meski server mati
+            viewModelScope.launch {
+                withTimeoutOrNull(5_000L) {
+                    var accessToken = sesi.access_token
+                    var refreshToken: String? = sesi.refresh_token
+                    if (
+                        accessToken.isNotBlank() &&
+                        apakahJwtKedaluwarsa(accessToken) &&
+                        !refreshToken.isNullOrBlank() &&
+                        !apakahJwtKedaluwarsa(refreshToken)
+                    ) {
+                        val hasilRefresh = authRepository.refreshToken(refreshToken)
+                        if (hasilRefresh is HasilApi.Sukses) {
+                            accessToken = hasilRefresh.data.access_token
+                            refreshToken = hasilRefresh.data.refresh_token ?: refreshToken
+                        }
+                    }
+                    if (
+                        (sesi.peran == "Asisten" || sesi.peran == "Instruktur") &&
+                        accessToken.isNotBlank() &&
+                        !apakahJwtKedaluwarsa(accessToken)
+                    ) {
+                        val tokenFcm = PengelolaNotifikasi.ambilTokenFcm(konteks)
+                        if (!tokenFcm.isNullOrBlank()) {
+                            authRepository.hapusPerangkat(accessToken, tokenFcm)
+                        }
+                    }
+                    if (accessToken.isNotBlank()) {
+                        authRepository.logout(accessToken, refreshToken)
+                    }
+                }
+            }
         }
     }
 
