@@ -190,6 +190,15 @@ object PenyediaViewModel {
         }
         initializer {
             val container = aplikasiMakanYuk().container
+            ImporCsvJadwalViewModel(
+                savedStateHandle = createSavedStateHandle(),
+                jadwalRepository = container.jadwalRepository,
+                masterRepository = container.masterRepository,
+                konteks = container.konteks
+            )
+        }
+        initializer {
+            val container = aplikasiMakanYuk().container
             BroadcastViewModel(
                 broadcastRepository = container.broadcastRepository,
                 konteks = container.konteks

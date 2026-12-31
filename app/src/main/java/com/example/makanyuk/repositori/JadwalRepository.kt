@@ -3,10 +3,13 @@ package com.example.makanyuk.repositori
 import com.example.makanyuk.apiservice.ApiService
 import com.example.makanyuk.modeldata.DetailJadwalModel
 import com.example.makanyuk.modeldata.HapusBanyakJadwalRequest
+import com.example.makanyuk.modeldata.HasilImporCsvJadwalModel
+import com.example.makanyuk.modeldata.ImporCsvJadwalRequest
 import com.example.makanyuk.modeldata.JadwalModel
 import com.example.makanyuk.modeldata.MatakuliahModel
 import com.example.makanyuk.modeldata.RingkasanModel
 import com.example.makanyuk.modeldata.TambahJadwalRequest
+import com.example.makanyuk.modeldata.TemplateCsvModel
 import com.example.makanyuk.modeldata.UbahJadwalRequest
 import kotlinx.serialization.json.Json
 
@@ -93,4 +96,20 @@ class JadwalRepository(
 
     suspend fun ambilRingkasan(): HasilApi<RingkasanModel> =
         panggilApi(apiService, json) { it.ambilRingkasan() }
+
+    suspend fun ambilTemplateCsv(): HasilApi<TemplateCsvModel> =
+        panggilApi(apiService, json) { it.ambilTemplateCsvJadwal() }
+
+    suspend fun imporCsv(
+        kontenCsv: String,
+        periodeId: String? = null
+    ): HasilApi<HasilImporCsvJadwalModel> =
+        panggilApi(apiService, json) {
+            it.imporCsvJadwal(
+                ImporCsvJadwalRequest(
+                    csv = kontenCsv,
+                    periode_id = periodeId?.takeIf { id -> id.isNotBlank() }
+                )
+            )
+        }
 }

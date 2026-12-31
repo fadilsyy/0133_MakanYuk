@@ -9,7 +9,9 @@ import com.example.makanyuk.modeldata.HapusBanyakLogRequest
 import com.example.makanyuk.modeldata.HapusBanyakMatakuliahRequest
 import com.example.makanyuk.modeldata.HapusBanyakPeriodeRequest
 import com.example.makanyuk.modeldata.HapusBanyakUnameRequest
+import com.example.makanyuk.modeldata.HasilImporCsvJadwalModel
 import com.example.makanyuk.modeldata.HasilImporCsvModel
+import com.example.makanyuk.modeldata.ImporCsvJadwalRequest
 import com.example.makanyuk.modeldata.ImporCsvRequest
 import com.example.makanyuk.modeldata.InstrukturModel
 import com.example.makanyuk.modeldata.JadwalModel
@@ -248,6 +250,14 @@ interface ApiService {
         @Query("q") q: String? = null,
         @Query("periode_id") periodeId: String? = null
     ): Response<ResponsApi<List<JadwalModel>>>
+
+    @GET("jadwal/template-csv")
+    suspend fun ambilTemplateCsvJadwal(): Response<ResponsApi<TemplateCsvModel>>
+
+    @POST("jadwal/impor-csv")
+    suspend fun imporCsvJadwal(
+        @Body request: ImporCsvJadwalRequest
+    ): Response<ResponsApi<HasilImporCsvJadwalModel>>
 
     @GET("jadwal/{uname}")
     suspend fun ambilDetailJadwal(

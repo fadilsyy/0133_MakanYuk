@@ -14,6 +14,7 @@
     <string name="judul_tambah_instruktur">Tambah Instruktur</string>
     <string name="judul_ubah_instruktur">Ubah Instruktur</string>
     <string name="judul_impor_csv">Impor CSV</string>
+    <string name="judul_impor_csv_jadwal">Impor CSV Jadwal</string>
     <string name="judul_kelola_jadwal">Jadwal Mengajar</string>
     <string name="judul_pengambilan_hari_ini">Pengambilan Hari Ini</string>
     <string name="judul_tambah_jadwal">Tambah Jadwal</string>
@@ -99,6 +100,7 @@
 
     <!-- Impor CSV -->
     <string name="impor_penjelasan_format">Kolom wajib: username, password, nama, telegram, role (Asisten/Instruktur).</string>
+    <string name="impor_jadwal_penjelasan_format">Kolom wajib: username, kode_mk, hari. Beberapa hari dalam satu baris dipisah titik koma (;), misalnya Senin;Rabu.</string>
     <string name="impor_catatan_batal">Jika ada baris gagal, seluruh impor dibatalkan.</string>
     <string name="aksi_template_csv">Template CSV</string>
     <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
@@ -106,6 +108,7 @@
     <string name="aksi_impor">Impor</string>
     <string name="impor_hasil_judul">Impor berhasil</string>
     <string name="format_impor_hasil_rincian">%1$d akun ditambahkan (%2$d Asisten, %3$d Instruktur).</string>
+    <string name="format_impor_jadwal_hasil_rincian">%1$d jadwal ditambahkan untuk %2$d pengguna pada %3$s.</string>
     <string name="impor_gagal_judul">Impor dibatalkan</string>
     <string name="pesan_template_csv_tersimpan">Template CSV disimpan</string>
     <string name="pesan_template_csv_gagal_simpan">Gagal menyimpan template CSV</string>

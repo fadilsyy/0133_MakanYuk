@@ -45,6 +45,7 @@ import com.example.makanyuk.uicontroller.route.DestinasiFormUbahJadwal
 import com.example.makanyuk.uicontroller.route.DestinasiFormUbahMatakuliah
 import com.example.makanyuk.uicontroller.route.DestinasiFormUbahPeriode
 import com.example.makanyuk.uicontroller.route.DestinasiImporCsv
+import com.example.makanyuk.uicontroller.route.DestinasiImporCsvJadwal
 import com.example.makanyuk.uicontroller.route.DestinasiInformasi
 import com.example.makanyuk.uicontroller.route.DestinasiKelolaAdmin
 import com.example.makanyuk.uicontroller.route.DestinasiKelolaAsisten
@@ -72,6 +73,7 @@ import com.example.makanyuk.view.FormInstrukturScreen
 import com.example.makanyuk.view.FormJadwalScreen
 import com.example.makanyuk.view.FormMatakuliahScreen
 import com.example.makanyuk.view.FormPeriodeScreen
+import com.example.makanyuk.view.ImporCsvJadwalScreen
 import com.example.makanyuk.view.ImporCsvScreen
 import com.example.makanyuk.view.IndikatorMuat
 import com.example.makanyuk.view.InformasiScreen
@@ -411,6 +413,19 @@ fun PetaNavigasi(
             ImporCsvScreen(onKembali = kembali)
         }
 
+        composable(
+            route = DestinasiImporCsvJadwal.routeDenganArgumen,
+            arguments = listOf(
+                navArgument(DestinasiImporCsvJadwal.ARG_PERIODE_ID) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+            ImporCsvJadwalScreen(onKembali = kembali)
+        }
+
         composable(DestinasiPengambilanHariIni.route) {
             PengambilanHariIniScreen(onKembali = kembali)
         }
@@ -421,6 +436,9 @@ fun PetaNavigasi(
                 .collectAsState()
             KelolaJadwalScreen(
                 onKembali = kembali,
+                onImporCsv = { periodeId ->
+                    navController.navigate(DestinasiImporCsvJadwal.buatRoute(periodeId))
+                },
                 onTambah = { navController.navigate(DestinasiFormTambahJadwal.route) },
                 onDetail = { uname, periodeId ->
                     navController.navigate(DestinasiDetailJadwal.buatRoute(uname, periodeId))

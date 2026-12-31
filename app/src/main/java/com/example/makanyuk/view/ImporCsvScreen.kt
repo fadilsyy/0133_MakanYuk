@@ -53,7 +53,7 @@ import java.io.ByteArrayOutputStream
 
 private const val BATAS_BYTE_CSV = 450_000
 
-private sealed interface HasilBacaCsv {
+internal sealed interface HasilBacaCsv {
     data class Berhasil(val nama: String, val konten: String) : HasilBacaCsv
     data object TerlaluBesar : HasilBacaCsv
     data object Gagal : HasilBacaCsv
@@ -300,7 +300,7 @@ fun ImporCsvScreen(
     }
 }
 
-private fun bacaBerkasCsv(context: Context, uri: Uri): HasilBacaCsv {
+internal fun bacaBerkasCsv(context: Context, uri: Uri): HasilBacaCsv {
     val nama = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { cursor ->
