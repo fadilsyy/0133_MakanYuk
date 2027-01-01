@@ -37,7 +37,7 @@
     <string name="judul_detail_jadwal">Detail Jadwal</string>
 
     <!-- Login -->
-    <string name="aksi_login">Login</string>
+    <string name="aksi_login">Masuk</string>
 
     <!-- Peran dan jenis -->
     <string name="peran_super_admin">Super Admin</string>
@@ -52,16 +52,17 @@
     <string name="label_status_terbaru">Status terbaru</string>
     <string name="label_berjadwal">Berjadwal</string>
     <string name="aksi_lihat_semua">Lihat semua</string>
-    <string name="aksi_scan_qr_sekarang">Scan QR Sekarang</string>
-    <string name="pengaturan_kurangi_animasi">Kurangi Animasi</string>
-    <string name="aksi_tambah_manual">Tambah Manual</string>
+    <string name="aksi_scan_qr_sekarang">Scan QR sekarang</string>
+    <string name="pengaturan_kurangi_animasi">Kurangi animasi</string>
+    <string name="aksi_tambah_manual">Tambah manual</string>
+    <string name="aksi_impor_csv">Impor CSV</string>
+    <string name="aksi_bersihkan_pencarian">Bersihkan pencarian</string>
+    <string name="cd_buka_pengambilan_hari_ini">Lihat daftar pengambilan hari ini</string>
     <string name="cd_menu_tambah">Menu tambah</string>
     <string name="cd_tutup_menu_tambah">Tutup menu tambah</string>
-    <string name="langkah_berkas">Berkas</string>
-    <string name="langkah_impor">Impor</string>
 
     <!-- Informasi dan Ganti Password -->
-    <string name="informasi_ganti_password">Ganti Password</string>
+    <string name="informasi_ganti_password">Ganti password</string>
     <string name="label_password_lama">Password lama</string>
     <string name="label_password_baru">Password baru</string>
 
@@ -69,17 +70,17 @@
     <string name="aksi_tambah">Tambah</string>
     <string name="aksi_ubah">Ubah</string>
     <string name="aksi_hapus">Hapus</string>
-    <string name="aksi_reset_password">Reset Password</string>
+    <string name="aksi_reset_password">Reset password</string>
     <string name="aksi_broadcast">Broadcast</string>
     <string name="aksi_qr_harian">QR Harian</string>
     <string name="aksi_unduh">Unduh</string>
     <string name="aksi_muat_ulang">Muat ulang</string>
-    <string name="aksi_nyalakan_senter">Nyalakan Senter</string>
-    <string name="aksi_matikan_senter">Matikan Senter</string>
-    <string name="aksi_izinkan_kamera">Izinkan Kamera</string>
-    <string name="aksi_buka_pengaturan">Buka Pengaturan</string>
-    <string name="aksi_ke_beranda">Ke Beranda</string>
-    <string name="aksi_scan_ulang">Scan Ulang</string>
+    <string name="aksi_nyalakan_senter">Nyalakan senter</string>
+    <string name="aksi_matikan_senter">Matikan senter</string>
+    <string name="aksi_izinkan_kamera">Izinkan kamera</string>
+    <string name="aksi_buka_pengaturan">Buka pengaturan</string>
+    <string name="aksi_ke_beranda">Ke beranda</string>
+    <string name="aksi_scan_ulang">Scan ulang</string>
 
     <!-- Pencarian dan filter -->
     <string name="pencarian_admin">Cari Admin</string>
@@ -104,7 +105,7 @@
     <string name="impor_jadwal_penjelasan_format">Gunakan Template CSV untuk mengisi jadwal. Untuk beberapa hari dalam satu baris, pisahkan dengan titik koma (;), misalnya Senin;Rabu.</string>
     <string name="impor_catatan_batal">Jika ada baris gagal, seluruh impor dibatalkan.</string>
     <string name="aksi_template_csv">Template CSV</string>
-    <string name="aksi_pilih_berkas_csv">Pilih Berkas CSV</string>
+    <string name="aksi_pilih_berkas_csv">Pilih berkas CSV</string>
     <string name="format_impor_berkas_terpilih">%1$s (%2$d baris data)</string>
     <string name="aksi_impor">Impor</string>
     <string name="impor_hasil_judul">Impor berhasil</string>
@@ -118,7 +119,7 @@
     <string name="pesan_berkas_csv_terlalu_besar">Ukuran berkas CSV melebihi batas 450 KB</string>
 
     <!-- Broadcast -->
-    <string name="aksi_kirim_broadcast">Kirim Broadcast</string>
+    <string name="aksi_kirim_broadcast">Kirim broadcast</string>
     <string name="aksi_kirim">Kirim</string>
     <string name="broadcast_status_aktif">Aktif</string>
     <string name="broadcast_status_siap">Siap kirim</string>
@@ -128,7 +129,6 @@
     <string name="format_broadcast_putaran">Pengiriman ke-%1$d dimulai %2$s WIB</string>
     <string name="format_broadcast_berikutnya">Pengingat berikutnya: %1$s WIB</string>
     <string name="format_broadcast_batas">%1$s • Berakhir %2$s WIB</string>
-    <string name="dialog_kirim_broadcast_judul">Kirim Broadcast</string>
     <string name="dialog_kirim_broadcast_pesan">Kirim notifikasi ke %1$d penerima yang belum mengambil? Pengingat otomatis tiap 1 jam hingga 19.00 WIB.</string>
     <string name="pesan_broadcast_fcm_belum_siap">Layanan notifikasi belum aktif.</string>
     <string name="pesan_broadcast_di_luar_jam">Broadcast hanya tersedia Senin–Sabtu, 07.00–19.00 WIB.</string>
@@ -252,7 +252,6 @@
     <string name="validasi_hari_wajib">Hari wajib diisi</string>
 
     <!-- Dialog dan aksi tambahan -->
-    <string name="dialog_hapus_judul">Hapus</string>
     <string name="dialog_hapus_admin_pesan">Hapus admin %1$s (%2$s)?</string>
     <string name="dialog_hapus_asisten_pesan">Hapus asisten %1$s (%2$s)?</string>
     <string name="dialog_hapus_instruktur_pesan">Hapus instruktur %1$s (%2$s)?</string>
@@ -265,7 +264,6 @@
     <string name="aksi_aktifkan">Aktifkan</string>
     <string name="label_jadikan_periode_aktif">Jadikan periode aktif</string>
     <string name="info_periode_sudah_aktif">Aktifkan periode lain untuk memindahkan.</string>
-    <string name="dialog_aktifkan_periode_judul">Aktifkan Periode</string>
     <string name="dialog_aktifkan_periode_pesan">Aktifkan periode %1$s %2$s? Beranda, QR harian, dan Scan QR akan beralih ke periode ini.</string>
     <string name="cd_tutup_mode_pilih">Keluar dari mode pilih</string>
     <string name="format_terpilih">%1$d dipilih</string>
@@ -277,21 +275,18 @@
     <string name="pesan_tidak_dapat_dihapus_periode_aktif">Periode yang sedang aktif tidak dapat dihapus. Aktifkan periode lain terlebih dahulu.</string>
     <string name="dialog_hapus_matakuliah_pesan">Hapus mata kuliah %1$s (%2$s)?</string>
     <string name="dialog_hapus_periode_pesan">Hapus periode %1$s %2$s?</string>
-    <string name="dialog_reset_password_judul">Reset Password</string>
+    <string name="dialog_reset_password_judul">Reset password</string>
     <string name="dialog_reset_password_pesan">%1$s (%2$s)</string>
-    <string name="dialog_ganti_password_judul">Ganti Password</string>
+    <string name="dialog_ganti_password_judul">Ganti password</string>
     <string name="dialog_ganti_password_pesan">Simpan password baru?</string>
-    <string name="dialog_template_csv_judul">Template CSV</string>
     <string name="dialog_template_csv_pesan">Simpan template CSV ke perangkat?</string>
-    <string name="dialog_unduh_qr_judul">Unduh QR Harian</string>
     <string name="dialog_unduh_qr_pesan">Simpan gambar QR harian ke perangkat?</string>
-    <string name="dialog_logout_judul">Keluar</string>
     <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
-    <string name="dialog_keluar_aplikasi_judul">Keluar Aplikasi</string>
     <string name="dialog_keluar_aplikasi_pesan">Keluar dari MakanYuk?</string>
     <string name="dialog_scan_berhasil_judul">Pengambilan Berhasil</string>
     <string name="dialog_scan_gagal_judul">Pemindaian Ditolak</string>
-    <string name="aksi_keluar">Keluar</string>
+    <string name="aksi_keluar_akun">Keluar akun</string>
+    <string name="aksi_keluar_aplikasi">Tutup aplikasi</string>
     <string name="aksi_coba_lagi">Coba lagi</string>
 
     <!-- Pesan dan status kosong -->

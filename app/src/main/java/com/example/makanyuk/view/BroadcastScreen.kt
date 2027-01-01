@@ -3,9 +3,9 @@ package com.example.makanyuk.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -14,9 +14,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,15 +67,63 @@ fun BroadcastScreen(
         }
     }
 
+    val statusAktif = uiState.status
+    val dapatKirim = statusAktif != null &&
+        statusAktif.fcm_tersedia &&
+        statusAktif.dalam_jam_operasional &&
+        !statusAktif.aktif &&
+        statusAktif.sisa_penerima > 0
+
     LatarKaca(modifier = modifier) {
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
                 AppBarKelola(
                     judul = stringResource(R.string.judul_broadcast),
-                    onKembali = onKembali,
-                    isScrolled = scrollState.canScrollBackward
+                    onKembali = onKembali
                 )
+            },
+            bottomBar = {
+                if (statusAktif != null) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                        ) {
+                            HorizontalDivider(
+                                thickness = dimensionResource(R.dimen.border_width),
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                                        .fillMaxWidth()
+                                        .padding(
+                                            horizontal = dimensionResource(R.dimen.padding_screen),
+                                            vertical = dimensionResource(R.dimen.padding_row_vertical)
+                                        )
+                                ) {
+                                    TombolUtama(
+                                        teks = stringResource(R.string.aksi_kirim_broadcast),
+                                        onClick = { tampilDialogKirim = true },
+                                        enabled = dapatKirim,
+                                        sedangMemuat = uiState.sedangMengirim,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        ikon = Icons.AutoMirrored.Outlined.Send
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             },
             snackbarHost = {
                 PesanHost(hostState = snackbarHostState)
@@ -110,11 +160,6 @@ fun BroadcastScreen(
                         )
                     } else {
                         val status = uiState.status
-                        val dapatKirim = status != null &&
-                            status.fcm_tersedia &&
-                            status.dalam_jam_operasional &&
-                            !status.aktif &&
-                            status.sisa_penerima > 0
 
                         Column(
                             modifier = Modifier
@@ -221,17 +266,6 @@ fun BroadcastScreen(
                                     }
                                 }
                             }
-
-                            Spacer(modifier = Modifier.weight(1f))
-
-                            TombolUtama(
-                                teks = stringResource(R.string.aksi_kirim_broadcast),
-                                onClick = { tampilDialogKirim = true },
-                                enabled = dapatKirim,
-                                sedangMemuat = uiState.sedangMengirim,
-                                modifier = Modifier.fillMaxWidth(),
-                                ikon = Icons.AutoMirrored.Outlined.Send
-                            )
                         }
                     }
                 }
@@ -241,7 +275,6 @@ fun BroadcastScreen(
 
     if (tampilDialogKirim) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_kirim_broadcast_judul),
             pesan = stringResource(
                 R.string.dialog_kirim_broadcast_pesan,
                 uiState.status?.sisa_penerima ?: 0

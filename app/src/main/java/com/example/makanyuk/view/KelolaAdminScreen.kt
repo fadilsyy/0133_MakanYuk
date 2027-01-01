@@ -115,8 +115,7 @@ fun KelolaAdminScreen(
                 } else {
                     AppBarKelola(
                         judul = stringResource(R.string.judul_kelola_admin),
-                        onKembali = onKembali,
-                        isScrolled = listState.canScrollBackward
+                        onKembali = onKembali
                     )
                 }
             },
@@ -133,7 +132,9 @@ fun KelolaAdminScreen(
                 PesanHost(hostState = snackbarHostState)
             },
             floatingActionButton = {
-                if (!modePilihAktif) {
+                val kosongTanpaKueri = statusTampilan == StatusTampilanKelolaAdmin.KOSONG &&
+                    uiState.kueri.isBlank()
+                if (!modePilihAktif && !kosongTanpaKueri) {
                     TombolTambah(onClick = onTambah)
                 }
             }
@@ -211,7 +212,17 @@ fun KelolaAdminScreen(
                                                 ""
                                             },
                                             teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
-                                            onTombolClick = if (adaKueri) null else onTambah
+                                            onTombolClick = if (adaKueri) null else onTambah,
+                                            teksTombolSekunder = if (adaKueri) {
+                                                stringResource(R.string.aksi_bersihkan_pencarian)
+                                            } else {
+                                                null
+                                            },
+                                            onTombolSekunderClick = if (adaKueri) {
+                                                { viewModel.ubahKueri("") }
+                                            } else {
+                                                null
+                                            }
                                         )
                                     }
                                 }
@@ -239,6 +250,7 @@ fun KelolaAdminScreen(
                                                 nama = admin.nama_admin,
                                                 barisPendukung = admin.uname,
                                                 onKlikBaris = { onDetail(admin.uname) },
+                                                onDetail = { onDetail(admin.uname) },
                                                 onUbah = { onUbah(admin.uname) },
                                                 onResetPassword = { viewModel.mintaResetPassword(admin) },
                                                 onHapus = { viewModel.mintaHapus(admin) },
@@ -273,7 +285,6 @@ fun KelolaAdminScreen(
 
     uiState.targetHapus?.let { target ->
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_admin_pesan,
                 target.nama_admin,
@@ -289,7 +300,6 @@ fun KelolaAdminScreen(
 
     if (uiState.konfirmasiHapusBanyak) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_banyak_data_pesan,
                 uiState.idTerpilih.size

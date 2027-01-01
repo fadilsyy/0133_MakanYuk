@@ -128,7 +128,7 @@ fun QrHarianScreen(
             val berhasil = try {
                 val judul = context.getString(R.string.app_name)
                 val subjudul = context.getString(R.string.judul_qr_harian)
-                val infoTanggal = listOf(target.hari, target.tanggal)
+                val infoTanggal = listOf(target.hari, formatTanggalIndonesia(target.tanggal))
                     .filter { it.isNotBlank() }
                     .joinToString(", ")
                 val infoBerlaku = if (target.berlaku_hingga.isNotBlank()) {
@@ -246,8 +246,7 @@ fun QrHarianScreen(
             topBar = {
                 AppBarKelola(
                     judul = stringResource(R.string.judul_qr_harian),
-                    onKembali = onKembali,
-                    isScrolled = scrollState.canScrollBackward
+                    onKembali = onKembali
                 )
             },
             snackbarHost = {
@@ -379,7 +378,7 @@ fun QrHarianScreen(
                                                         varian = VarianStatusChip.INFO
                                                     )
                                                     Text(
-                                                        text = qr?.tanggal.orEmpty(),
+                                                        text = formatTanggalIndonesia(qr?.tanggal.orEmpty()),
                                                         style = MaterialTheme.typography.titleMedium.copy(
                                                             fontFeatureSettings = "tnum"
                                                         ),
@@ -388,7 +387,12 @@ fun QrHarianScreen(
                                                         overflow = TextOverflow.Ellipsis
                                                     )
                                                 }
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(
+                                                        dimensionResource(R.dimen.padding_extra_small)
+                                                    )
+                                                ) {
                                                     IconButton(
                                                         onClick = { tampilKonfirmasiUnduh = true },
                                                         enabled = qrSiap && !sedangMenyimpanQr,
@@ -398,29 +402,28 @@ fun QrHarianScreen(
                                                         )
                                                     ) {
                                                         Surface(
+                                                            modifier = Modifier.size(
+                                                                dimensionResource(R.dimen.size_avatar_list)
+                                                            ),
                                                             shape = RoundedCornerShape(
                                                                 dimensionResource(R.dimen.radius_small)
                                                             ),
                                                             color = MaterialTheme.colorScheme.primaryContainer
                                                         ) {
-                                                            Icon(
-                                                                imageVector = Icons.Outlined.Download,
-                                                                contentDescription = stringResource(
-                                                                    R.string.cd_unduh_qr
-                                                                ),
-                                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                                modifier = Modifier
-                                                                    .padding(
-                                                                        dimensionResource(
-                                                                            R.dimen.padding_extra_small
-                                                                        )
-                                                                    )
-                                                                    .size(
+                                                            Box(contentAlignment = Alignment.Center) {
+                                                                Icon(
+                                                                    imageVector = Icons.Outlined.Download,
+                                                                    contentDescription = stringResource(
+                                                                        R.string.cd_unduh_qr
+                                                                    ),
+                                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                                    modifier = Modifier.size(
                                                                         dimensionResource(
                                                                             R.dimen.size_icon_small
                                                                         )
                                                                     )
-                                                            )
+                                                                )
+                                                            }
                                                         }
                                                     }
                                                     IconButton(
@@ -432,27 +435,26 @@ fun QrHarianScreen(
                                                         )
                                                     ) {
                                                         Surface(
+                                                            modifier = Modifier.size(
+                                                                dimensionResource(R.dimen.size_avatar_list)
+                                                            ),
                                                             shape = RoundedCornerShape(
                                                                 dimensionResource(R.dimen.radius_small)
                                                             ),
                                                             color = MaterialTheme.colorScheme.primaryContainer
                                                         ) {
-                                                            Icon(
-                                                                imageVector = Icons.Outlined.OpenInFull,
-                                                                contentDescription = labelPerbesar,
-                                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                                modifier = Modifier
-                                                                    .padding(
-                                                                        dimensionResource(
-                                                                            R.dimen.padding_extra_small
-                                                                        )
-                                                                    )
-                                                                    .size(
+                                                            Box(contentAlignment = Alignment.Center) {
+                                                                Icon(
+                                                                    imageVector = Icons.Outlined.OpenInFull,
+                                                                    contentDescription = labelPerbesar,
+                                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                                    modifier = Modifier.size(
                                                                         dimensionResource(
                                                                             R.dimen.size_icon_small
                                                                         )
                                                                     )
-                                                            )
+                                                                )
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -539,7 +541,6 @@ fun QrHarianScreen(
 
     if (tampilKonfirmasiUnduh && qrAktif != null) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_unduh_qr_judul),
             pesan = stringResource(R.string.dialog_unduh_qr_pesan),
             teksKonfirmasi = stringResource(R.string.aksi_unduh),
             onKonfirmasi = {

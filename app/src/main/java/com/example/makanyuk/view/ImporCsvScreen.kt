@@ -112,8 +112,7 @@ fun ImporCsvScreen(
             topBar = {
                 AppBarKelola(
                     judul = stringResource(R.string.judul_impor_csv),
-                    onKembali = { if (!uiState.sedangImpor) onKembali() },
-                    isScrolled = scrollState.canScrollBackward
+                    onKembali = { if (!uiState.sedangImpor) onKembali() }
                 )
             },
             snackbarHost = {
@@ -137,19 +136,6 @@ fun ImporCsvScreen(
                         ),
                     verticalArrangement = Arrangement.spacedBy(paddingMedium)
                 ) {
-                    val langkahAktif = when {
-                        uiState.hasilSukses != null -> 2
-                        !uiState.kontenCsv.isNullOrBlank() -> 1
-                        else -> 0
-                    }
-                    StepperLangkah(
-                        daftarLangkah = listOf(
-                            stringResource(R.string.langkah_berkas),
-                            stringResource(R.string.langkah_impor)
-                        ),
-                        langkahAktif = langkahAktif
-                    )
-
                     KartuKaca {
                         Column(
                             modifier = Modifier.fillMaxWidth(),

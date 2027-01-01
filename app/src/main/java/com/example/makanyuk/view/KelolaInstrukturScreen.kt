@@ -153,8 +153,7 @@ fun KelolaInstrukturScreen(
                 } else {
                     AppBarKelola(
                         judul = stringResource(R.string.judul_kelola_instruktur),
-                        onKembali = onKembali,
-                        isScrolled = listState.canScrollBackward
+                        onKembali = onKembali
                     )
                 }
             },
@@ -242,8 +241,20 @@ fun KelolaInstrukturScreen(
                                             } else {
                                                 ""
                                             },
-                                            teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
-                                            onTombolClick = if (adaKueri) null else onTambah
+                                            teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah_manual),
+                                            onTombolClick = if (adaKueri) null else onTambah,
+                                            teksTombolSekunder = stringResource(
+                                                if (adaKueri) {
+                                                    R.string.aksi_bersihkan_pencarian
+                                                } else {
+                                                    R.string.aksi_impor_csv
+                                                }
+                                            ),
+                                            onTombolSekunderClick = if (adaKueri) {
+                                                { viewModel.ubahKueri("") }
+                                            } else {
+                                                onImporCsv
+                                            }
                                         )
                                     }
                                 }
@@ -299,7 +310,10 @@ fun KelolaInstrukturScreen(
                 }
             }
         }
-            if (speedDialTerbuka && !modePilihAktif) {
+            val kosongTanpaKueri = statusTampilan == StatusTampilanKelolaInstruktur.KOSONG &&
+                uiState.kueri.isBlank()
+            val tampilFab = !modePilihAktif && !kosongTanpaKueri
+            if (speedDialTerbuka && tampilFab) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -307,11 +321,12 @@ fun KelolaInstrukturScreen(
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
+                            onClickLabel = stringResource(R.string.cd_tutup_menu_tambah),
                             onClick = { speedDialTerbuka = false }
                         )
                 )
             }
-            if (!modePilihAktif) {
+            if (tampilFab) {
                 TombolSpeedDial(
                     onTambahManual = onTambah,
                     onImporCsv = onImporCsv,
@@ -329,7 +344,6 @@ fun KelolaInstrukturScreen(
 
     uiState.targetHapus?.let { target ->
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_instruktur_pesan,
                 target.nama,
@@ -345,7 +359,6 @@ fun KelolaInstrukturScreen(
 
     if (uiState.konfirmasiEksporCsv) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_template_csv_judul),
             pesan = stringResource(R.string.dialog_template_csv_pesan),
             teksKonfirmasi = stringResource(R.string.aksi_template_csv),
             onKonfirmasi = {
@@ -361,7 +374,6 @@ fun KelolaInstrukturScreen(
 
     if (uiState.konfirmasiHapusBanyak) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_banyak_data_pesan,
                 uiState.idTerpilih.size

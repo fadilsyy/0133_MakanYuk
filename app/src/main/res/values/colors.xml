@@ -2,8 +2,6 @@
 <resources>
     <!-- Latar dan tangga tonal permukaan Editorial Espresso & Pandan (Material 3) -->
     <color name="background">#EFE4D2</color>
-    <color name="background_end">#EFE4D2</color>
-    <color name="surface_solid">#FBF8F3</color>
     <color name="surface_container_lowest">#FBF8F3</color>
     <color name="surface_container_low">#F3EADF</color>
     <color name="surface_container">#E8DBC6</color>
@@ -22,16 +20,6 @@
     <color name="inverse_on_surface">#FBF8F3</color>
     <color name="inverse_primary">#82E396</color>
 
-    <!-- Alias kompatibilitas permukaan -->
-    <color name="glass_surface">#FBF8F3</color>
-    <color name="glass_surface_strong">#2B1B13</color>
-    <color name="glass_border">#D8C9B2</color>
-    <color name="glass_border_highlight">#4A362B</color>
-    <color name="glass_field">#F3EADF</color>
-    <color name="flute_line">#00000000</color>
-    <color name="flute_shade">#00000000</color>
-    <color name="glow_primary">#00000000</color>
-    <color name="glow_secondary">#00000000</color>
     <color name="divider">#DFD1BC</color>
     <color name="scrim">#852B1B13</color>
     <color name="transparent">#00000000</color>

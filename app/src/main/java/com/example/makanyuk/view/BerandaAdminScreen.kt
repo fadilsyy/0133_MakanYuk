@@ -11,7 +11,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,6 +68,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -374,9 +375,8 @@ fun BerandaAdminScreen(
 
     if (tampilDialogLogout) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_logout_judul),
             pesan = stringResource(R.string.dialog_logout_pesan),
-            teksKonfirmasi = stringResource(R.string.aksi_keluar),
+            teksKonfirmasi = stringResource(R.string.aksi_keluar_akun),
             onKonfirmasi = {
                 tampilDialogLogout = false
                 onLogout()
@@ -504,30 +504,22 @@ private fun KontenTabBerandaAdmin(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Surface(
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
-                        color = WarnaMakanYuk.heroCardSurface,
-                        contentColor = WarnaMakanYuk.heroOnSurface
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (isSuperAdmin) R.string.peran_super_admin else R.string.peran_admin
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(
-                                horizontal = dimensionResource(R.dimen.padding_row_vertical),
-                                vertical = paddingExtraSmall
-                            )
-                        )
-                    }
+                    BadgePeran(
+                        teks = stringResource(
+                            if (isSuperAdmin) R.string.peran_super_admin else R.string.peran_admin
+                        ),
+                        gelap = true
+                    )
                 }
 
                 // Kartu Ringkasan Hero interaktif
                 val interactionHero = remember { MutableInteractionSource() }
+                val labelBukaPengambilan = stringResource(R.string.cd_buka_pengambilan_hari_ini)
                 Surface(
                     onClick = onPengambilanHariIni,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .semantics { onClick(label = labelBukaPengambilan, action = null) }
                         .skalaTekan(enabled = true, interactionSource = interactionHero),
                     interactionSource = interactionHero,
                     shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card)),
@@ -660,9 +652,7 @@ private fun KontenTabBerandaAdmin(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .animasiMasukBertahap(index = 0),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(paddingSmall)
             ) {
                 KartuAksiCepatAdmin(
@@ -685,9 +675,7 @@ private fun KontenTabBerandaAdmin(
 
             if (previewPenerima.isNotEmpty()) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animasiMasukBertahap(index = 1),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(paddingSmall)
                 ) {
                     Row(
@@ -702,14 +690,9 @@ private fun KontenTabBerandaAdmin(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text(
-                            text = stringResource(R.string.aksi_lihat_semua),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_small)))
-                                .clickable(onClick = onPengambilanHariIni)
-                                .padding(horizontal = paddingSmall, vertical = paddingExtraSmall)
+                        TombolTeks(
+                            teks = stringResource(R.string.aksi_lihat_semua),
+                            onClick = onPengambilanHariIni
                         )
                     }
                     WadahDaftarGrup {
@@ -860,7 +843,7 @@ private fun KontenTabMenuAdmin(
                 .padding(horizontal = paddingScreen, vertical = paddingMedium),
             verticalArrangement = Arrangement.spacedBy(paddingMedium)
         ) {
-            WadahDaftarGrup(modifier = Modifier.animasiMasukBertahap(index = 0)) {
+            WadahDaftarGrup {
                 daftarMenu.forEachIndexed { index, item ->
                     BarisMenuGrup(
                         judul = item.judul,
@@ -889,7 +872,6 @@ private fun KontenTabAkunAdmin(
     val scrollState = rememberScrollState()
     val paddingScreen = dimensionResource(R.dimen.padding_screen)
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
-    val paddingSmall = dimensionResource(R.dimen.padding_small)
 
     Column(
         modifier = Modifier
@@ -904,7 +886,7 @@ private fun KontenTabAkunAdmin(
                 .padding(horizontal = paddingScreen, vertical = paddingMedium),
             verticalArrangement = Arrangement.spacedBy(paddingMedium)
         ) {
-            KartuKaca(modifier = Modifier.animasiMasukBertahap(index = 0)) {
+            KartuKaca {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -934,35 +916,17 @@ private fun KontenTabAkunAdmin(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Surface(
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
-                            color = if (isSuperAdmin) {
-                                WarnaMakanYuk.heroCardSurface
-                            } else {
-                                MaterialTheme.colorScheme.primaryContainer
-                            },
-                            contentColor = if (isSuperAdmin) {
-                                WarnaMakanYuk.heroOnSurface
-                            } else {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            }
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    if (isSuperAdmin) R.string.peran_super_admin else R.string.peran_admin
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.padding(
-                                    horizontal = paddingSmall,
-                                    vertical = dimensionResource(R.dimen.padding_extra_small)
-                                )
-                            )
-                        }
+                        BadgePeran(
+                            teks = stringResource(
+                                if (isSuperAdmin) R.string.peran_super_admin else R.string.peran_admin
+                            ),
+                            gelap = isSuperAdmin
+                        )
                     }
                 }
             }
 
-            WadahDaftarGrup(modifier = Modifier.animasiMasukBertahap(index = 1)) {
+            WadahDaftarGrup {
                 BarisMenuGrup(
                     judul = stringResource(R.string.informasi_ganti_password),
                     ikon = Icons.Outlined.LockReset,
@@ -981,7 +945,7 @@ private fun KontenTabAkunAdmin(
                     color = WarnaMakanYuk.divider
                 )
                 BarisMenuGrup(
-                    judul = stringResource(R.string.aksi_keluar),
+                    judul = stringResource(R.string.aksi_keluar_akun),
                     ikon = Icons.AutoMirrored.Outlined.Logout,
                     onClick = onLogout,
                     containerIkon = MaterialTheme.colorScheme.errorContainer,

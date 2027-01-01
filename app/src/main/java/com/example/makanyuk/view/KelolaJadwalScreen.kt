@@ -157,8 +157,7 @@ fun KelolaJadwalScreen(
                 } else {
                     AppBarKelola(
                         judul = stringResource(R.string.judul_kelola_jadwal),
-                        onKembali = onKembali,
-                        isScrolled = listState.canScrollBackward
+                        onKembali = onKembali
                     )
                 }
             },
@@ -269,8 +268,20 @@ fun KelolaJadwalScreen(
                                             } else {
                                                 ""
                                             },
-                                            teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
-                                            onTombolClick = if (adaKueri) null else onTambah
+                                            teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah_manual),
+                                            onTombolClick = if (adaKueri) null else onTambah,
+                                            teksTombolSekunder = stringResource(
+                                                if (adaKueri) {
+                                                    R.string.aksi_bersihkan_pencarian
+                                                } else {
+                                                    R.string.aksi_impor_csv
+                                                }
+                                            ),
+                                            onTombolSekunderClick = if (adaKueri) {
+                                                { viewModel.ubahKueri("") }
+                                            } else {
+                                                { onImporCsv(uiState.periodeTerpilih) }
+                                            }
                                         )
                                     }
                                 }
@@ -316,24 +327,17 @@ fun KelolaJadwalScreen(
                                                 onHapus = { viewModel.mintaHapus(jadwal) },
                                                 teksHapus = stringResource(R.string.aksi_hapus_semua_jadwal),
                                                 chipSamping = {
-                                                    Row(
-                                                        horizontalArrangement = Arrangement.spacedBy(
-                                                            paddingExtraSmall
-                                                        ),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
+                                                    ChipStatus(
+                                                        teks = jadwal.jenis,
+                                                        varian = varianJenis
+                                                    )
+                                                    if (!isAktif) {
                                                         ChipStatus(
-                                                            teks = jadwal.jenis,
-                                                            varian = varianJenis
+                                                            teks = stringResource(
+                                                                R.string.status_nonaktif
+                                                            ),
+                                                            varian = VarianStatusChip.MENUNGGU
                                                         )
-                                                        if (!isAktif) {
-                                                            ChipStatus(
-                                                                teks = stringResource(
-                                                                    R.string.status_nonaktif
-                                                                ),
-                                                                varian = VarianStatusChip.MENUNGGU
-                                                            )
-                                                        }
                                                     }
                                                 },
                                                 containerAvatar = if (jadwal.jenis == instrukturLabel) {
@@ -363,7 +367,10 @@ fun KelolaJadwalScreen(
                 }
             }
         }
-            if (speedDialTerbuka && !modePilihAktif) {
+            val kosongTanpaKueri = statusTampilan == StatusTampilanKelolaJadwal.KOSONG &&
+                uiState.kueri.isBlank()
+            val tampilFab = !modePilihAktif && !kosongTanpaKueri
+            if (speedDialTerbuka && tampilFab) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -371,11 +378,12 @@ fun KelolaJadwalScreen(
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
+                            onClickLabel = stringResource(R.string.cd_tutup_menu_tambah),
                             onClick = { speedDialTerbuka = false }
                         )
                 )
             }
-            if (!modePilihAktif) {
+            if (tampilFab) {
                 TombolSpeedDial(
                     onTambahManual = onTambah,
                     onImporCsv = { onImporCsv(uiState.periodeTerpilih) },
@@ -393,7 +401,6 @@ fun KelolaJadwalScreen(
 
     uiState.targetHapus?.let { target ->
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_jadwal_pesan,
                 target.nama,
@@ -410,7 +417,6 @@ fun KelolaJadwalScreen(
 
     if (uiState.konfirmasiEksporCsv) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_template_csv_judul),
             pesan = stringResource(R.string.dialog_template_csv_pesan),
             teksKonfirmasi = stringResource(R.string.aksi_template_csv),
             onKonfirmasi = {
@@ -426,7 +432,6 @@ fun KelolaJadwalScreen(
 
     if (uiState.konfirmasiHapusBanyak) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_banyak_data_pesan,
                 uiState.idTerpilih.size

@@ -101,8 +101,7 @@ fun PengambilanHariIniScreen(
             topBar = {
                 AppBarKelola(
                     judul = stringResource(R.string.judul_pengambilan_hari_ini),
-                    onKembali = onKembali,
-                    isScrolled = listState.canScrollBackward
+                    onKembali = onKembali
                 )
             }
         ) { innerPadding ->

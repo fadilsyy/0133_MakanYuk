@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -113,23 +113,17 @@ fun LoginScreen(
                     .imePadding(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Full-Bleed Espresso Hero menyatu ke status bar
+                // Header Full-Bleed Espresso menyatu ke status bar
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            color = WarnaMakanYuk.heroSurface,
-                            shape = RoundedCornerShape(
-                                bottomStart = radiusHero,
-                                bottomEnd = radiusHero
-                            )
-                        )
+                        .background(color = WarnaMakanYuk.heroSurface)
                         .statusBarsPadding()
                         .padding(
                             start = paddingLarge,
                             end = paddingLarge,
                             top = paddingLarge,
-                            bottom = dimensionResource(R.dimen.padding_extra_large) + paddingMedium
+                            bottom = paddingLarge
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -153,68 +147,97 @@ fun LoginScreen(
                     }
                 }
 
-                Column(
-                    modifier = Modifier
-                        .widthIn(max = dimensionResource(R.dimen.width_content_max))
-                        .fillMaxWidth()
-                        .offset(y = -dimensionResource(R.dimen.padding_hero_overlap))
-                        .padding(horizontal = paddingScreen)
-                        .animasiMasukBertahap(index = 0),
-                    verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                // Overlap aman via Box (tanpa negative offset): latar Espresso di belakang kartu form
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.TopCenter
                 ) {
-                    KartuKaca {
-                        Column(
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(dimensionResource(R.dimen.padding_extra_large) + paddingMedium)
+                            .background(
+                                color = WarnaMakanYuk.heroSurface,
+                                shape = RoundedCornerShape(
+                                    bottomStart = radiusHero,
+                                    bottomEnd = radiusHero
+                                )
+                            )
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                            .fillMaxWidth()
+                            .padding(
+                                start = paddingScreen,
+                                end = paddingScreen,
+                                bottom = paddingLarge
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                    ) {
+                        Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card)),
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            shadowElevation = dimensionResource(R.dimen.elevation_login_card)
                         ) {
-                            KolomTeks(
-                                nilai = uiState.uname,
-                                onNilaiBerubah = viewModel::ubahUname,
-                                label = stringResource(R.string.label_uname),
-                                enabled = !uiState.sedangMemuat,
-                                pesanError = uiState.kesalahanField["uname"]
-                            )
-                            KolomPassword(
-                                nilai = uiState.password,
-                                onNilaiBerubah = viewModel::ubahPassword,
-                                label = stringResource(R.string.label_password),
-                                enabled = !uiState.sedangMemuat,
-                                pesanError = uiState.kesalahanField["password"]
-                            )
-                            if (!pesanBanner.isNullOrBlank()) {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
-                                    color = MaterialTheme.colorScheme.errorContainer
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(paddingMedium),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(paddingSmall)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(paddingMedium),
+                                verticalArrangement = Arrangement.spacedBy(paddingMedium)
+                            ) {
+                                KolomTeks(
+                                    nilai = uiState.uname,
+                                    onNilaiBerubah = viewModel::ubahUname,
+                                    label = stringResource(R.string.label_uname),
+                                    enabled = !uiState.sedangMemuat,
+                                    pesanError = uiState.kesalahanField["uname"]
+                                )
+                                KolomPassword(
+                                    nilai = uiState.password,
+                                    onNilaiBerubah = viewModel::ubahPassword,
+                                    label = stringResource(R.string.label_password),
+                                    enabled = !uiState.sedangMemuat,
+                                    pesanError = uiState.kesalahanField["password"]
+                                )
+                                if (!pesanBanner.isNullOrBlank()) {
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                                        color = MaterialTheme.colorScheme.errorContainer
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.ErrorOutline,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onErrorContainer,
-                                            modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
-                                        )
-                                        Text(
-                                            text = pesanBanner,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onErrorContainer
-                                        )
+                                        Row(
+                                            modifier = Modifier.padding(paddingMedium),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(paddingSmall)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.ErrorOutline,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                                                modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
+                                            )
+                                            Text(
+                                                text = pesanBanner,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onErrorContainer
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    TombolUtama(
-                        teks = stringResource(R.string.aksi_login),
-                        onClick = viewModel::login,
-                        modifier = Modifier.fillMaxWidth(),
-                        sedangMemuat = uiState.sedangMemuat
-                    )
+                        TombolUtama(
+                            teks = stringResource(R.string.aksi_login),
+                            onClick = viewModel::login,
+                            modifier = Modifier.fillMaxWidth(),
+                            sedangMemuat = uiState.sedangMemuat
+                        )
+                    }
                 }
             }
         }

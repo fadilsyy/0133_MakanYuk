@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -110,8 +111,7 @@ fun DetailJadwalScreen(
             topBar = {
                 AppBarKelola(
                     judul = stringResource(R.string.judul_detail_jadwal),
-                    onKembali = onKembali,
-                    isScrolled = scrollState.canScrollBackward
+                    onKembali = onKembali
                 )
             },
             snackbarHost = {
@@ -293,8 +293,8 @@ fun DetailJadwalScreen(
                                                     paddingMedium
                                                 )
                                             ) {
-                                                AvatarInisial(
-                                                    nama = mk.namaMatakuliah.ifBlank { mk.kodeMk },
+                                                KotakIkonDaftar(
+                                                    ikon = Icons.Outlined.MenuBook,
                                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                                                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                                 )
@@ -367,7 +367,6 @@ fun DetailJadwalScreen(
         val detail = uiState.detail
         if (detail != null) {
             DialogKonfirmasi(
-                judul = stringResource(R.string.dialog_hapus_judul),
                 pesan = stringResource(
                     R.string.dialog_hapus_jadwal_pesan,
                     detail.nama,

@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -113,8 +112,7 @@ fun KelolaMatakuliahScreen(
                 } else {
                     AppBarKelola(
                         judul = stringResource(R.string.judul_kelola_matakuliah),
-                        onKembali = onKembali,
-                        isScrolled = listState.canScrollBackward
+                        onKembali = onKembali
                     )
                 }
             },
@@ -131,7 +129,9 @@ fun KelolaMatakuliahScreen(
                 PesanHost(hostState = snackbarHostState)
             },
             floatingActionButton = {
-                if (!modePilihAktif) {
+                val kosongTanpaKueri = statusTampilan == StatusTampilanKelolaMatakuliah.KOSONG &&
+                    uiState.kueri.isBlank()
+                if (!modePilihAktif && !kosongTanpaKueri) {
                     TombolTambah(onClick = onTambah)
                 }
             }
@@ -207,7 +207,17 @@ fun KelolaMatakuliahScreen(
                                                 ""
                                             },
                                             teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
-                                            onTombolClick = if (adaKueri) null else onTambah
+                                            onTombolClick = if (adaKueri) null else onTambah,
+                                            teksTombolSekunder = if (adaKueri) {
+                                                stringResource(R.string.aksi_bersihkan_pencarian)
+                                            } else {
+                                                null
+                                            },
+                                            onTombolSekunderClick = if (adaKueri) {
+                                                { viewModel.ubahKueri("") }
+                                            } else {
+                                                null
+                                            }
                                         )
                                     }
                                 }
@@ -233,6 +243,7 @@ fun KelolaMatakuliahScreen(
                                                 modifier = if (kurangiAnimasi) Modifier else Modifier.animateItem(),
                                                 nama = item.nama_matakuliah,
                                                 barisPendukung = item.kode_mk,
+                                                ikonAwal = Icons.Outlined.MenuBook,
                                                 onKlikBaris = { onUbah(item.kode_mk) },
                                                 onUbah = { onUbah(item.kode_mk) },
                                                 onHapus = { viewModel.mintaHapus(item) },
@@ -257,7 +268,6 @@ fun KelolaMatakuliahScreen(
 
     uiState.targetHapus?.let { target ->
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_matakuliah_pesan,
                 target.nama_matakuliah,
@@ -273,7 +283,6 @@ fun KelolaMatakuliahScreen(
 
     if (uiState.konfirmasiHapusBanyak) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_banyak_data_pesan,
                 uiState.idTerpilih.size

@@ -113,8 +113,7 @@ fun KelolaPeriodeScreen(
                 } else {
                     AppBarKelola(
                         judul = stringResource(R.string.judul_kelola_periode),
-                        onKembali = onKembali,
-                        isScrolled = listState.canScrollBackward
+                        onKembali = onKembali
                     )
                 }
             },
@@ -131,7 +130,9 @@ fun KelolaPeriodeScreen(
                 PesanHost(hostState = snackbarHostState)
             },
             floatingActionButton = {
-                if (!modePilihAktif) {
+                val kosongTanpaKueri = statusTampilan == StatusTampilanKelolaPeriode.KOSONG &&
+                    uiState.kueri.isBlank()
+                if (!modePilihAktif && !kosongTanpaKueri) {
                     TombolTambah(onClick = onTambah)
                 }
             }
@@ -207,7 +208,17 @@ fun KelolaPeriodeScreen(
                                                 ""
                                             },
                                             teksTombol = if (adaKueri) null else stringResource(R.string.aksi_tambah),
-                                            onTombolClick = if (adaKueri) null else onTambah
+                                            onTombolClick = if (adaKueri) null else onTambah,
+                                            teksTombolSekunder = if (adaKueri) {
+                                                stringResource(R.string.aksi_bersihkan_pencarian)
+                                            } else {
+                                                null
+                                            },
+                                            onTombolSekunderClick = if (adaKueri) {
+                                                { viewModel.ubahKueri("") }
+                                            } else {
+                                                null
+                                            }
                                         )
                                     }
                                 }
@@ -233,6 +244,17 @@ fun KelolaPeriodeScreen(
                                                 modifier = if (kurangiAnimasi) Modifier else Modifier.animateItem(),
                                                 nama = item.tahun_ajaran,
                                                 barisPendukung = item.semester,
+                                                ikonAwal = Icons.Outlined.DateRange,
+                                                containerAvatar = if (item.aktif) {
+                                                    MaterialTheme.colorScheme.secondaryContainer
+                                                } else {
+                                                    MaterialTheme.colorScheme.primaryContainer
+                                                },
+                                                contentAvatar = if (item.aktif) {
+                                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                                } else {
+                                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                                },
                                                 onKlikBaris = { onUbah(item.periode_id) },
                                                 onAktifkan = if (!item.aktif) {
                                                     { viewModel.mintaAktifkan(item) }
@@ -272,7 +294,6 @@ fun KelolaPeriodeScreen(
 
     uiState.targetHapus?.let { target ->
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_periode_pesan,
                 target.semester,
@@ -288,7 +309,6 @@ fun KelolaPeriodeScreen(
 
     if (uiState.konfirmasiHapusBanyak) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_banyak_data_pesan,
                 uiState.idTerpilih.size
@@ -303,7 +323,6 @@ fun KelolaPeriodeScreen(
 
     uiState.targetAktifkan?.let { target ->
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_aktifkan_periode_judul),
             pesan = stringResource(
                 R.string.dialog_aktifkan_periode_pesan,
                 target.semester,

@@ -267,8 +267,7 @@ fun ScanQrScreen(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
                 AppBarKelola(
-                    judul = stringResource(R.string.judul_scan_qr),
-                    isScrolled = scrollState.canScrollBackward
+                    judul = stringResource(R.string.judul_scan_qr)
                 )
             },
             bottomBar = {
@@ -394,7 +393,9 @@ fun ScanQrScreen(
                                             .border(
                                                 width = dimensionResource(R.dimen.border_width_scan),
                                                 color = WarnaMakanYuk.pandanBrand,
-                                                shape = shapeKartu
+                                                shape = RoundedCornerShape(
+                                                    dimensionResource(R.dimen.radius_medium)
+                                                )
                                             ),
                                         contentAlignment = Alignment.TopCenter
                                     ) {

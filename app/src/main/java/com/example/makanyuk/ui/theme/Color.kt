@@ -7,12 +7,6 @@ import androidx.compose.ui.res.colorResource
 import com.example.makanyuk.R
 
 object WarnaMakanYuk {
-    val backgroundEnd: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.background_end)
-
-    val surfaceSolid: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.surface_solid)
-
     val surfaceContainerLowest: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.surface_container_lowest)
 
@@ -63,33 +57,6 @@ object WarnaMakanYuk {
 
     val inversePrimary: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.inverse_primary)
-
-    val glassSurface: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.glass_surface)
-
-    val glassSurfaceStrong: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.glass_surface_strong)
-
-    val glassBorder: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.glass_border)
-
-    val glassBorderHighlight: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.glass_border_highlight)
-
-    val glassField: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.glass_field)
-
-    val fluteLine: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.flute_line)
-
-    val fluteShade: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.flute_shade)
-
-    val glowPrimary: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.glow_primary)
-
-    val glowSecondary: Color
-        @Composable @ReadOnlyComposable get() = colorResource(R.color.glow_secondary)
 
     val divider: Color
         @Composable @ReadOnlyComposable get() = colorResource(R.color.divider)

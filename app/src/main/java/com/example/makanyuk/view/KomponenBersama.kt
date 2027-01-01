@@ -28,7 +28,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -55,6 +54,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -156,18 +156,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -178,7 +176,8 @@ import androidx.compose.ui.unit.Dp
 import com.example.makanyuk.R
 import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
-import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 @Composable
 fun AturIkonStatusBar(ikonTerang: Boolean) {
@@ -198,8 +197,43 @@ private tailrec fun Context.cariActivityBar(): Activity? = when (this) {
 
 const val DURASI_MASUK_MS = 250
 const val DURASI_KELUAR_MS = 150
-const val JEDA_STAGGER_MS = 40
-private const val MAKS_ITEM_STAGGER = 6
+
+private val LOCALE_INDONESIA = Locale("id", "ID")
+private val POLA_WAKTU_INPUT = listOf(
+    "yyyy-MM-dd HH:mm:ss",
+    "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+    "yyyy-MM-dd'T'HH:mm:ss'Z'",
+    "yyyy-MM-dd'T'HH:mm:ss",
+    "yyyy-MM-dd HH:mm"
+)
+
+fun formatTanggalIndonesia(mentah: String): String {
+    val bersih = mentah.trim()
+    if (bersih.isBlank()) return ""
+    return runCatching {
+        val parser = SimpleDateFormat("yyyy-MM-dd", LOCALE_INDONESIA).apply {
+            isLenient = false
+        }
+        val tanggal = parser.parse(bersih) ?: return@runCatching bersih
+        SimpleDateFormat("d MMM yyyy", LOCALE_INDONESIA).format(tanggal)
+    }.getOrDefault(bersih)
+}
+
+fun formatWaktuIndonesia(mentah: String): String {
+    val bersih = mentah.trim()
+    if (bersih.isBlank()) return ""
+    for (pola in POLA_WAKTU_INPUT) {
+        val hasil = runCatching {
+            val parser = SimpleDateFormat(pola, LOCALE_INDONESIA).apply {
+                isLenient = false
+            }
+            val tanggal = parser.parse(bersih) ?: return@runCatching null
+            SimpleDateFormat("d MMM yyyy, HH.mm 'WIB'", LOCALE_INDONESIA).format(tanggal)
+        }.getOrNull()
+        if (hasil != null) return hasil
+    }
+    return bersih
+}
 
 fun transisiStatusKonten(kurangiAnimasi: Boolean): ContentTransform = if (kurangiAnimasi) {
     fadeIn(tween(DURASI_KELUAR_MS)) togetherWith fadeOut(tween(DURASI_KELUAR_MS))
@@ -225,37 +259,6 @@ fun Modifier.skalaTekan(
     return this.graphicsLayer {
         scaleX = skala
         scaleY = skala
-    }
-}
-
-@Composable
-fun Modifier.animasiMasukBertahap(index: Int): Modifier {
-    val kurangiAnimasi = LocalReducedMotion.current
-    var terlihat by remember { mutableStateOf(false) }
-    val jeda = if (kurangiAnimasi) 0 else (index.coerceIn(0, MAKS_ITEM_STAGGER) * JEDA_STAGGER_MS)
-    LaunchedEffect(Unit) {
-        if (jeda > 0) delay(jeda.toLong())
-        terlihat = true
-    }
-    val alpha by animateFloatAsState(
-        targetValue = if (terlihat) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = if (kurangiAnimasi) DURASI_KELUAR_MS else DURASI_MASUK_MS,
-            easing = FastOutSlowInEasing
-        ),
-        label = "stagger_alpha"
-    )
-    val offsetPx by animateFloatAsState(
-        targetValue = if (terlihat || kurangiAnimasi) 0f else 16f,
-        animationSpec = tween(
-            durationMillis = DURASI_MASUK_MS,
-            easing = FastOutSlowInEasing
-        ),
-        label = "stagger_offset"
-    )
-    return this.graphicsLayer {
-        this.alpha = alpha
-        this.translationY = offsetPx
     }
 }
 
@@ -323,7 +326,6 @@ fun AppBarKelola(
     modifier: Modifier = Modifier,
     onKembali: (() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    isScrolled: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val containerColor = WarnaMakanYuk.heroSurface
@@ -374,30 +376,6 @@ fun WadahTarikSegar(
     content: @Composable () -> Unit
 ) {
     val state = rememberPullToRefreshState()
-    val kurangiAnimasi = LocalReducedMotion.current
-    val maxOffsetPx = with(LocalDensity.current) {
-        dimensionResource(R.dimen.offset_pull_refresh).toPx()
-    }
-    val targetFraksi = if (kurangiAnimasi) {
-        0f
-    } else if (isRefreshing) {
-        0.55f
-    } else {
-        val raw = state.distanceFraction.coerceAtLeast(0f)
-        raw / (1f + raw * 0.65f)
-    }
-    val fraksiHalus by animateFloatAsState(
-        targetValue = targetFraksi.coerceIn(0f, 1.15f),
-        animationSpec = if (state.distanceFraction > 0f && !isRefreshing) {
-            spring(stiffness = Spring.StiffnessHigh)
-        } else {
-            spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessMediumLow
-            )
-        },
-        label = "pull_refresh_rubber"
-    )
 
     PullToRefreshBox(
         isRefreshing = isRefreshing,
@@ -414,15 +392,7 @@ fun WadahTarikSegar(
             )
         }
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    translationY = fraksiHalus * maxOffsetPx
-                }
-        ) {
-            content()
-        }
+        content()
     }
 }
 
@@ -500,93 +470,90 @@ fun BarBawahHapus(
 ) {
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
     val paddingSmall = dimensionResource(R.dimen.padding_small)
+    val interactionSource = remember { MutableInteractionSource() }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(
-            dimensionResource(R.dimen.border_width),
-            MaterialTheme.colorScheme.outlineVariant
-        )
+        color = MaterialTheme.colorScheme.surfaceContainerLowest
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = paddingMedium, vertical = paddingSmall),
-            contentAlignment = Alignment.Center
         ) {
-            Button(
-                onClick = onHapus,
-                enabled = jumlahTerpilih > 0 && !sedangMenghapus,
+            HorizontalDivider(
+                thickness = dimensionResource(R.dimen.border_width),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Box(
                 modifier = Modifier
-                    .widthIn(max = dimensionResource(R.dimen.width_content_max))
                     .fillMaxWidth()
-                    .heightIn(min = dimensionResource(R.dimen.height_button)),
-                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                    disabledContainerColor = if (sedangMenghapus) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        WarnaMakanYuk.stateDisabledContainer
-                    },
-                    disabledContentColor = if (sedangMenghapus) {
-                        MaterialTheme.colorScheme.onError
-                    } else {
-                        WarnaMakanYuk.stateDisabledContent
-                    }
-                )
+                    .padding(horizontal = paddingMedium, vertical = paddingSmall),
+                contentAlignment = Alignment.Center
             ) {
-                if (sedangMenghapus) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(dimensionResource(R.dimen.size_progress_small)),
-                        color = MaterialTheme.colorScheme.onError,
-                        strokeWidth = dimensionResource(R.dimen.stroke_progress)
+                Button(
+                    onClick = onHapus,
+                    enabled = jumlahTerpilih > 0 && !sedangMenghapus,
+                    interactionSource = interactionSource,
+                    modifier = Modifier
+                        .widthIn(max = dimensionResource(R.dimen.width_content_max))
+                        .fillMaxWidth()
+                        .heightIn(min = dimensionResource(R.dimen.height_button))
+                        .skalaTekan(
+                            enabled = jumlahTerpilih > 0 && !sedangMenghapus,
+                            interactionSource = interactionSource
+                        ),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                        disabledContainerColor = if (sedangMenghapus) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            WarnaMakanYuk.stateDisabledContainer
+                        },
+                        disabledContentColor = if (sedangMenghapus) {
+                            MaterialTheme.colorScheme.onError
+                        } else {
+                            WarnaMakanYuk.stateDisabledContent
+                        }
                     )
-                } else {
-                    IsiTombol(
-                        teks = stringResource(R.string.aksi_hapus_terpilih, jumlahTerpilih),
-                        ikon = Icons.Outlined.DeleteOutline
-                    )
+                ) {
+                    if (sedangMenghapus) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(dimensionResource(R.dimen.size_progress_small)),
+                            color = MaterialTheme.colorScheme.onError,
+                            strokeWidth = dimensionResource(R.dimen.stroke_progress)
+                        )
+                    } else {
+                        IsiTombol(
+                            teks = stringResource(R.string.aksi_hapus_terpilih, jumlahTerpilih),
+                            ikon = Icons.Outlined.DeleteOutline
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
 fun KartuKaca(
     modifier: Modifier = Modifier,
-    fluted: Boolean = false,
-    penonjolan: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card))
-    val containerColor = if (penonjolan) {
-        WarnaMakanYuk.heroSurface
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLowest
-    }
-    val borderColor = if (penonjolan) {
-        WarnaMakanYuk.heroBorder
-    } else {
+    val border = BorderStroke(
+        dimensionResource(R.dimen.border_width),
         MaterialTheme.colorScheme.outlineVariant
-    }
-    val border = BorderStroke(dimensionResource(R.dimen.border_width), borderColor)
+    )
     val elevation = CardDefaults.cardElevation(
         defaultElevation = dimensionResource(R.dimen.elevation_card)
     )
     val colors = CardDefaults.cardColors(
-        containerColor = containerColor,
-        contentColor = if (penonjolan) {
-            WarnaMakanYuk.heroOnSurface
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        }
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface
     )
 
     val innerModifier = Modifier
@@ -620,58 +587,59 @@ fun KartuKaca(
 }
 
 @Composable
-fun KartuMenu(
-    judul: String,
+fun KotakIkonDaftar(
     ikon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer
 ) {
-    KartuKaca(
+    Box(
         modifier = modifier
-            .heightIn(min = dimensionResource(R.dimen.height_menu_card))
-            .semantics { role = Role.Button },
-        onClick = onClick
+            .size(dimensionResource(R.dimen.size_avatar_list))
+            .background(
+                color = containerColor,
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_small))
+            ),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(dimensionResource(R.dimen.size_icon_container))
-                .background(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = ikon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(dimensionResource(R.dimen.size_icon_large))
-            )
-        }
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-        Text(
-            text = judul,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+        Icon(
+            imageVector = ikon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
         )
     }
 }
 
 @Composable
-fun KartuRingkasan(
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit
+fun BadgePeran(
+    teks: String,
+    gelap: Boolean,
+    modifier: Modifier = Modifier
 ) {
-    KartuKaca(
+    Surface(
         modifier = modifier,
-        fluted = false,
-        penonjolan = false,
-        onClick = onClick,
-        content = content
-    )
+        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
+        color = if (gelap) {
+            WarnaMakanYuk.heroCardSurface
+        } else {
+            MaterialTheme.colorScheme.primaryContainer
+        },
+        contentColor = if (gelap) {
+            WarnaMakanYuk.heroOnSurface
+        } else {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        }
+    ) {
+        Text(
+            text = teks,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(
+                horizontal = dimensionResource(R.dimen.padding_row_vertical),
+                vertical = dimensionResource(R.dimen.padding_extra_small)
+            )
+        )
+    }
 }
 
 @Composable
@@ -698,7 +666,7 @@ fun AvatarInisial(
             .size(ukuranKotak)
             .background(
                 color = containerColor,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
+                shape = CircleShape
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -846,6 +814,7 @@ fun BarisDaftarKelola(
     onAktifkan: (() -> Unit)? = null,
     onResetPassword: (() -> Unit)? = null,
     chipSamping: (@Composable () -> Unit)? = null,
+    ikonAwal: ImageVector? = null,
     containerAvatar: Color = MaterialTheme.colorScheme.primaryContainer,
     contentAvatar: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     bolehHapus: Boolean = true,
@@ -919,33 +888,32 @@ fun BarisDaftarKelola(
                         onCheckedChange = { onTogglePilih?.invoke() }
                     )
                 }
-                AvatarInisial(
-                    nama = nama,
-                    containerColor = containerAvatar,
-                    contentColor = contentAvatar
-                )
+                if (ikonAwal != null) {
+                    KotakIkonDaftar(
+                        ikon = ikonAwal,
+                        containerColor = containerAvatar,
+                        contentColor = contentAvatar
+                    )
+                } else {
+                    AvatarInisial(
+                        nama = nama,
+                        containerColor = containerAvatar,
+                        contentColor = contentAvatar
+                    )
+                }
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(
                         dimensionResource(R.dimen.padding_extra_small)
                     )
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(paddingSmall)
-                    ) {
-                        Text(
-                            text = nama,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        if (chipSamping != null) {
-                            chipSamping()
-                        }
-                    }
+                    Text(
+                        text = nama,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     Text(
                         text = barisPendukung,
                         style = if (barisPendukungTabular) {
@@ -965,6 +933,21 @@ fun BarisDaftarKelola(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+                    if (chipSamping != null) {
+                        FlowRow(
+                            modifier = Modifier.padding(
+                                top = dimensionResource(R.dimen.padding_extra_small)
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(
+                                dimensionResource(R.dimen.padding_extra_small)
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(
+                                dimensionResource(R.dimen.padding_extra_small)
+                            )
+                        ) {
+                            chipSamping()
+                        }
                     }
                 }
                 if (!modePilihAktif) {
@@ -1031,7 +1014,7 @@ fun BarisDaftarKelola(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Edit,
-                                    contentDescription = labelUbah,
+                                    contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
                                 )
@@ -1054,7 +1037,7 @@ fun BarisDaftarKelola(
                                 )
                                 Icon(
                                     imageVector = Icons.Outlined.Delete,
-                                    contentDescription = labelHapus,
+                                    contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(dimensionResource(R.dimen.size_icon_small))
                                 )
@@ -1098,11 +1081,19 @@ fun BarisDaftarKelola(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(paddingMedium)
                 ) {
-                    AvatarInisial(
-                        nama = nama,
-                        containerColor = containerAvatar,
-                        contentColor = contentAvatar
-                    )
+                    if (ikonAwal != null) {
+                        KotakIkonDaftar(
+                            ikon = ikonAwal,
+                            containerColor = containerAvatar,
+                            contentColor = contentAvatar
+                        )
+                    } else {
+                        AvatarInisial(
+                            nama = nama,
+                            containerColor = containerAvatar,
+                            contentColor = contentAvatar
+                        )
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = nama,
@@ -1832,12 +1823,16 @@ fun TombolSpeedDial(
     val masukSpec = if (kurangiAnimasi) {
         fadeIn(tween(DURASI_KELUAR_MS))
     } else {
-        fadeIn(tween(DURASI_MASUK_MS)) + scaleIn(initialScale = 0.92f) + slideInVertically { it / 2 }
+        fadeIn(tween(DURASI_MASUK_MS)) +
+            scaleIn(initialScale = 0.96f, transformOrigin = TransformOrigin(1f, 1f)) +
+            slideInVertically { it / 2 }
     }
     val keluarSpec = if (kurangiAnimasi) {
         fadeOut(tween(DURASI_KELUAR_MS))
     } else {
-        fadeOut(tween(DURASI_KELUAR_MS)) + scaleOut(targetScale = 0.92f) + slideOutVertically { it / 3 }
+        fadeOut(tween(DURASI_KELUAR_MS)) +
+            scaleOut(targetScale = 0.96f, transformOrigin = TransformOrigin(1f, 1f)) +
+            slideOutVertically { it / 3 }
     }
 
     Column(
@@ -2007,119 +2002,6 @@ fun BarisPengaturanAnimasi(
                 uncheckedBorderColor = MaterialTheme.colorScheme.outline
             )
         )
-    }
-}
-
-@Composable
-fun StepperLangkah(
-    daftarLangkah: List<String>,
-    langkahAktif: Int,
-    modifier: Modifier = Modifier
-) {
-    val kurangiAnimasi = LocalReducedMotion.current
-    val jumlah = daftarLangkah.size.coerceAtLeast(1)
-    val fraksi by animateFloatAsState(
-        targetValue = if (jumlah <= 1) 1f else (langkahAktif.coerceIn(0, jumlah - 1)).toFloat() / (jumlah - 1).toFloat(),
-        animationSpec = if (kurangiAnimasi) {
-            tween(DURASI_KELUAR_MS)
-        } else {
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
-        },
-        label = "stepper_progress"
-    )
-    val ukuranLingkaran = dimensionResource(R.dimen.size_stepper_circle)
-    val tinggiGaris = dimensionResource(R.dimen.height_stepper_line)
-
-    KartuKaca(modifier = modifier) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(
-                        start = ukuranLingkaran,
-                        end = ukuranLingkaran,
-                        top = (ukuranLingkaran - tinggiGaris) / 2
-                    )
-                    .fillMaxWidth()
-                    .height(tinggiGaris)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(fraksi)
-                        .height(tinggiGaris)
-                        .background(MaterialTheme.colorScheme.secondary)
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                daftarLangkah.forEachIndexed { index, label ->
-                    val selesai = index < langkahAktif
-                    val saatIni = index == langkahAktif
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(ukuranLingkaran)
-                                .background(
-                                    color = when {
-                                        selesai -> MaterialTheme.colorScheme.secondary
-                                        saatIni -> MaterialTheme.colorScheme.primary
-                                        else -> MaterialTheme.colorScheme.surfaceContainerLow
-                                    },
-                                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill))
-                                )
-                                .border(
-                                    width = dimensionResource(R.dimen.border_width),
-                                    color = when {
-                                        selesai -> MaterialTheme.colorScheme.secondary
-                                        saatIni -> MaterialTheme.colorScheme.primary
-                                        else -> MaterialTheme.colorScheme.outlineVariant
-                                    },
-                                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill))
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (selesai) {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSecondary,
-                                    modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
-                                )
-                            } else {
-                                Text(
-                                    text = (index + 1).toString(),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                    color = if (saatIni) {
-                                        MaterialTheme.colorScheme.onPrimary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                )
-                            }
-                        }
-                        Text(
-                            text = label,
-                            style = if (saatIni) {
-                                MaterialTheme.typography.labelMedium
-                            } else {
-                                MaterialTheme.typography.bodySmall
-                            },
-                            color = if (saatIni || selesai) {
-                                MaterialTheme.colorScheme.onSurface
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -2416,10 +2298,6 @@ fun DropdownPilihan(
             onDismissRequest = { terbuka = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
-            border = BorderStroke(
-                dimensionResource(R.dimen.border_width),
-                MaterialTheme.colorScheme.outlineVariant
-            ),
             shadowElevation = dimensionResource(R.dimen.elevation_dialog)
         ) {
             pilihan.forEach { item ->
@@ -2588,10 +2466,6 @@ fun <T> DropdownCari(
             onDismissRequest = { terbuka = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
-            border = BorderStroke(
-                dimensionResource(R.dimen.border_width),
-                MaterialTheme.colorScheme.outlineVariant
-            ),
             shadowElevation = dimensionResource(R.dimen.elevation_dialog)
         ) {
             if (hasilFilter.isEmpty()) {
@@ -2784,7 +2658,6 @@ fun <T> DropdownCariMulti(
                 onDismissRequest = { terbuka = false },
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                 shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
-                border = BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant),
                 shadowElevation = dimensionResource(R.dimen.elevation_dialog)
             ) {
                 if (hasilFilter.isEmpty()) {
@@ -3112,7 +2985,9 @@ fun StatusKosong(
     keterangan: String = "",
     modifier: Modifier = Modifier,
     teksTombol: String? = null,
-    onTombolClick: (() -> Unit)? = null
+    onTombolClick: (() -> Unit)? = null,
+    teksTombolSekunder: String? = null,
+    onTombolSekunderClick: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
@@ -3152,12 +3027,27 @@ fun StatusKosong(
                 textAlign = TextAlign.Center
             )
         }
-        if (teksTombol != null && onTombolClick != null) {
+        val adaUtama = teksTombol != null && onTombolClick != null
+        val adaSekunder = teksTombolSekunder != null && onTombolSekunderClick != null
+        if (adaUtama || adaSekunder) {
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-            TombolUtama(
-                teks = teksTombol,
-                onClick = onTombolClick
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+            ) {
+                if (adaUtama) {
+                    TombolUtama(
+                        teks = teksTombol.orEmpty(),
+                        onClick = onTombolClick
+                    )
+                }
+                if (adaSekunder) {
+                    TombolSekunder(
+                        teks = teksTombolSekunder.orEmpty(),
+                        onClick = onTombolSekunderClick
+                    )
+                }
+            }
         }
     }
 }
@@ -3184,8 +3074,7 @@ fun KerangkaForm(
             topBar = {
                 AppBarKelola(
                     judul = judul,
-                    onKembali = onKembali,
-                    isScrolled = scrollState.canScrollBackward
+                    onKembali = onKembali
                 )
             },
             bottomBar = {
@@ -3327,36 +3216,35 @@ fun PesanHost(
 
 @Composable
 fun DialogKonfirmasi(
-    judul: String,
     pesan: String,
     teksKonfirmasi: String,
     onKonfirmasi: () -> Unit,
     onBatal: () -> Unit,
     modifier: Modifier = Modifier,
+    judul: String? = null,
     teksBatal: String = stringResource(R.string.aksi_batal),
     destruktif: Boolean = false,
     sedangMemuat: Boolean = false,
     kontenTambahan: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(dimensionResource(R.dimen.radius_extra_large))
+    val adaJudul = !judul.isNullOrBlank()
     AlertDialog(
         onDismissRequest = { if (!sedangMemuat) onBatal() },
-        modifier = modifier
-            .widthIn(max = dimensionResource(R.dimen.width_dialog_max))
-            .border(
-                width = dimensionResource(R.dimen.border_width),
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = shape
-            ),
+        modifier = modifier.widthIn(max = dimensionResource(R.dimen.width_dialog_max)),
         shape = shape,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = dimensionResource(R.dimen.elevation_dialog),
-        title = {
-            Text(
-                text = judul,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+        tonalElevation = dimensionResource(R.dimen.elevation_card),
+        title = if (adaJudul) {
+            {
+                Text(
+                    text = judul.orEmpty(),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        } else {
+            null
         },
         text = {
             Column(
@@ -3366,8 +3254,16 @@ fun DialogKonfirmasi(
                 if (pesan.isNotBlank()) {
                     Text(
                         text = pesan,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = if (adaJudul) {
+                            MaterialTheme.typography.bodyMedium
+                        } else {
+                            MaterialTheme.typography.bodyLarge
+                        },
+                        color = if (adaJudul) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
                     )
                 }
                 if (kontenTambahan != null) {
@@ -3384,11 +3280,13 @@ fun DialogKonfirmasi(
         },
         confirmButton = {
             if (destruktif) {
+                val interactionSource = remember { MutableInteractionSource() }
                 Button(
                     onClick = onKonfirmasi,
-                    modifier = Modifier.heightIn(
-                        min = dimensionResource(R.dimen.height_button_compact)
-                    ),
+                    interactionSource = interactionSource,
+                    modifier = Modifier
+                        .heightIn(min = dimensionResource(R.dimen.height_button_compact))
+                        .skalaTekan(enabled = !sedangMemuat, interactionSource = interactionSource),
                     enabled = !sedangMemuat,
                     shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
                     colors = ButtonDefaults.buttonColors(
@@ -3439,9 +3337,8 @@ fun KonfirmasiKeluarAplikasi(aktif: Boolean) {
 
     if (tampil) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_keluar_aplikasi_judul),
             pesan = stringResource(R.string.dialog_keluar_aplikasi_pesan),
-            teksKonfirmasi = stringResource(R.string.aksi_keluar),
+            teksKonfirmasi = stringResource(R.string.aksi_keluar_aplikasi),
             destruktif = true,
             onKonfirmasi = {
                 tampil = false

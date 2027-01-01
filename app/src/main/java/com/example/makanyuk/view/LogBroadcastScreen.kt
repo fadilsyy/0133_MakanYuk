@@ -135,8 +135,7 @@ fun LogBroadcastScreen(
                 } else {
                     AppBarKelola(
                         judul = stringResource(R.string.judul_log_broadcast),
-                        onKembali = onKembali,
-                        isScrolled = listState.canScrollBackward
+                        onKembali = onKembali
                     )
                 }
             },
@@ -276,8 +275,9 @@ fun LogBroadcastScreen(
                                                 MaterialTheme.colorScheme.surfaceContainerLowest
                                             }
 
+                                            val kurangiItem = LocalReducedMotion.current
                                             Surface(
-                                                modifier = Modifier
+                                                modifier = (if (kurangiItem) Modifier else Modifier.animateItem())
                                                     .fillMaxWidth()
                                                     .clip(shape)
                                                     .combinedClickable(
@@ -367,7 +367,7 @@ fun LogBroadcastScreen(
                                                             overflow = TextOverflow.Ellipsis
                                                         )
                                                         Text(
-                                                            text = log.waktu_kirim,
+                                                            text = formatWaktuIndonesia(log.waktu_kirim),
                                                             style = MaterialTheme.typography.bodyMedium.copy(
                                                                 fontFeatureSettings = "tnum"
                                                             ),
@@ -400,7 +400,6 @@ fun LogBroadcastScreen(
 
     if (uiState.konfirmasiHapusBanyak) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_hapus_judul),
             pesan = stringResource(
                 R.string.dialog_hapus_banyak_log_pesan,
                 uiState.idTerpilih.size
@@ -467,7 +466,7 @@ fun LogBroadcastScreen(
                     color = WarnaMakanYuk.divider
                 )
                 Text(
-                    text = log.waktu_kirim,
+                    text = formatWaktuIndonesia(log.waktu_kirim),
                     style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

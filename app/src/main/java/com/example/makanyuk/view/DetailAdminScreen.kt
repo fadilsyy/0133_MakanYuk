@@ -109,8 +109,7 @@ fun DetailAdminScreen(
             topBar = {
                 AppBarKelola(
                     judul = stringResource(R.string.judul_detail_admin),
-                    onKembali = onKembali,
-                    isScrolled = scrollState.canScrollBackward
+                    onKembali = onKembali
                 )
             },
             snackbarHost = {
@@ -177,47 +176,49 @@ fun DetailAdminScreen(
                                         ),
                                     verticalArrangement = Arrangement.spacedBy(paddingLarge)
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(paddingMedium)
-                                    ) {
-                                        AvatarInisial(
-                                            nama = admin.nama_admin,
-                                            ukuran = dimensionResource(R.dimen.size_avatar_profile)
-                                        )
-                                        Column(
-                                            modifier = Modifier.weight(1f),
-                                            verticalArrangement = Arrangement.spacedBy(paddingExtraSmall)
+                                    KartuKaca {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(paddingMedium)
                                         ) {
-                                            Text(
-                                                text = admin.nama_admin,
-                                                style = MaterialTheme.typography.titleLarge,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis
+                                            AvatarInisial(
+                                                nama = admin.nama_admin,
+                                                ukuran = dimensionResource(R.dimen.size_avatar_profile)
                                             )
-                                            Text(
-                                                text = admin.uname,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            ChipStatus(
-                                                teks = stringResource(
-                                                    if (isAktif) {
-                                                        R.string.status_aktif
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(paddingExtraSmall)
+                                            ) {
+                                                Text(
+                                                    text = admin.nama_admin,
+                                                    style = MaterialTheme.typography.titleLarge,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                Text(
+                                                    text = admin.uname,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                ChipStatus(
+                                                    teks = stringResource(
+                                                        if (isAktif) {
+                                                            R.string.status_aktif
+                                                        } else {
+                                                            R.string.status_nonaktif
+                                                        }
+                                                    ),
+                                                    varian = if (isAktif) {
+                                                        VarianStatusChip.SUKSES
                                                     } else {
-                                                        R.string.status_nonaktif
+                                                        VarianStatusChip.MENUNGGU
                                                     }
-                                                ),
-                                                varian = if (isAktif) {
-                                                    VarianStatusChip.SUKSES
-                                                } else {
-                                                    VarianStatusChip.MENUNGGU
-                                                }
-                                            )
+                                                )
+                                            }
                                         }
                                     }
 
@@ -272,7 +273,6 @@ fun DetailAdminScreen(
         val admin = uiState.admin
         if (admin != null) {
             DialogKonfirmasi(
-                judul = stringResource(R.string.dialog_hapus_judul),
                 pesan = stringResource(
                     R.string.dialog_hapus_admin_pesan,
                     admin.nama_admin,

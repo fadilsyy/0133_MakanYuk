@@ -274,20 +274,10 @@ fun BerandaPenggunaScreen(
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                             }
-                                            Surface(
-                                                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
-                                                color = WarnaMakanYuk.heroCardSurface,
-                                                contentColor = WarnaMakanYuk.heroOnSurface
-                                            ) {
-                                                Text(
-                                                    text = jenisTampil,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    modifier = Modifier.padding(
-                                                        horizontal = dimensionResource(R.dimen.padding_row_vertical),
-                                                        vertical = paddingExtraSmall
-                                                    )
-                                                )
-                                            }
+                                            BadgePeran(
+                                                teks = jenisTampil,
+                                                gelap = true
+                                            )
                                         }
 
                                         Surface(
@@ -377,9 +367,7 @@ fun BerandaPenggunaScreen(
                                     verticalArrangement = Arrangement.spacedBy(paddingSmall)
                                 ) {
                                     Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .animasiMasukBertahap(index = 0),
+                                        modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(paddingSmall)
                                     ) {
                                         KartuKaca(modifier = Modifier.weight(1f)) {
@@ -416,7 +404,7 @@ fun BerandaPenggunaScreen(
                                         }
                                     }
 
-                                    KartuKaca(modifier = Modifier.animasiMasukBertahap(index = 1)) {
+                                    KartuKaca {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             verticalAlignment = Alignment.CenterVertically,

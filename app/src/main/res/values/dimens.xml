@@ -22,6 +22,7 @@
 
     <!-- Elevasi -->
     <dimen name="elevation_card">0dp</dimen>
+    <dimen name="elevation_login_card">3dp</dimen>
     <dimen name="elevation_fab">6dp</dimen>
     <dimen name="elevation_dialog">6dp</dimen>
 
@@ -32,10 +33,7 @@
     <dimen name="height_field">56dp</dimen>
     <dimen name="height_search">48dp</dimen>
     <dimen name="height_progress_bar">8dp</dimen>
-    <dimen name="size_stepper_circle">32dp</dimen>
-    <dimen name="height_stepper_line">2dp</dimen>
     <dimen name="size_scan_line">2dp</dimen>
-    <dimen name="padding_hero_overlap">24dp</dimen>
     <dimen name="size_status_dot">8dp</dimen>
     <dimen name="height_chip">36dp</dimen>
     <dimen name="height_chip_status">28dp</dimen>
@@ -49,10 +47,7 @@
     <dimen name="size_icon">24dp</dimen>
     <dimen name="size_icon_small">20dp</dimen>
     <dimen name="size_icon_chip">16dp</dimen>
-    <dimen name="size_icon_large">32dp</dimen>
     <dimen name="size_icon_empty">48dp</dimen>
-    <dimen name="size_icon_container">48dp</dimen>
-    <dimen name="offset_pull_refresh">72dp</dimen>
     <dimen name="width_content_max">480dp</dimen>
     <dimen name="size_progress">40dp</dimen>
     <dimen name="size_progress_small">20dp</dimen>

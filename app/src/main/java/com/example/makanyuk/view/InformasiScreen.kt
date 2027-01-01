@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
@@ -22,7 +20,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -75,7 +72,6 @@ fun InformasiScreen(
     val scrollState = rememberScrollState()
     val snackbarHostState = remember { SnackbarHostState() }
     val paddingMedium = dimensionResource(R.dimen.padding_medium)
-    val paddingSmall = dimensionResource(R.dimen.padding_small)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -110,8 +106,7 @@ fun InformasiScreen(
             containerColor = WarnaMakanYuk.transparent,
             topBar = {
                 AppBarKelola(
-                    judul = stringResource(R.string.tab_akun),
-                    isScrolled = scrollState.canScrollBackward
+                    judul = stringResource(R.string.tab_akun)
                 )
             },
             snackbarHost = {
@@ -169,7 +164,7 @@ fun InformasiScreen(
                                         onTombolClick = viewModel::muatData
                                     )
                                     TombolDestruktif(
-                                        teks = stringResource(R.string.aksi_keluar),
+                                        teks = stringResource(R.string.aksi_keluar_akun),
                                         onClick = { tampilDialogLogout = true },
                                         ikon = Icons.AutoMirrored.Outlined.Logout,
                                         compact = false,
@@ -216,7 +211,7 @@ fun InformasiScreen(
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(paddingMedium)
                             ) {
-                                KartuKaca(modifier = Modifier.animasiMasukBertahap(index = 0)) {
+                                KartuKaca {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -253,33 +248,15 @@ fun InformasiScreen(
                                                     stringResource(R.string.peran_instruktur),
                                                     ignoreCase = true
                                                 )
-                                            Surface(
-                                                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
-                                                color = if (instrukturPeran) {
-                                                    WarnaMakanYuk.heroCardSurface
-                                                } else {
-                                                    MaterialTheme.colorScheme.primaryContainer
-                                                },
-                                                contentColor = if (instrukturPeran) {
-                                                    WarnaMakanYuk.heroOnSurface
-                                                } else {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                }
-                                            ) {
-                                                Text(
-                                                    text = jenisTampil,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    modifier = Modifier.padding(
-                                                        horizontal = paddingSmall,
-                                                        vertical = dimensionResource(R.dimen.padding_extra_small)
-                                                    )
-                                                )
-                                            }
+                                            BadgePeran(
+                                                teks = jenisTampil,
+                                                gelap = instrukturPeran
+                                            )
                                         }
                                     }
                                 }
 
-                                WadahDaftarGrup(modifier = Modifier.animasiMasukBertahap(index = 1)) {
+                                WadahDaftarGrup {
                                     BarisInformasi(
                                         label = stringResource(R.string.label_id_tele),
                                         modifier = Modifier.padding(
@@ -332,7 +309,7 @@ fun InformasiScreen(
                                     }
                                 }
 
-                                WadahDaftarGrup(modifier = Modifier.animasiMasukBertahap(index = 2)) {
+                                WadahDaftarGrup {
                                     BarisMenuGrup(
                                         judul = stringResource(R.string.informasi_ganti_password),
                                         ikon = Icons.Outlined.LockReset,
@@ -351,7 +328,7 @@ fun InformasiScreen(
                                         color = WarnaMakanYuk.divider
                                     )
                                     BarisMenuGrup(
-                                        judul = stringResource(R.string.aksi_keluar),
+                                        judul = stringResource(R.string.aksi_keluar_akun),
                                         ikon = Icons.AutoMirrored.Outlined.Logout,
                                         onClick = { tampilDialogLogout = true },
                                         containerIkon = MaterialTheme.colorScheme.errorContainer,
@@ -383,9 +360,8 @@ fun InformasiScreen(
 
     if (tampilDialogLogout) {
         DialogKonfirmasi(
-            judul = stringResource(R.string.dialog_logout_judul),
             pesan = stringResource(R.string.dialog_logout_pesan),
-            teksKonfirmasi = stringResource(R.string.aksi_keluar),
+            teksKonfirmasi = stringResource(R.string.aksi_keluar_akun),
             onKonfirmasi = {
                 tampilDialogLogout = false
                 onLogout()

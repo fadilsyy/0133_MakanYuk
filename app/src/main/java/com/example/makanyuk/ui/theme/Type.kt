@@ -53,15 +53,12 @@ fun rememberTipografi(): Typography {
     val labelSmallSize = sp(R.dimen.text_label_small)
     val labelSmallLine = sp(R.dimen.line_label_small)
 
-    return remember(
-        displaySmallSize,
-        bodyLargeSize,
-        labelSmallSize
-    ) {
+    val density = LocalDensity.current
+    return remember(density) {
         Typography(
             displaySmall = TextStyle(
                 fontFamily = PlusJakartaSansFontFamily,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 fontSize = displaySmallSize,
                 lineHeight = displaySmallLine,
                 letterSpacing = (-0.02f).em,

@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,8 +27,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
@@ -133,8 +138,19 @@ fun FormPeriodeScreen(
             enabled = !uiState.sedangMenyimpan,
             pesanError = uiState.kesalahanField["semester"]
         )
+        val switchAktif = !uiState.sedangMenyimpan && !uiState.sudahAktifAwal
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_medium)))
+                .toggleable(
+                    value = uiState.jadikanAktif,
+                    enabled = switchAktif,
+                    role = Role.Switch,
+                    onValueChange = viewModel::ubahJadikanAktif
+                )
+                .heightIn(min = dimensionResource(R.dimen.size_touch_min))
+                .padding(vertical = dimensionResource(R.dimen.padding_extra_small)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
@@ -159,8 +175,8 @@ fun FormPeriodeScreen(
             }
             Switch(
                 checked = uiState.jadikanAktif,
-                onCheckedChange = viewModel::ubahJadikanAktif,
-                enabled = !uiState.sedangMenyimpan && !uiState.sudahAktifAwal,
+                onCheckedChange = null,
+                enabled = switchAktif,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
                     checkedTrackColor = MaterialTheme.colorScheme.secondary,
