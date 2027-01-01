@@ -68,9 +68,12 @@ class BerandaAdminViewModel(
             }
             when (val hasil = jadwalRepository.ambilRingkasan()) {
                 is HasilApi.Sukses -> {
+                    val ringkasanUrut = hasil.data.copy(
+                        daftar_penerima = urutkanPenerimaHariIni(hasil.data.daftar_penerima)
+                    )
                     _uiState.update {
                         it.copy(
-                            ringkasan = hasil.data,
+                            ringkasan = ringkasanUrut,
                             sedangMemuat = false,
                             sedangSegarkan = false,
                             pesanGagalMuat = null

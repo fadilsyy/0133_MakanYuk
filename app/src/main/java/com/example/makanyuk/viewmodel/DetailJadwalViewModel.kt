@@ -87,7 +87,10 @@ class DetailJadwalViewModel(
                                 namaMatakuliah = item.nama_matakuliah
                             )
                         }
-                        .sortedBy { it.namaMatakuliah.ifBlank { it.kodeMk }.lowercase() }
+                        .urutkanMatakuliah(
+                            kode = { it.kodeMk },
+                            nama = { it.namaMatakuliah.ifBlank { it.kodeMk } }
+                        )
 
                     val hariGabungan = urutkanHari(detail.daftar_jadwal.map { it.hari })
                     val daftarPenugasanId = detail.daftar_jadwal

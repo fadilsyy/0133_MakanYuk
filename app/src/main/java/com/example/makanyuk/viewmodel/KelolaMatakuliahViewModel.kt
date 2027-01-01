@@ -49,10 +49,14 @@ class KelolaMatakuliahViewModel(
             _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
             when (val hasil = masterRepository.ambilDaftarMatakuliah(_uiState.value.kueri.trim())) {
                 is HasilApi.Sukses -> {
-                    val idSah = hasil.data.filter { it.boleh_hapus }.map { it.kode_mk }.toSet()
+                    val daftarUrut = hasil.data.urutkanMatakuliah(
+                        kode = { it.kode_mk },
+                        nama = { it.nama_matakuliah }
+                    )
+                    val idSah = daftarUrut.filter { it.boleh_hapus }.map { it.kode_mk }.toSet()
                     _uiState.update {
                         it.copy(
-                            daftar = hasil.data,
+                            daftar = daftarUrut,
                             idTerpilih = it.idTerpilih intersect idSah,
                             sedangMemuat = false,
                             pesanGagalMuat = null
@@ -86,6 +90,10 @@ class KelolaMatakuliahViewModel(
     fun ubahKueri(nilai: String) {
         _uiState.update { it.copy(kueri = nilai, idTerpilih = emptySet()) }
         jobCari?.cancel()
+        if (nilai.isBlank()) {
+            muatDaftar()
+            return
+        }
         jobCari = viewModelScope.launch {
             delay(500L)
             muatDaftar()
@@ -245,3 +253,26 @@ class KelolaMatakuliahViewModel(
         }
     }
 }
+
+private val POLA_KODE_MK = Regex("^([A-Za-z]+)[^A-Za-z0-9]*(\\d)")
+
+internal fun <T> List<T>.urutkanMatakuliah(
+    kode: (T) -> String,
+    nama: (T) -> String
+): List<T> = sortedWith(
+    compareBy<T>(
+        { if (kode(it).trim().startsWith("MKWU", ignoreCase = true)) 1 else 0 },
+        {
+            val bersih = kode(it).trim().uppercase()
+            if (bersih.startsWith("MKWU")) "MKWU"
+            else POLA_KODE_MK.find(bersih)?.groupValues?.get(1) ?: bersih
+        },
+        {
+            val bersih = kode(it).trim().uppercase()
+            if (bersih.startsWith("MKWU")) 0
+            else POLA_KODE_MK.find(bersih)?.groupValues?.get(2)?.toIntOrNull() ?: Int.MAX_VALUE
+        },
+        { nama(it).trim().lowercase() },
+        { kode(it).trim().lowercase() }
+    )
+)

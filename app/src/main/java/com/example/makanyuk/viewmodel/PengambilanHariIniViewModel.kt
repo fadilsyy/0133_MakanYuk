@@ -42,9 +42,12 @@ class PengambilanHariIniViewModel(
             _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
             when (val hasil = jadwalRepository.ambilRingkasan()) {
                 is HasilApi.Sukses -> {
+                    val ringkasanUrut = hasil.data.copy(
+                        daftar_penerima = urutkanPenerimaHariIni(hasil.data.daftar_penerima)
+                    )
                     _uiState.update {
                         it.copy(
-                            ringkasan = hasil.data,
+                            ringkasan = ringkasanUrut,
                             sedangMemuat = false,
                             pesanGagalMuat = null
                         )

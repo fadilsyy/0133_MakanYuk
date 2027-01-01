@@ -1437,6 +1437,25 @@ fun KolomPencarian(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
+        trailingIcon = if (nilai.isNotEmpty()) {
+            {
+                IconButton(
+                    onClick = { onNilaiBerubah("") },
+                    modifier = Modifier.sizeIn(
+                        minWidth = dimensionResource(R.dimen.size_touch_min),
+                        minHeight = dimensionResource(R.dimen.size_touch_min)
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.cd_bersihkan_pencarian),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        } else {
+            null
+        },
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge,
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),

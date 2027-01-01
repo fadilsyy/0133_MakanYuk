@@ -113,17 +113,17 @@ class FormJadwalViewModel(
                 hasilMk is HasilApi.Sukses &&
                 hasilPeriode is HasilApi.Sukses -> {
                 val opsi = buildList {
-                    hasilAsisten.data
-                        .filter { it.status.equals("Aktif", ignoreCase = true) }
-                        .forEach { item ->
-                            add(OpsiAnggota(uname = item.uname, nama = item.nama))
-                        }
                     hasilInstruktur.data
                         .filter { it.status.equals("Aktif", ignoreCase = true) }
-                        .forEach { item ->
-                            add(OpsiAnggota(uname = item.uname, nama = item.nama))
-                        }
-                }.sortedBy { it.nama.lowercase() }
+                        .map { item -> OpsiAnggota(uname = item.uname, nama = item.nama) }
+                        .sortedBy { it.nama.lowercase() }
+                        .forEach(::add)
+                    hasilAsisten.data
+                        .filter { it.status.equals("Aktif", ignoreCase = true) }
+                        .map { item -> OpsiAnggota(uname = item.uname, nama = item.nama) }
+                        .sortedBy { it.nama.lowercase() }
+                        .forEach(::add)
+                }
                 val opsiMk = hasilMk.data.map { mk ->
                     OpsiMatakuliah(
                         kodeMk = mk.kode_mk,
@@ -134,7 +134,10 @@ class FormJadwalViewModel(
                             mk.nama_matakuliah
                         )
                     )
-                }.sortedBy { it.namaMatakuliah.lowercase() }
+                }.urutkanMatakuliah(
+                    kode = { it.kodeMk },
+                    nama = { it.namaMatakuliah }
+                )
                 val opsiPeriode = hasilPeriode.data.map { periode ->
                     OpsiPeriode(
                         periodeId = periode.periode_id,
@@ -239,7 +242,10 @@ class FormJadwalViewModel(
                         )
                     }
                 }
-                val opsiMkUrut = daftarOpsiMk.sortedBy { it.namaMatakuliah.lowercase() }
+                val opsiMkUrut = daftarOpsiMk.urutkanMatakuliah(
+                    kode = { it.kodeMk },
+                    nama = { it.namaMatakuliah }
+                )
                 val labelPeriode =
                     if (detail.tahun_ajaran.isNotBlank() && detail.semester.isNotBlank()) {
                         konteks.getString(

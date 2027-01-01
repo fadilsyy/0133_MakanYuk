@@ -91,6 +91,10 @@ class KelolaAdminViewModel(
     fun ubahKueri(nilai: String) {
         _uiState.update { it.copy(kueri = nilai, idTerpilih = emptySet()) }
         jobCari?.cancel()
+        if (nilai.isBlank()) {
+            muatDaftar()
+            return
+        }
         jobCari = viewModelScope.launch {
             delay(500L)
             muatDaftar()

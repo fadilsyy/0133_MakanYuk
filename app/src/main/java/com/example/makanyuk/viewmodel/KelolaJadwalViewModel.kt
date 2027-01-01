@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.makanyuk.R
 import com.example.makanyuk.modeldata.JadwalModel
+import com.example.makanyuk.modeldata.PenerimaHariIniModel
 import com.example.makanyuk.modeldata.PeriodeModel
 import com.example.makanyuk.repositori.HasilApi
 import com.example.makanyuk.repositori.JadwalRepository
@@ -193,6 +194,10 @@ class KelolaJadwalViewModel(
     fun ubahKueri(nilai: String) {
         _uiState.update { it.copy(kueri = nilai, idTerpilih = emptySet()) }
         jobCari?.cancel()
+        if (nilai.isBlank()) {
+            muatDaftar()
+            return
+        }
         jobCari = viewModelScope.launch {
             delay(500L)
             muatDaftar()
@@ -394,5 +399,20 @@ class KelolaJadwalViewModel(
                     bolehHapus = baris.isNotEmpty() && baris.all { it.boleh_hapus }
                 )
             }
-            .sortedBy { it.nama.lowercase() }
+            .sortedWith(compareBy({ prioritasPeran(it.jenis) }, { it.nama.lowercase() }))
 }
+
+internal fun prioritasPeran(jenis: String): Int = when {
+    jenis.equals("Instruktur", ignoreCase = true) -> 0
+    jenis.equals("Asisten", ignoreCase = true) -> 1
+    else -> 2
+}
+
+internal fun urutkanPenerimaHariIni(daftar: List<PenerimaHariIniModel>): List<PenerimaHariIniModel> =
+    daftar.sortedWith(
+        compareBy(
+            { prioritasPeran(it.jenis) },
+            { if (it.sudah_mengambil) 1 else 0 },
+            { it.nama.lowercase() }
+        )
+    )
