@@ -108,10 +108,16 @@ class KelolaAsistenViewModel(
             _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
             when (val hasil = anggotaRepository.ambilDaftarAsisten(_uiState.value.kueri.trim())) {
                 is HasilApi.Sukses -> {
-                    val idSah = hasil.data.filter { it.boleh_hapus }.map { it.uname }.toSet()
+                    val daftarUrut = hasil.data.sortedWith(
+                        compareBy(
+                            { prioritasStatusAkun(it.status) },
+                            { it.nama.lowercase() }
+                        )
+                    )
+                    val idSah = daftarUrut.filter { it.boleh_hapus }.map { it.uname }.toSet()
                     _uiState.update {
                         it.copy(
-                            daftarAsisten = hasil.data,
+                            daftarAsisten = daftarUrut,
                             idTerpilih = it.idTerpilih intersect idSah,
                             sedangMemuat = false,
                             pesanGagalMuat = null

@@ -283,9 +283,7 @@ fun LogBroadcastScreen(
                                                     .combinedClickable(
                                                         onClick = {
                                                             if (modePilihAktif) {
-                                                                if (log.boleh_hapus) {
-                                                                    viewModel.togglePilihLog(log)
-                                                                }
+                                                                viewModel.togglePilihLog(log)
                                                             } else {
                                                                 logDetail = log
                                                             }

@@ -54,10 +54,16 @@ class KelolaAdminViewModel(
             _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
             when (val hasil = adminRepository.ambilDaftar(_uiState.value.kueri.trim())) {
                 is HasilApi.Sukses -> {
-                    val bolehHapusSet = hasil.data.filter { it.boleh_hapus }.map { it.uname }.toSet()
+                    val daftarUrut = hasil.data.sortedWith(
+                        compareBy(
+                            { prioritasStatusAkun(it.status) },
+                            { it.nama_admin.lowercase() }
+                        )
+                    )
+                    val bolehHapusSet = daftarUrut.filter { it.boleh_hapus }.map { it.uname }.toSet()
                     _uiState.update {
                         it.copy(
-                            daftarAdmin = hasil.data,
+                            daftarAdmin = daftarUrut,
                             idTerpilih = it.idTerpilih.intersect(bolehHapusSet),
                             sedangMemuat = false,
                             pesanGagalMuat = null
@@ -112,7 +118,10 @@ class KelolaAdminViewModel(
 
     fun togglePilih(admin: AdminModel) {
         if (_uiState.value.sedangMenghapus) return
-        if (!admin.boleh_hapus) return
+        if (!admin.boleh_hapus) {
+            _pesan.value = konteks.getString(R.string.pesan_tidak_dapat_dihapus_akun)
+            return
+        }
         _uiState.update { state ->
             val baru = if (admin.uname in state.idTerpilih) {
                 state.idTerpilih - admin.uname
@@ -368,3 +377,6 @@ class KelolaAdminViewModel(
         }
     }
 }
+
+internal fun prioritasStatusAkun(status: String): Int =
+    if (status.equals("Aktif", ignoreCase = true)) 0 else 1

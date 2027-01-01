@@ -51,10 +51,11 @@ class KelolaPeriodeViewModel(
             _uiState.update { it.copy(sedangMemuat = true, pesanGagalMuat = null) }
             when (val hasil = masterRepository.ambilDaftarPeriode(_uiState.value.kueri.trim())) {
                 is HasilApi.Sukses -> {
-                    val idSah = hasil.data.filter { it.boleh_hapus }.map { it.periode_id }.toSet()
+                    val daftarUrut = hasil.data.sortedByDescending { it.aktif }
+                    val idSah = daftarUrut.filter { it.boleh_hapus }.map { it.periode_id }.toSet()
                     _uiState.update {
                         it.copy(
-                            daftar = hasil.data,
+                            daftar = daftarUrut,
                             idTerpilih = it.idTerpilih intersect idSah,
                             sedangMemuat = false,
                             pesanGagalMuat = null

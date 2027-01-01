@@ -126,11 +126,12 @@ class KelolaJadwalViewModel(
             if (_uiState.value.daftarPeriode.isEmpty()) {
                 when (val hasilPeriode = masterRepository.ambilDaftarPeriode()) {
                     is HasilApi.Sukses -> {
-                        val aktif = hasilPeriode.data.firstOrNull { it.aktif }
-                            ?: hasilPeriode.data.firstOrNull()
+                        val daftarPeriodeUrut = hasilPeriode.data.sortedByDescending { it.aktif }
+                        val aktif = daftarPeriodeUrut.firstOrNull { it.aktif }
+                            ?: daftarPeriodeUrut.firstOrNull()
                         _uiState.update { state ->
                             state.copy(
-                                daftarPeriode = hasilPeriode.data,
+                                daftarPeriode = daftarPeriodeUrut,
                                 periodeTerpilih = state.periodeTerpilih ?: aktif?.periode_id
                             )
                         }
@@ -215,7 +216,10 @@ class KelolaJadwalViewModel(
 
     fun togglePilih(jadwal: JadwalPenggunaItem) {
         if (_uiState.value.sedangMenghapus) return
-        if (!jadwal.bolehHapus) return
+        if (!jadwal.bolehHapus) {
+            _pesan.value = konteks.getString(R.string.pesan_retensi_jadwal_12_bulan)
+            return
+        }
         _uiState.update { state ->
             val baru = if (jadwal.kunci in state.idTerpilih) {
                 state.idTerpilih - jadwal.kunci
@@ -364,7 +368,8 @@ class KelolaJadwalViewModel(
     }
 
     private fun kelompokkanJadwal(daftar: List<JadwalModel>): List<JadwalPenggunaItem> =
-        daftar.groupBy { Pair(it.uname, it.periode_id) }
+        daftar.filter { it.status.equals("Aktif", ignoreCase = true) }
+            .groupBy { Pair(it.uname, it.periode_id) }
             .values
             .map { baris ->
                 val contoh = baris.first()

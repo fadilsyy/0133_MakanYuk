@@ -851,7 +851,7 @@ fun BarisDaftarKelola(
                 .combinedClickable(
                     onClick = {
                         if (modePilihAktif) {
-                            if (bolehHapus) onTogglePilih?.invoke()
+                            onTogglePilih?.invoke()
                         } else {
                             onKlikBaris()
                         }
