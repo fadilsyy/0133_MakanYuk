@@ -72,6 +72,7 @@
     <string name="aksi_reset_password">Reset Password</string>
     <string name="aksi_broadcast">Broadcast</string>
     <string name="aksi_qr_harian">QR Harian</string>
+    <string name="aksi_unduh">Unduh</string>
     <string name="aksi_muat_ulang">Muat ulang</string>
     <string name="aksi_nyalakan_senter">Nyalakan Senter</string>
     <string name="aksi_matikan_senter">Matikan Senter</string>
@@ -201,6 +202,7 @@
     <string name="cd_aksi_lainnya">Aksi lainnya</string>
     <string name="cd_gambar_qr_harian">QR Code makan siang harian</string>
     <string name="cd_perbesar_qr">Perbesar QR</string>
+    <string name="cd_unduh_qr">Unduh QR harian</string>
     <string name="cd_tutup_perbesar_qr">Tutup tampilan QR penuh</string>
     <string name="cd_bersihkan_pencarian">Bersihkan pencarian</string>
     <string name="cd_hapus_pilihan">Hapus pilihan</string>
@@ -281,6 +283,8 @@
     <string name="dialog_ganti_password_pesan">Simpan password baru?</string>
     <string name="dialog_template_csv_judul">Template CSV</string>
     <string name="dialog_template_csv_pesan">Simpan template CSV ke perangkat?</string>
+    <string name="dialog_unduh_qr_judul">Unduh QR Harian</string>
+    <string name="dialog_unduh_qr_pesan">Simpan gambar QR harian ke perangkat?</string>
     <string name="dialog_logout_judul">Keluar</string>
     <string name="dialog_logout_pesan">Keluar dari akun ini?</string>
     <string name="dialog_keluar_aplikasi_judul">Keluar Aplikasi</string>
@@ -312,6 +316,8 @@
     <string name="pesan_qr_tidak_tersedia_judul">Tidak ada QR hari ini</string>
     <string name="pesan_qr_tidak_tersedia_keterangan">QR harian aktif Senin–Sabtu, 07.00–19.00 WIB.</string>
     <string name="pesan_qr_gagal_render">Gagal membuat gambar QR</string>
+    <string name="pesan_qr_tersimpan">QR harian disimpan</string>
+    <string name="pesan_qr_gagal_simpan">Gagal menyimpan QR harian</string>
     <string name="scan_memproses">Memverifikasi QR…</string>
     <string name="pesan_izin_kamera_judul">Izin kamera diperlukan</string>
     <string name="pesan_izin_kamera_keterangan">Izinkan akses kamera untuk memindai QR harian.</string>

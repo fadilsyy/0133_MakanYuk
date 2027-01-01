@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.WindowManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -27,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloseFullscreen
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.QrCode2
@@ -36,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +49,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,6 +63,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
@@ -64,10 +71,14 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.makanyuk.R
+import com.example.makanyuk.modeldata.QrHarianModel
 import com.example.makanyuk.ui.theme.LocalReducedMotion
 import com.example.makanyuk.ui.theme.WarnaMakanYuk
 import com.example.makanyuk.viewmodel.PenyediaViewModel
 import com.example.makanyuk.viewmodel.QrHarianViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private enum class StatusTampilanQrHarian {
     MEMUAT,
@@ -99,7 +110,62 @@ fun QrHarianScreen(
     val ukuranQrDp = dimensionResource(R.dimen.size_qr_display)
     val ukuranQrPenuhDp = dimensionResource(R.dimen.size_qr_fullscreen)
     val ukuranRenderPx = with(LocalDensity.current) { ukuranQrPenuhDp.roundToPx() }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var tampilPenuh by rememberSaveable { mutableStateOf(false) }
+    var tampilKonfirmasiUnduh by rememberSaveable { mutableStateOf(false) }
+    var sedangMenyimpanQr by remember { mutableStateOf(false) }
+    var qrTertundaSimpan by remember { mutableStateOf<QrHarianModel?>(null) }
+
+    val launcherSimpanQr = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("image/png")
+    ) { uri ->
+        val target = qrTertundaSimpan
+        qrTertundaSimpan = null
+        if (uri == null || target == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            sedangMenyimpanQr = true
+            val berhasil = try {
+                val judul = context.getString(R.string.app_name)
+                val subjudul = context.getString(R.string.judul_qr_harian)
+                val infoTanggal = listOf(target.hari, target.tanggal)
+                    .filter { it.isNotBlank() }
+                    .joinToString(", ")
+                val infoBerlaku = if (target.berlaku_hingga.isNotBlank()) {
+                    "${context.getString(R.string.label_berlaku_hingga)}: " +
+                        context.getString(R.string.format_waktu_wib, target.berlaku_hingga)
+                } else {
+                    ""
+                }
+                val bytes = buatPngQrHarian(
+                    isiQr = target.kode_qr,
+                    judul = judul,
+                    subjudul = subjudul,
+                    infoTanggal = infoTanggal,
+                    infoBerlaku = infoBerlaku
+                )
+                if (bytes == null) {
+                    false
+                } else {
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            context.contentResolver.openOutputStream(uri)?.use { stream ->
+                                stream.write(bytes)
+                            } != null
+                        }.getOrDefault(false)
+                    }
+                }
+            } finally {
+                sedangMenyimpanQr = false
+            }
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(
+                context.getString(
+                    if (berhasil) R.string.pesan_qr_tersimpan else R.string.pesan_qr_gagal_simpan
+                )
+            )
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.muatQrHarian()
@@ -170,6 +236,7 @@ fun QrHarianScreen(
     LaunchedEffect(statusTampilan, statusBitmap) {
         if (statusTampilan != StatusTampilanQrHarian.SIAP || statusBitmap !is StatusBitmapQr.Siap) {
             tampilPenuh = false
+            tampilKonfirmasiUnduh = false
         }
     }
 
@@ -182,6 +249,9 @@ fun QrHarianScreen(
                     onKembali = onKembali,
                     isScrolled = scrollState.canScrollBackward
                 )
+            },
+            snackbarHost = {
+                PesanHost(hostState = snackbarHostState)
             }
         ) { innerPadding ->
             WadahTarikSegar(
@@ -296,6 +366,9 @@ fun QrHarianScreen(
                                                 horizontalArrangement = Arrangement.SpaceBetween
                                             ) {
                                                 Row(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .padding(end = paddingSmall),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(
                                                         paddingSmall
@@ -310,39 +383,77 @@ fun QrHarianScreen(
                                                         style = MaterialTheme.typography.titleMedium.copy(
                                                             fontFeatureSettings = "tnum"
                                                         ),
-                                                        color = MaterialTheme.colorScheme.onSurface
+                                                        color = MaterialTheme.colorScheme.onSurface,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
                                                     )
                                                 }
-                                                IconButton(
-                                                    onClick = { tampilPenuh = true },
-                                                    enabled = qrSiap,
-                                                    modifier = Modifier.sizeIn(
-                                                        minWidth = touchMin,
-                                                        minHeight = touchMin
-                                                    )
-                                                ) {
-                                                    Surface(
-                                                        shape = RoundedCornerShape(
-                                                            dimensionResource(R.dimen.radius_small)
-                                                        ),
-                                                        color = MaterialTheme.colorScheme.primaryContainer
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = Icons.Outlined.OpenInFull,
-                                                            contentDescription = labelPerbesar,
-                                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                            modifier = Modifier
-                                                                .padding(
-                                                                    dimensionResource(
-                                                                        R.dimen.padding_extra_small
-                                                                    )
-                                                                )
-                                                                .size(
-                                                                    dimensionResource(
-                                                                        R.dimen.size_icon_small
-                                                                    )
-                                                                )
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    IconButton(
+                                                        onClick = { tampilKonfirmasiUnduh = true },
+                                                        enabled = qrSiap && !sedangMenyimpanQr,
+                                                        modifier = Modifier.sizeIn(
+                                                            minWidth = touchMin,
+                                                            minHeight = touchMin
                                                         )
+                                                    ) {
+                                                        Surface(
+                                                            shape = RoundedCornerShape(
+                                                                dimensionResource(R.dimen.radius_small)
+                                                            ),
+                                                            color = MaterialTheme.colorScheme.primaryContainer
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = Icons.Outlined.Download,
+                                                                contentDescription = stringResource(
+                                                                    R.string.cd_unduh_qr
+                                                                ),
+                                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                                modifier = Modifier
+                                                                    .padding(
+                                                                        dimensionResource(
+                                                                            R.dimen.padding_extra_small
+                                                                        )
+                                                                    )
+                                                                    .size(
+                                                                        dimensionResource(
+                                                                            R.dimen.size_icon_small
+                                                                        )
+                                                                    )
+                                                            )
+                                                        }
+                                                    }
+                                                    IconButton(
+                                                        onClick = { tampilPenuh = true },
+                                                        enabled = qrSiap,
+                                                        modifier = Modifier.sizeIn(
+                                                            minWidth = touchMin,
+                                                            minHeight = touchMin
+                                                        )
+                                                    ) {
+                                                        Surface(
+                                                            shape = RoundedCornerShape(
+                                                                dimensionResource(R.dimen.radius_small)
+                                                            ),
+                                                            color = MaterialTheme.colorScheme.primaryContainer
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = Icons.Outlined.OpenInFull,
+                                                                contentDescription = labelPerbesar,
+                                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                                modifier = Modifier
+                                                                    .padding(
+                                                                        dimensionResource(
+                                                                            R.dimen.padding_extra_small
+                                                                        )
+                                                                    )
+                                                                    .size(
+                                                                        dimensionResource(
+                                                                            R.dimen.size_icon_small
+                                                                        )
+                                                                    )
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }
@@ -424,6 +535,26 @@ fun QrHarianScreen(
                 }
             }
         }
+    }
+
+    if (tampilKonfirmasiUnduh && qrAktif != null) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.dialog_unduh_qr_judul),
+            pesan = stringResource(R.string.dialog_unduh_qr_pesan),
+            teksKonfirmasi = stringResource(R.string.aksi_unduh),
+            onKonfirmasi = {
+                val tanggalBersih = qrAktif.tanggal.trim().replace(Regex("[^A-Za-z0-9_-]"), "")
+                val namaBerkas = if (tanggalBersih.isNotBlank()) {
+                    "qr_harian_$tanggalBersih.png"
+                } else {
+                    "qr_harian.png"
+                }
+                qrTertundaSimpan = qrAktif
+                tampilKonfirmasiUnduh = false
+                launcherSimpanQr.launch(namaBerkas)
+            },
+            onBatal = { tampilKonfirmasiUnduh = false }
+        )
     }
 
     val hasilSiap = statusBitmap as? StatusBitmapQr.Siap
