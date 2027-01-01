@@ -1,6 +1,6 @@
 # MakanYuk - Sistem Pengambilan MBG Asisten dan Instruktur
 
-Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jatah makan siang bagi Asisten dan Instruktur melalui satu QR Code harian yang dibuat otomatis oleh sistem. Pengambilan hanya untuk Asisten dan Instruktur yang memiliki jadwal mengajar pada hari itu, satu kali per orang per hari. Project akhir mata kuliah Pengembangan Aplikasi Mobile 2026 (individu, A. Muh. Fadil Asytar, NIM 20240140133).
+Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jatah makan siang bagi Asisten dan Instruktur melalui satu QR Code harian yang dibuat otomatis oleh sistem. Pengambilan hanya untuk Asisten dan Instruktur yang memiliki jadwal mengajar pada hari itu, satu kali per orang per hari. Project akhir mata kuliah Pengembangan Aplikasi Mobile 2026 (individu, A. Muh. Fadil Asytar, NIM 20240140133). Due date proyek: **1 Januari 2027**.
 
 ## 1. Peran Pengguna
 
@@ -20,7 +20,7 @@ Aplikasi mobile Android (Jetpack Compose + MVVM) untuk mengelola pengambilan jat
 4. Jumlah makan siang mengikuti jumlah Asisten dan Instruktur berstatus Aktif yang berjadwal pada hari itu pada periode aktif.
 5. Scan ditolak dengan pesan "QR tidak valid", "Hari ini bukan jadwal Anda", atau pesan jika sudah mengambil hari ini.
 6. Broadcast makan siang dikirim manual oleh Admin/Super Admin, lalu sistem mengirim notifikasi Firebase setiap 1 jam hanya kepada yang berjadwal hari itu dan belum mengambil; berhenti otomatis saat QR kedaluwarsa (19.00 WIB) atau tidak ada lagi penerima.
-7. Log broadcast tercatat otomatis saat notifikasi terkirim (read-only), dapat dicari berdasarkan nama atau hari, difilter 1/3/6/12/> 12 bulan, menampilkan panel detail saat baris diketuk, dan dihapus (satuan atau massal) setelah melewati retensi 12 bulan.
+7. Log broadcast tercatat otomatis saat notifikasi terkirim (read-only), dapat dicari berdasarkan nama atau hari, difilter 1/3/6/12 bulan terakhir dan > 12 bulan, menampilkan panel detail saat baris diketuk, dan dihapus (satuan atau massal) setelah melewati retensi 12 bulan.
 
 ## 3. Repositori
 
@@ -81,9 +81,9 @@ Seluruh fitur utama (autentikasi dengan rotasi token, ringkasan beranda, pemanta
 | 2 | Autentikasi (login satu pintu, logout pencabutan token, JWT access token + refresh token dengan rotasi & pemeriksaan kedaluwarsa lokal) | ✅ |
 | 3 | Kelola Akun Admin (CRUDS, detail, reset password, khusus Super Admin) | ✅ |
 | 4 | Kelola Akun Asisten dan Instruktur (CRUDS, reset password, Speed Dial: *Template CSV* dengan konfirmasi, *Impor CSV* 2 langkah, *Tambah Manual*) | ✅ |
-| 5 | Kelola Mata Kuliah, Periode Akademik (persiapan & aktivasi), dan Jadwal Mengajar (CRUDS) | ✅ |
-| 6 | Log Broadcast (read-only, cari nama/hari, filter 1/3/6/12/> 12 bulan, panel detail bawah, retensi 12 bulan & hapus massal) | ✅ |
-| 7 | QR Code harian otomatis (07.00–19.00 WIB, Senin–Sabtu) | ✅ |
+| 5 | Kelola Mata Kuliah (urutan kode natural, `MKWU` di bawah), Periode Akademik (persiapan & aktivasi), dan Jadwal Mengajar (CRUDS, Speed Dial: *Template CSV* & *Impor CSV Jadwal*) | ✅ |
+| 6 | Log Broadcast (read-only, cari nama/hari, filter `1/3/6/12 bulan terakhir` & `> 12 bulan`, panel detail bawah, retensi 12 bulan & hapus massal) | ✅ |
+| 7 | QR Code harian otomatis (07.00–19.00 WIB, Senin–Sabtu) & unduh gambar QR harian (PNG) | ✅ |
 | 8 | Scan QR, pencatatan pengambilan otomatis, dan pemantauan *Pengambilan Hari Ini* | ✅ |
 | 9 | Broadcast makan siang dan notifikasi berkala (Firebase Cloud Messaging) | ✅ |
 | 10 | Tab Akun seragam lintas peran, informasi Asisten/Instruktur, ganti password (*ModalBottomSheet*), dan *Kurangi Animasi* | ✅ |
@@ -128,7 +128,7 @@ Seluruh fitur utama (autentikasi dengan rotasi token, ringkasan beranda, pemanta
 - **Fitur Scan QR in-app, navigasi bawah 3 tab, dan pembaruan status otomatis** (`baf570b`): Membuat `DestinasiScanQr`, `ScanQrViewModel`, dan `ScanQrScreen` (izin kamera runtime, preview CameraX + ML Kit `QR_CODE`, tombol senter/torch, guard anti-double-scan, dialog hasil semantik `Ke Beranda`/`Scan Lagi`), memperbarui `NavigasiBawah` menjadi 3 tab (`Beranda · Scan · Informasi`), serta menambahkan muat ulang otomatis `GET /saya` saat `ON_RESUME` di Beranda dan Informasi.
 - **Mode tampilan QR penuh dan kecerahan layar otomatis** (`94a4ec6`): Menambahkan fitur perbesar QR fullscreen saat ikon extend atau gambar QR diketuk, serta kecerahan layar maksimal otomatis selama berada di layar QR Harian yang kembali ke pengaturan perangkat saat keluar.
 
-### Minggu 6 (28 Desember 2026 - 30 Desember 2026 — Finalisasi)
+### Minggu 6 (28 Desember 2026 - 1 Januari 2027 — Finalisasi & Due Date)
 - **Master data, retensi, dan status anggota** (`a7847dc`, `8368bdf`): Menambahkan CRUDS Mata Kuliah dan Periode Akademik (termasuk periode persiapan dan aktivasi periode aktif), aturan retensi 12 bulan, serta penanda status anggota.
 - **Log Broadcast read-only dan hapus massal** (`b4cf0a3`, `2cb75ed`, `da9babd`, `3b32754`): Mengubah Log Broadcast menjadi read-only dengan filter hingga `> 12 bulan` dan kunci retensi, serta menambahkan multi-select hapus massal (long-press) dan rubber pull-to-refresh.
 - **Perbaikan temuan audit keamanan non-DB** (`b91513e`): Menambahkan reset password Admin, ganti password Admin/Super Admin, pencabutan token saat logout, rate limit autentikasi, dan penyelarasan batas hari QR.
@@ -140,6 +140,10 @@ Seluruh fitur utama (autentikasi dengan rotasi token, ringkasan beranda, pemanta
 - **Penguatan autentikasi JWT dan netralisasi kartu beranda** (`37a59cf`): Menerapkan rotasi refresh token, pemeriksaan kedaluwarsa sesi lokal, serta menyelaraskan gaya kartu beranda agar netral.
 - **Redesign UI Editorial Espresso & Pandan dan audit UI/UX** (`59bb57d`, `5f65176`): Merombak tampilan ke palet *Editorial Espresso & Pandan* dengan dukungan *Reduced Motion*, memisahkan alur *Template CSV* dan *Impor CSV* melalui Speed Dial, serta memperbaiki 10 temuan audit UI/UX dan perapian resource RC.
 - **Perbaikan alur, keamanan sesi, penyeragaman akun, dan aset logo** (`a96e871`, `575ccf9`, `034e761`): Memperbaiki 10 bug alur/keamanan sesi dan hardening RC, menyeragamkan tab Akun antar peran beserta *silent refresh* dan konfirmasi keluar aplikasi, serta memasang logo bento MakanYuk pada ikon launcher, layar Login, dan ikon notifikasi.
+- **Impor CSV Jadwal, perapian copywriting RC, dan unduh QR Harian** (`c1e0911`, `f23c90e`, `5123c2f`, `7a5aa3c`): Menambahkan alur unduh template & impor CSV jadwal, menghilangkan istilah teknis pada antarmuka RC, mempercepat logout secara instan beserta opsi keluar saat profil gagal dimuat, serta menambahkan unduh gambar QR harian (PNG).
+- **Audit warna 60/30/10 dan pemolesan UI/UX lintas layar** (`79e473f`, `00a2ca3`, `72bf98a`): Menyelaraskan palet *Editorial Espresso & Pandan* ke proporsi 60/30/10, menata hierarki elevasi/bayangan permukaan, menyederhanakan dialog konfirmasi tanpa duplikasi judul, dan membersihkan elemen UI berlebih di seluruh layar.
+- **Hierarki peran, urutan mata kuliah natural, pencarian cepat, dan filter log** (`00e5037`, `4b282b1`): Mengelompokkan *Pengambilan Hari Ini* (`Belum → Sudah`, `Instruktur → Asisten`), mengurutkan mata kuliah natural dengan `MKWU` di kelompok bawah, menambahkan tombol bersihkan input (`X`) pada kolom pencarian, serta memperjelas label chip filter kumulatif Log Broadcast.
+- **Pengelompokan status akun, penyembunyian jadwal nonaktif, dan umpan balik mode pilih (Due Date — 1 Januari 2027)**: Memisahkan akun `Aktif` di atas dan `Nonaktif` di paling bawah pada Admin/Asisten/Instruktur, menyembunyikan akun `Nonaktif` dari daftar Jadwal Mengajar, menempatkan periode aktif di posisi teratas/terkiri chip, serta menampilkan snackbar alasan saat mengetuk item terkunci dalam mode pilih banyak.
 
 ## 9. Cara Menjalankan
 
