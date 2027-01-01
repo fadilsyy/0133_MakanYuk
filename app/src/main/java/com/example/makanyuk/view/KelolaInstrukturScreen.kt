@@ -287,8 +287,6 @@ fun KelolaInstrukturScreen(
                                                 } else {
                                                     null
                                                 },
-                                                containerAvatar = MaterialTheme.colorScheme.secondaryContainer,
-                                                contentAvatar = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 index = index,
                                                 total = uiState.daftarInstruktur.size
                                             )

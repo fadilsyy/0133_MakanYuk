@@ -280,12 +280,12 @@ fun PengambilanHariIniScreen(
                     AvatarInisial(
                         nama = item.nama,
                         containerColor = if (isInstruktur) {
-                            MaterialTheme.colorScheme.secondaryContainer
+                            WarnaMakanYuk.heroCardSurface
                         } else {
                             MaterialTheme.colorScheme.primaryContainer
                         },
                         contentColor = if (isInstruktur) {
-                            MaterialTheme.colorScheme.onSecondaryContainer
+                            WarnaMakanYuk.heroOnSurface
                         } else {
                             MaterialTheme.colorScheme.onPrimaryContainer
                         }
@@ -380,12 +380,12 @@ private fun BarisPenerimaHariIni(
             AvatarInisial(
                 nama = item.nama,
                 containerColor = if (isInstruktur) {
-                    MaterialTheme.colorScheme.secondaryContainer
+                    WarnaMakanYuk.heroCardSurface
                 } else {
                     MaterialTheme.colorScheme.primaryContainer
                 },
                 contentColor = if (isInstruktur) {
-                    MaterialTheme.colorScheme.onSecondaryContainer
+                    WarnaMakanYuk.heroOnSurface
                 } else {
                     MaterialTheme.colorScheme.onPrimaryContainer
                 }

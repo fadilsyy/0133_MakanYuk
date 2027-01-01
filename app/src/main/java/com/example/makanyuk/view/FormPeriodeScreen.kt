@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -159,7 +160,14 @@ fun FormPeriodeScreen(
             Switch(
                 checked = uiState.jadikanAktif,
                 onCheckedChange = viewModel::ubahJadikanAktif,
-                enabled = !uiState.sedangMenyimpan && !uiState.sudahAktifAwal
+                enabled = !uiState.sedangMenyimpan && !uiState.sudahAktifAwal,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
+                    checkedTrackColor = MaterialTheme.colorScheme.secondary,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    uncheckedBorderColor = MaterialTheme.colorScheme.outline
+                )
             )
         }
     }

@@ -163,29 +163,29 @@ fun BerandaAdminScreen(
         ItemMenuGrupAdmin(
             judul = stringResource(R.string.judul_qr_harian),
             ikon = Icons.Outlined.QrCode2,
-            containerIkon = MaterialTheme.colorScheme.secondaryContainer,
-            tintIkon = MaterialTheme.colorScheme.onSecondaryContainer,
+            containerIkon = MaterialTheme.colorScheme.primaryContainer,
+            tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
             onClick = onQrHarian
         ),
         ItemMenuGrupAdmin(
             judul = stringResource(R.string.judul_broadcast),
             ikon = Icons.Outlined.Campaign,
-            containerIkon = WarnaMakanYuk.statusPendingContainer,
-            tintIkon = WarnaMakanYuk.statusPending,
+            containerIkon = MaterialTheme.colorScheme.primaryContainer,
+            tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
             onClick = onBroadcast
         ),
         ItemMenuGrupAdmin(
             judul = stringResource(R.string.judul_pengambilan_hari_ini),
             ikon = Icons.Outlined.FactCheck,
-            containerIkon = MaterialTheme.colorScheme.surfaceContainerLow,
-            tintIkon = MaterialTheme.colorScheme.onSurface,
+            containerIkon = MaterialTheme.colorScheme.primaryContainer,
+            tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
             onClick = onPengambilanHariIni
         ),
         ItemMenuGrupAdmin(
             judul = stringResource(R.string.judul_log_broadcast),
             ikon = Icons.Outlined.History,
-            containerIkon = MaterialTheme.colorScheme.surfaceContainerLow,
-            tintIkon = MaterialTheme.colorScheme.onSurface,
+            containerIkon = MaterialTheme.colorScheme.primaryContainer,
+            tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
             onClick = onLogBroadcast
         )
     )
@@ -196,8 +196,8 @@ fun BerandaAdminScreen(
                 ItemMenuGrupAdmin(
                     judul = stringResource(R.string.judul_kelola_admin),
                     ikon = Icons.Outlined.AdminPanelSettings,
-                    containerIkon = MaterialTheme.colorScheme.secondaryContainer,
-                    tintIkon = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerIkon = MaterialTheme.colorScheme.primaryContainer,
+                    tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = onKelolaAdmin
                 )
             )
@@ -206,8 +206,8 @@ fun BerandaAdminScreen(
             ItemMenuGrupAdmin(
                 judul = stringResource(R.string.judul_kelola_asisten),
                 ikon = Icons.Outlined.Groups,
-                containerIkon = MaterialTheme.colorScheme.surfaceContainerLow,
-                tintIkon = MaterialTheme.colorScheme.onSurface,
+                containerIkon = MaterialTheme.colorScheme.primaryContainer,
+                tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = onKelolaAsisten
             )
         )
@@ -215,8 +215,8 @@ fun BerandaAdminScreen(
             ItemMenuGrupAdmin(
                 judul = stringResource(R.string.judul_kelola_instruktur),
                 ikon = Icons.Outlined.CoPresent,
-                containerIkon = MaterialTheme.colorScheme.surfaceContainerLow,
-                tintIkon = MaterialTheme.colorScheme.onSurface,
+                containerIkon = MaterialTheme.colorScheme.primaryContainer,
+                tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = onKelolaInstruktur
             )
         )
@@ -224,8 +224,8 @@ fun BerandaAdminScreen(
             ItemMenuGrupAdmin(
                 judul = stringResource(R.string.judul_kelola_jadwal),
                 ikon = Icons.Outlined.CalendarMonth,
-                containerIkon = MaterialTheme.colorScheme.surfaceContainerLow,
-                tintIkon = MaterialTheme.colorScheme.onSurface,
+                containerIkon = MaterialTheme.colorScheme.primaryContainer,
+                tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = onKelolaJadwal
             )
         )
@@ -233,8 +233,8 @@ fun BerandaAdminScreen(
             ItemMenuGrupAdmin(
                 judul = stringResource(R.string.judul_kelola_matakuliah),
                 ikon = Icons.Outlined.MenuBook,
-                containerIkon = MaterialTheme.colorScheme.surfaceContainerLow,
-                tintIkon = MaterialTheme.colorScheme.onSurface,
+                containerIkon = MaterialTheme.colorScheme.primaryContainer,
+                tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = onKelolaMatakuliah
             )
         )
@@ -242,8 +242,8 @@ fun BerandaAdminScreen(
             ItemMenuGrupAdmin(
                 judul = stringResource(R.string.judul_kelola_periode),
                 ikon = Icons.Outlined.DateRange,
-                containerIkon = MaterialTheme.colorScheme.surfaceContainerLow,
-                tintIkon = MaterialTheme.colorScheme.onSurface,
+                containerIkon = MaterialTheme.colorScheme.primaryContainer,
+                tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = onKelolaPeriode
             )
         )
@@ -251,7 +251,7 @@ fun BerandaAdminScreen(
 
     LatarKaca(modifier = modifier) {
         AturIkonStatusBar(
-            ikonTerang = tabAktif == 0 && statusTampilan == StatusTampilanBerandaAdmin.SIAP
+            ikonTerang = tabAktif != 0 || statusTampilan == StatusTampilanBerandaAdmin.SIAP
         )
         KonfirmasiKeluarAplikasi(
             aktif = tabAktif == 0 && !uiState.tampilDialogGantiPassword && !tampilDialogLogout
@@ -259,6 +259,13 @@ fun BerandaAdminScreen(
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = {
+                when (tabAktif) {
+                    1 -> AppBarKelola(judul = stringResource(R.string.tab_harian))
+                    2 -> AppBarKelola(judul = stringResource(R.string.tab_data))
+                    3 -> AppBarKelola(judul = stringResource(R.string.tab_akun))
+                }
+            },
             bottomBar = {
                 NavigasiBawahAdmin(
                     tabAktif = tabAktif,
@@ -272,7 +279,10 @@ fun BerandaAdminScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = innerPadding.calculateBottomPadding())
+                    .padding(
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = innerPadding.calculateBottomPadding()
+                    )
             ) {
                 AnimatedContent(
                     targetState = tabAktif,
@@ -343,18 +353,11 @@ fun BerandaAdminScreen(
                             }
                         }
 
-                        1 -> KontenTabMenuAdmin(
-                            judul = stringResource(R.string.tab_harian),
-                            daftarMenu = menuHarian
-                        )
+                        1 -> KontenTabMenuAdmin(daftarMenu = menuHarian)
 
-                        2 -> KontenTabMenuAdmin(
-                            judul = stringResource(R.string.tab_data),
-                            daftarMenu = menuData
-                        )
+                        2 -> KontenTabMenuAdmin(daftarMenu = menuData)
 
                         else -> KontenTabAkunAdmin(
-                            judul = stringResource(R.string.tab_akun),
                             namaTampil = namaTampil,
                             uname = unameAdmin,
                             isSuperAdmin = isSuperAdmin,
@@ -665,16 +668,16 @@ private fun KontenTabBerandaAdmin(
                 KartuAksiCepatAdmin(
                     judul = stringResource(R.string.aksi_qr_harian),
                     ikon = Icons.Outlined.QrCode2,
-                    containerIkon = MaterialTheme.colorScheme.secondaryContainer,
-                    tintIkon = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerIkon = MaterialTheme.colorScheme.primaryContainer,
+                    tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = onQrHarian,
                     modifier = Modifier.weight(1f)
                 )
                 KartuAksiCepatAdmin(
                     judul = stringResource(R.string.aksi_broadcast),
                     ikon = Icons.Outlined.Campaign,
-                    containerIkon = MaterialTheme.colorScheme.surfaceContainerLow,
-                    tintIkon = MaterialTheme.colorScheme.onSurface,
+                    containerIkon = MaterialTheme.colorScheme.primaryContainer,
+                    tintIkon = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = onBroadcast,
                     modifier = Modifier.weight(1f)
                 )
@@ -793,12 +796,12 @@ private fun BarisPreviewPenerima(
             AvatarInisial(
                 nama = item.nama,
                 containerColor = if (isInstruktur) {
-                    MaterialTheme.colorScheme.secondaryContainer
+                    WarnaMakanYuk.heroCardSurface
                 } else {
                     MaterialTheme.colorScheme.primaryContainer
                 },
                 contentColor = if (isInstruktur) {
-                    MaterialTheme.colorScheme.onSecondaryContainer
+                    WarnaMakanYuk.heroOnSurface
                 } else {
                     MaterialTheme.colorScheme.onPrimaryContainer
                 }
@@ -838,7 +841,6 @@ private fun BarisPreviewPenerima(
 
 @Composable
 private fun KontenTabMenuAdmin(
-    judul: String,
     daftarMenu: List<ItemMenuGrupAdmin>
 ) {
     val scrollState = rememberScrollState()
@@ -848,7 +850,6 @@ private fun KontenTabMenuAdmin(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding()
             .verticalScroll(scrollState),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -859,11 +860,6 @@ private fun KontenTabMenuAdmin(
                 .padding(horizontal = paddingScreen, vertical = paddingMedium),
             verticalArrangement = Arrangement.spacedBy(paddingMedium)
         ) {
-            Text(
-                text = judul,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground
-            )
             WadahDaftarGrup(modifier = Modifier.animasiMasukBertahap(index = 0)) {
                 daftarMenu.forEachIndexed { index, item ->
                     BarisMenuGrup(
@@ -882,7 +878,6 @@ private fun KontenTabMenuAdmin(
 
 @Composable
 private fun KontenTabAkunAdmin(
-    judul: String,
     namaTampil: String,
     uname: String,
     isSuperAdmin: Boolean,
@@ -899,7 +894,6 @@ private fun KontenTabAkunAdmin(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding()
             .verticalScroll(scrollState),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -910,11 +904,6 @@ private fun KontenTabAkunAdmin(
                 .padding(horizontal = paddingScreen, vertical = paddingMedium),
             verticalArrangement = Arrangement.spacedBy(paddingMedium)
         ) {
-            Text(
-                text = judul,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground
-            )
             KartuKaca(modifier = Modifier.animasiMasukBertahap(index = 0)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -947,8 +936,16 @@ private fun KontenTabAkunAdmin(
                         }
                         Surface(
                             shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            color = if (isSuperAdmin) {
+                                WarnaMakanYuk.heroCardSurface
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            },
+                            contentColor = if (isSuperAdmin) {
+                                WarnaMakanYuk.heroOnSurface
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            }
                         ) {
                             Text(
                                 text = stringResource(

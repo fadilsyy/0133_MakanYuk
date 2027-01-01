@@ -336,8 +336,16 @@ fun KelolaJadwalScreen(
                                                         }
                                                     }
                                                 },
-                                                containerAvatar = MaterialTheme.colorScheme.secondaryContainer,
-                                                contentAvatar = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                containerAvatar = if (jadwal.jenis == instrukturLabel) {
+                                                    WarnaMakanYuk.heroCardSurface
+                                                } else {
+                                                    MaterialTheme.colorScheme.primaryContainer
+                                                },
+                                                contentAvatar = if (jadwal.jenis == instrukturLabel) {
+                                                    WarnaMakanYuk.heroOnSurface
+                                                } else {
+                                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                                },
                                                 index = index,
                                                 total = uiState.daftarJadwal.size,
                                                 bolehHapus = jadwal.bolehHapus,

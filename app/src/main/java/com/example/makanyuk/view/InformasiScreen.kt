@@ -108,6 +108,12 @@ fun InformasiScreen(
     LatarKaca(modifier = modifier) {
         Scaffold(
             containerColor = WarnaMakanYuk.transparent,
+            topBar = {
+                AppBarKelola(
+                    judul = stringResource(R.string.tab_akun),
+                    isScrolled = scrollState.canScrollBackward
+                )
+            },
             snackbarHost = {
                 PesanHost(hostState = snackbarHostState)
             },
@@ -121,7 +127,7 @@ fun InformasiScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = innerPadding.calculateBottomPadding()),
+                    .padding(innerPadding),
                 contentAlignment = Alignment.TopCenter
             ) {
                 AnimatedContent(
@@ -133,7 +139,6 @@ fun InformasiScreen(
                         StatusTampilanInformasi.MEMUAT -> {
                             SkeletonForm(
                                 modifier = Modifier
-                                    .statusBarsPadding()
                                     .widthIn(max = dimensionResource(R.dimen.width_content_max))
                                     .fillMaxWidth()
                                     .padding(
@@ -204,7 +209,6 @@ fun InformasiScreen(
                                 modifier = Modifier
                                     .widthIn(max = dimensionResource(R.dimen.width_content_max))
                                     .fillMaxWidth()
-                                    .statusBarsPadding()
                                     .verticalScroll(scrollState)
                                     .padding(
                                         horizontal = dimensionResource(R.dimen.padding_screen),
@@ -212,12 +216,6 @@ fun InformasiScreen(
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(paddingMedium)
                             ) {
-                                Text(
-                                    text = stringResource(R.string.tab_akun),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onBackground
-                                )
-
                                 KartuKaca(modifier = Modifier.animasiMasukBertahap(index = 0)) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -250,10 +248,23 @@ fun InformasiScreen(
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
+                                            val instrukturPeran = isInstruktur ||
+                                                jenisTampil.equals(
+                                                    stringResource(R.string.peran_instruktur),
+                                                    ignoreCase = true
+                                                )
                                             Surface(
                                                 shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
-                                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                                color = if (instrukturPeran) {
+                                                    WarnaMakanYuk.heroCardSurface
+                                                } else {
+                                                    MaterialTheme.colorScheme.primaryContainer
+                                                },
+                                                contentColor = if (instrukturPeran) {
+                                                    WarnaMakanYuk.heroOnSurface
+                                                } else {
+                                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                                }
                                             ) {
                                                 Text(
                                                     text = jenisTampil,

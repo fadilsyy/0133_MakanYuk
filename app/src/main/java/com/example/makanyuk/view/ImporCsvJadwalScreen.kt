@@ -27,7 +27,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -180,12 +179,11 @@ fun ImporCsvJadwalScreen(
                     )
 
                     if (uiState.pesanGagalMuatPeriode != null) {
-                        TextButton(
+                        TombolTeks(
+                            teks = stringResource(R.string.aksi_coba_lagi),
                             onClick = viewModel::muatPeriode,
                             enabled = !uiState.sedangMemuatPeriode
-                        ) {
-                            Text(text = stringResource(R.string.aksi_coba_lagi))
-                        }
+                        )
                     } else if (!uiState.sedangMemuatPeriode && uiState.daftarPeriode.isEmpty()) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,

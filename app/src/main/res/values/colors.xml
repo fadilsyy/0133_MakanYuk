@@ -45,15 +45,15 @@
     <color name="primary">#2B1B13</color>
     <color name="on_primary">#FBF8F3</color>
     <color name="primary_text">#2B1B13</color>
-    <color name="primary_container">#F3EADF</color>
+    <color name="primary_container">#E2D3BC</color>
     <color name="on_primary_container">#2B1B13</color>
 
     <!-- Hijau Pandan (brand accent & secondary AA) -->
     <color name="pandan_brand">#2F9B45</color>
     <color name="on_pandan_brand">#2B1B13</color>
-    <color name="secondary">#1F7A33</color>
+    <color name="secondary">#186A2B</color>
     <color name="on_secondary">#FFFFFF</color>
-    <color name="secondary_text">#1F7A33</color>
+    <color name="secondary_text">#186A2B</color>
     <color name="secondary_container">#DCEFE0</color>
     <color name="on_secondary_container">#155724</color>
 

@@ -73,6 +73,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.Dataset
@@ -297,7 +298,8 @@ enum class VarianStatusChip {
     INSTRUKTUR,
     SUKSES,
     MENUNGGU,
-    GAGAL
+    GAGAL,
+    INFO
 }
 
 @Composable
@@ -324,11 +326,7 @@ fun AppBarKelola(
     isScrolled: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    val containerColor = if (isScrolled) {
-        MaterialTheme.colorScheme.surfaceContainer
-    } else {
-        WarnaMakanYuk.transparent
-    }
+    val containerColor = WarnaMakanYuk.heroSurface
     val touchMin = dimensionResource(R.dimen.size_touch_min)
 
     TopAppBar(
@@ -358,10 +356,10 @@ fun AppBarKelola(
         expandedHeight = dimensionResource(R.dimen.height_app_bar),
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = containerColor,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            actionIconContentColor = MaterialTheme.colorScheme.onSurface
+            scrolledContainerColor = WarnaMakanYuk.heroSurface,
+            navigationIconContentColor = WarnaMakanYuk.heroOnSurface,
+            titleContentColor = WarnaMakanYuk.heroOnSurface,
+            actionIconContentColor = WarnaMakanYuk.heroOnSurface
         ),
         scrollBehavior = scrollBehavior
     )
@@ -465,7 +463,11 @@ fun AppBarModePilih(
         actions = {
             TextButton(
                 onClick = onTogglePilihSemua,
-                enabled = !sedangMemuat
+                enabled = !sedangMemuat,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = WarnaMakanYuk.inversePrimary,
+                    disabledContentColor = WarnaMakanYuk.heroOnSurfaceMuted
+                )
             ) {
                 Text(
                     text = stringResource(
@@ -481,10 +483,10 @@ fun AppBarModePilih(
         },
         expandedHeight = dimensionResource(R.dimen.height_app_bar),
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            actionIconContentColor = MaterialTheme.colorScheme.primary
+            containerColor = WarnaMakanYuk.heroCardSurface,
+            navigationIconContentColor = WarnaMakanYuk.heroOnSurface,
+            titleContentColor = WarnaMakanYuk.heroOnSurface,
+            actionIconContentColor = WarnaMakanYuk.inversePrimary
         )
     )
 }
@@ -634,7 +636,7 @@ fun KartuMenu(
             modifier = Modifier
                 .size(dimensionResource(R.dimen.size_icon_container))
                 .background(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(dimensionResource(R.dimen.radius_icon_box))
                 ),
             contentAlignment = Alignment.Center
@@ -642,7 +644,7 @@ fun KartuMenu(
             Icon(
                 imageVector = ikon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(dimensionResource(R.dimen.size_icon_large))
             )
         }
@@ -1448,11 +1450,11 @@ fun KolomPencarian(
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            focusedBorderColor = MaterialTheme.colorScheme.secondary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
             focusedTextColor = MaterialTheme.colorScheme.onSurface,
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = MaterialTheme.colorScheme.primary
+            cursorColor = MaterialTheme.colorScheme.secondary
         )
     )
 }
@@ -1515,17 +1517,19 @@ fun ChipStatus(
 ) {
     val containerColor = when (varian) {
         VarianStatusChip.ASISTEN -> MaterialTheme.colorScheme.primaryContainer
-        VarianStatusChip.INSTRUKTUR -> MaterialTheme.colorScheme.secondaryContainer
+        VarianStatusChip.INSTRUKTUR -> WarnaMakanYuk.heroCardSurface
         VarianStatusChip.SUKSES -> MaterialTheme.colorScheme.secondaryContainer
         VarianStatusChip.MENUNGGU -> WarnaMakanYuk.statusPendingContainer
         VarianStatusChip.GAGAL -> MaterialTheme.colorScheme.errorContainer
+        VarianStatusChip.INFO -> MaterialTheme.colorScheme.primaryContainer
     }
     val contentColor = when (varian) {
         VarianStatusChip.ASISTEN -> MaterialTheme.colorScheme.onPrimaryContainer
-        VarianStatusChip.INSTRUKTUR -> MaterialTheme.colorScheme.onSecondaryContainer
+        VarianStatusChip.INSTRUKTUR -> WarnaMakanYuk.heroOnSurface
         VarianStatusChip.SUKSES -> WarnaMakanYuk.statusSuccess
         VarianStatusChip.MENUNGGU -> WarnaMakanYuk.statusPending
         VarianStatusChip.GAGAL -> WarnaMakanYuk.statusError
+        VarianStatusChip.INFO -> MaterialTheme.colorScheme.onPrimaryContainer
     }
     val icon = when (varian) {
         VarianStatusChip.ASISTEN -> Icons.Outlined.School
@@ -1533,6 +1537,7 @@ fun ChipStatus(
         VarianStatusChip.SUKSES -> Icons.Filled.CheckCircle
         VarianStatusChip.MENUNGGU -> Icons.Outlined.Schedule
         VarianStatusChip.GAGAL -> Icons.Outlined.ErrorOutline
+        VarianStatusChip.INFO -> Icons.Outlined.CalendarMonth
     }
     val border = if (varian == VarianStatusChip.MENUNGGU) {
         BorderStroke(dimensionResource(R.dimen.border_width), MaterialTheme.colorScheme.outlineVariant)
@@ -1594,15 +1599,15 @@ fun TombolUtama(
         interactionSource = interactionSource,
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_medium)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MaterialTheme.colorScheme.secondary,
+            contentColor = MaterialTheme.colorScheme.onSecondary,
             disabledContainerColor = if (sedangMemuat) {
-                MaterialTheme.colorScheme.primary
+                MaterialTheme.colorScheme.secondary
             } else {
                 WarnaMakanYuk.stateDisabledContainer
             },
             disabledContentColor = if (sedangMemuat) {
-                MaterialTheme.colorScheme.onPrimary
+                MaterialTheme.colorScheme.onSecondary
             } else {
                 WarnaMakanYuk.stateDisabledContent
             }
@@ -1616,7 +1621,7 @@ fun TombolUtama(
             if (memuat) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(dimensionResource(R.dimen.size_progress_small)),
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = MaterialTheme.colorScheme.onSecondary,
                     strokeWidth = dimensionResource(R.dimen.stroke_progress)
                 )
             } else {
@@ -1766,8 +1771,8 @@ fun TombolTambah(
             .skalaTekan(enabled = true, interactionSource = interactionSource),
         interactionSource = interactionSource,
         shape = RoundedCornerShape(dimensionResource(R.dimen.radius_card)),
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = MaterialTheme.colorScheme.secondary,
+        contentColor = MaterialTheme.colorScheme.onSecondary,
         elevation = FloatingActionButtonDefaults.elevation(
             defaultElevation = dimensionResource(R.dimen.elevation_fab)
         ),
@@ -1885,14 +1890,14 @@ fun TombolSpeedDial(
             interactionSource = interactionSource,
             shape = RoundedCornerShape(radiusFab),
             containerColor = if (sedangTerbuka) {
-                MaterialTheme.colorScheme.secondary
-            } else {
                 MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.secondary
             },
             contentColor = if (sedangTerbuka) {
-                MaterialTheme.colorScheme.onSecondary
-            } else {
                 MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.onSecondary
             },
             elevation = FloatingActionButtonDefaults.elevation(
                 defaultElevation = dimensionResource(R.dimen.elevation_fab)
@@ -2043,7 +2048,7 @@ fun StepperLangkah(
                     modifier = Modifier
                         .fillMaxWidth(fraksi)
                         .height(tinggiGaris)
-                        .background(WarnaMakanYuk.pandanBrand)
+                        .background(MaterialTheme.colorScheme.secondary)
                 )
             }
             Row(
@@ -2062,7 +2067,7 @@ fun StepperLangkah(
                                 .size(ukuranLingkaran)
                                 .background(
                                     color = when {
-                                        selesai -> WarnaMakanYuk.pandanBrand
+                                        selesai -> MaterialTheme.colorScheme.secondary
                                         saatIni -> MaterialTheme.colorScheme.primary
                                         else -> MaterialTheme.colorScheme.surfaceContainerLow
                                     },
@@ -2071,7 +2076,7 @@ fun StepperLangkah(
                                 .border(
                                     width = dimensionResource(R.dimen.border_width),
                                     color = when {
-                                        selesai -> WarnaMakanYuk.pandanBrand
+                                        selesai -> MaterialTheme.colorScheme.secondary
                                         saatIni -> MaterialTheme.colorScheme.primary
                                         else -> MaterialTheme.colorScheme.outlineVariant
                                     },
@@ -2083,7 +2088,7 @@ fun StepperLangkah(
                                 Icon(
                                     imageVector = Icons.Filled.Check,
                                     contentDescription = null,
-                                    tint = WarnaMakanYuk.onPandanBrand,
+                                    tint = MaterialTheme.colorScheme.onSecondary,
                                     modifier = Modifier.size(dimensionResource(R.dimen.size_icon_chip))
                                 )
                             } else {
@@ -2198,7 +2203,7 @@ fun KolomTeks(
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             disabledTextColor = WarnaMakanYuk.stateDisabledContent,
             errorTextColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = MaterialTheme.colorScheme.primary,
+            cursorColor = MaterialTheme.colorScheme.secondary,
             errorCursorColor = WarnaMakanYuk.errorText,
             errorSupportingTextColor = WarnaMakanYuk.errorText
         )
@@ -2283,7 +2288,7 @@ fun KolomPassword(
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             disabledTextColor = WarnaMakanYuk.stateDisabledContent,
             errorTextColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = MaterialTheme.colorScheme.primary,
+            cursorColor = MaterialTheme.colorScheme.secondary,
             errorCursorColor = WarnaMakanYuk.errorText,
             errorSupportingTextColor = WarnaMakanYuk.errorText
         )
@@ -2390,11 +2395,11 @@ fun DropdownPilihan(
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
                 errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                focusedBorderColor = MaterialTheme.colorScheme.secondary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                 disabledBorderColor = WarnaMakanYuk.transparent,
                 errorBorderColor = WarnaMakanYuk.errorText,
-                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                focusedLabelColor = MaterialTheme.colorScheme.secondary,
                 unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
                 errorLabelColor = WarnaMakanYuk.errorText,
@@ -2560,11 +2565,11 @@ fun <T> DropdownCari(
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 disabledContainerColor = WarnaMakanYuk.stateDisabledContainer,
                 errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                focusedBorderColor = MaterialTheme.colorScheme.secondary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                 disabledBorderColor = WarnaMakanYuk.transparent,
                 errorBorderColor = WarnaMakanYuk.errorText,
-                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                focusedLabelColor = MaterialTheme.colorScheme.secondary,
                 unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 disabledLabelColor = WarnaMakanYuk.stateDisabledContent,
                 errorLabelColor = WarnaMakanYuk.errorText,
@@ -2572,7 +2577,7 @@ fun <T> DropdownCari(
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 disabledTextColor = WarnaMakanYuk.stateDisabledContent,
                 errorTextColor = MaterialTheme.colorScheme.onSurface,
-                cursorColor = MaterialTheme.colorScheme.primary,
+                cursorColor = MaterialTheme.colorScheme.secondary,
                 errorCursorColor = WarnaMakanYuk.errorText,
                 errorSupportingTextColor = WarnaMakanYuk.errorText
             )
@@ -2768,7 +2773,7 @@ fun <T> DropdownCariMulti(
                     unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                     disabledTextColor = WarnaMakanYuk.stateDisabledContent,
                     errorTextColor = MaterialTheme.colorScheme.onSurface,
-                    cursorColor = MaterialTheme.colorScheme.primary,
+                    cursorColor = MaterialTheme.colorScheme.secondary,
                     errorCursorColor = WarnaMakanYuk.errorText,
                     errorSupportingTextColor = WarnaMakanYuk.errorText
                 )

@@ -350,8 +350,8 @@ fun LogBroadcastScreen(
                                                     }
                                                     AvatarInisial(
                                                         nama = penerima,
-                                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                                     )
                                                     Column(
                                                         modifier = Modifier.weight(1f),
@@ -443,8 +443,8 @@ fun LogBroadcastScreen(
                 ) {
                     AvatarInisial(
                         nama = penerima,
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Column(
                         modifier = Modifier.weight(1f),

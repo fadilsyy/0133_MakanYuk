@@ -241,8 +241,6 @@ fun KelolaMatakuliahScreen(
                                                 terpilih = item.kode_mk in uiState.idTerpilih,
                                                 onLongClick = { viewModel.mulaiPilih(item) },
                                                 onTogglePilih = { viewModel.togglePilih(item) },
-                                                containerAvatar = MaterialTheme.colorScheme.secondaryContainer,
-                                                contentAvatar = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 index = index,
                                                 total = uiState.daftar.size
                                             )

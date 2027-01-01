@@ -193,12 +193,12 @@ fun DetailJadwalScreen(
                                                     nama = detail.nama,
                                                     ukuran = dimensionResource(R.dimen.size_avatar_profile),
                                                     containerColor = if (isInstruktur) {
-                                                        MaterialTheme.colorScheme.secondaryContainer
+                                                        WarnaMakanYuk.heroCardSurface
                                                     } else {
                                                         MaterialTheme.colorScheme.primaryContainer
                                                     },
                                                     contentColor = if (isInstruktur) {
-                                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                                        WarnaMakanYuk.heroOnSurface
                                                     } else {
                                                         MaterialTheme.colorScheme.onPrimaryContainer
                                                     }
@@ -295,8 +295,8 @@ fun DetailJadwalScreen(
                                             ) {
                                                 AvatarInisial(
                                                     nama = mk.namaMatakuliah.ifBlank { mk.kodeMk },
-                                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                                 )
                                                 Column(
                                                     modifier = Modifier.weight(1f),

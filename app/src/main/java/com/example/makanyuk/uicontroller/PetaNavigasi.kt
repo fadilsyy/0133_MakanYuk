@@ -153,7 +153,7 @@ fun PetaNavigasi(
         )
     }
     if (routeSekarang != null && routeSekarang !in routeHero) {
-        AturIkonStatusBar(ikonTerang = false)
+        AturIkonStatusBar(ikonTerang = true)
     }
 
     LaunchedEffect(statusSesi, routeSekarang) {

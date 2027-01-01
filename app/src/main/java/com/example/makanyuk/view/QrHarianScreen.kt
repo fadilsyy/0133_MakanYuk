@@ -376,7 +376,7 @@ fun QrHarianScreen(
                                                 ) {
                                                     ChipStatus(
                                                         teks = qr?.hari.orEmpty(),
-                                                        varian = VarianStatusChip.INSTRUKTUR
+                                                        varian = VarianStatusChip.INFO
                                                     )
                                                     Text(
                                                         text = qr?.tanggal.orEmpty(),
