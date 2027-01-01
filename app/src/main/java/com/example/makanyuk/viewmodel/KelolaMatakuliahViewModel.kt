@@ -254,7 +254,7 @@ class KelolaMatakuliahViewModel(
     }
 }
 
-private val POLA_KODE_MK = Regex("^([A-Za-z]+)[^A-Za-z0-9]*(\\d)")
+private val POLA_KODE_MK = Regex("^([A-Za-z]+)[^A-Za-z0-9]*(\\d+)")
 
 internal fun <T> List<T>.urutkanMatakuliah(
     kode: (T) -> String,
@@ -264,15 +264,13 @@ internal fun <T> List<T>.urutkanMatakuliah(
         { if (kode(it).trim().startsWith("MKWU", ignoreCase = true)) 1 else 0 },
         {
             val bersih = kode(it).trim().uppercase()
-            if (bersih.startsWith("MKWU")) "MKWU"
-            else POLA_KODE_MK.find(bersih)?.groupValues?.get(1) ?: bersih
+            POLA_KODE_MK.find(bersih)?.groupValues?.get(1) ?: bersih
         },
         {
             val bersih = kode(it).trim().uppercase()
-            if (bersih.startsWith("MKWU")) 0
-            else POLA_KODE_MK.find(bersih)?.groupValues?.get(2)?.toIntOrNull() ?: Int.MAX_VALUE
+            POLA_KODE_MK.find(bersih)?.groupValues?.get(2)?.toIntOrNull() ?: Int.MAX_VALUE
         },
-        { nama(it).trim().lowercase() },
-        { kode(it).trim().lowercase() }
+        { kode(it).trim().lowercase() },
+        { nama(it).trim().lowercase() }
     )
 )

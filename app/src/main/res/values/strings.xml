@@ -88,10 +88,10 @@
     <string name="pencarian_instruktur">Cari Instruktur</string>
     <string name="pencarian_jadwal">Cari nama atau hari</string>
     <string name="pencarian_log">Cari nama atau hari</string>
-    <string name="filter_1_bulan">1 bulan</string>
-    <string name="filter_3_bulan">3 bulan</string>
-    <string name="filter_6_bulan">6 bulan</string>
-    <string name="filter_12_bulan">12 bulan</string>
+    <string name="filter_1_bulan">1 bulan terakhir</string>
+    <string name="filter_3_bulan">3 bulan terakhir</string>
+    <string name="filter_6_bulan">6 bulan terakhir</string>
+    <string name="filter_12_bulan">12 bulan terakhir</string>
     <string name="filter_lebih_12_bulan">&gt; 12 bulan</string>
     <string name="filter_semua">Semua</string>
     <string name="format_filter_semua">Semua (%1$d)</string>

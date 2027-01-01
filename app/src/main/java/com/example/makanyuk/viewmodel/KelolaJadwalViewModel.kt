@@ -411,8 +411,8 @@ internal fun prioritasPeran(jenis: String): Int = when {
 internal fun urutkanPenerimaHariIni(daftar: List<PenerimaHariIniModel>): List<PenerimaHariIniModel> =
     daftar.sortedWith(
         compareBy(
-            { prioritasPeran(it.jenis) },
             { if (it.sudah_mengambil) 1 else 0 },
+            { prioritasPeran(it.jenis) },
             { it.nama.lowercase() }
         )
     )
